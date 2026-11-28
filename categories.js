@@ -1,0 +1,210 @@
+/* DEEP CUT question bank.
+   Every category is everyday knowledge that anyone can play, whatever their
+   gender, age or hobbies: no fandoms, brands, celebrities or niche pastimes.
+   Format: tiers are comma lists; "a/b/c" means display "a", also accept b and c.
+   c = common (1 pt), u = uncommon (2 pts), r = rare (3 pts), g = hidden deep cut (8 pts). */
+window.DEEPCUT_CATEGORIES = [
+{ p: "Name a fruit",
+  c: "apple,banana,orange,grape,strawberry,pear,peach,mango,pineapple,watermelon,cherry,lemon,lime,kiwi/kiwifruit,blueberry,raspberry,plum,coconut",
+  u: "apricot,papaya,pomegranate,grapefruit,cantaloupe,honeydew,blackberry,fig,nectarine,tangerine/mandarin/clementine,cranberry,avocado,guava,passion fruit/passionfruit,date,lychee/litchi,melon",
+  r: "persimmon,quince,kumquat,jackfruit,rambutan,dragon fruit/pitaya/pitahaya,starfruit/carambola,gooseberry,elderberry,mulberry,longan,soursop/guanabana,tamarind,loquat,mangosteen,feijoa,cherimoya/custard apple,ackee,plantain,boysenberry,currant/blackcurrant/redcurrant,durian,olive,salak/snake fruit",
+  g: "miracle fruit/miracle berry" },
+
+{ p: "Name a sea creature",
+  c: "shark,whale,dolphin,octopus,jellyfish,crab,starfish/sea star,seal,sea turtle/turtle,squid,lobster,clownfish,shrimp/prawn",
+  u: "stingray/ray,manta ray/manta,eel,seahorse,sea lion,walrus,orca/killer whale,oyster,clam,sea urchin/urchin,coral,swordfish,tuna,barracuda,pufferfish/blowfish,narwhal,sea anemone/anemone,krill,plankton,manatee,sea otter/otter,blue whale,humpback whale/humpback",
+  r: "cuttlefish,nautilus,sea cucumber,anglerfish,hammerhead/hammerhead shark,beluga,dugong,moray eel/moray,lionfish,sunfish/mola,marlin,grouper,halibut,sardine,anchovy,mackerel,barnacle,mussel,scallop,nudibranch/sea slug,hagfish,lamprey,oarfish,sea dragon,triggerfish,great white/great white shark,whale shark,sperm whale,cod,salmon",
+  g: "blobfish" },
+
+{ p: "Name something in a kitchen",
+  c: "fridge/refrigerator,oven,stove/cooker,sink,microwave,toaster,kettle,frying pan/pan,pot,knife,spoon,fork,plate,bowl,cup,mug,dishwasher,blender,cutting board/chopping board",
+  u: "spatula,whisk,ladle,colander,grater,peeler,tongs,rolling pin,oven mitt/oven glove,dish towel/tea towel,sponge,apron,coffee maker/coffee machine,measuring cup,can opener/tin opener,corkscrew,timer,trash can/bin/garbage can,freezer,cupboard/cabinet,counter/countertop,napkin,jar,baking tray/baking sheet,glass,chopsticks,teapot,mixer,toaster oven,dish rack",
+  r: "mandoline,sieve,mortar and pestle/mortar/pestle,zester,wok,skillet,saucepan,dutch oven,ramekin,baster,salad spinner,garlic press,pizza cutter,funnel,thermometer,pressure cooker,slow cooker,rice cooker,air fryer,food processor,trivet,butter dish,lazy susan,nutcracker,cleaver,range hood/extractor hood,breadbox/bread bin,piping bag",
+  g: "spurtle" },
+
+{ p: "Name a country in Africa",
+  c: "egypt,nigeria,south africa,kenya,morocco,ethiopia,ghana",
+  u: "algeria,tunisia,libya,sudan,tanzania,uganda,senegal,cameroon,zimbabwe,zambia,somalia,madagascar,ivory coast/cote d'ivoire,rwanda,dr congo/democratic republic of the congo/drc/congo kinshasa,angola,mali,botswana,namibia,mozambique",
+  r: "republic of the congo/congo/congo brazzaville,niger,chad,burkina faso,benin,togo,liberia,sierra leone,guinea,guinea-bissau,gambia/the gambia,mauritania,eritrea,djibouti,south sudan,burundi,malawi,lesotho,eswatini/swaziland,gabon,equatorial guinea,central african republic/car,cape verde/cabo verde,comoros,mauritius,seychelles",
+  g: "sao tome and principe/sao tome" },
+
+{ p: "Name a musical instrument",
+  c: "piano,guitar,drums/drum,violin,flute,trumpet,saxophone/sax,bass guitar/bass,keyboard",
+  u: "cello,clarinet,harp,trombone,ukulele,harmonica,tuba,xylophone,banjo,accordion,oboe,tambourine,triangle,viola,french horn/horn,organ,recorder,synthesizer/synth,maracas,bagpipes,double bass/upright bass,electric guitar,cymbals/cymbal",
+  r: "bassoon,mandolin,sitar,didgeridoo,piccolo,glockenspiel,marimba,vibraphone,timpani,harpsichord,lute,kazoo,cowbell,castanets,bongos,djembe,steel drum/steelpan,theremin,sousaphone,euphonium,koto,erhu,balalaika,ocarina,tabla,kalimba/thumb piano,cajon,zither,bugle,gong,oud,shamisen",
+  g: "hurdy-gurdy" },
+
+{ p: "Name a job",
+  c: "doctor,teacher,nurse,lawyer,police officer/cop/police,firefighter/fireman,chef/cook,engineer,farmer,pilot,dentist,scientist,artist,programmer/software developer/developer/coder,accountant,plumber,electrician,mechanic,cashier",
+  u: "architect,pharmacist,veterinarian/vet,judge,journalist/reporter,photographer,carpenter,baker,server/waiter/waitress,librarian,actor/actress,musician,writer/author,designer,banker,secretary,soldier,mail carrier/postman/mailman,driver,barber,hairdresser/hairstylist,janitor/custodian,lifeguard,surgeon,therapist,psychologist,cleaner,salesperson,manager,translator/interpreter,astronaut,receptionist",
+  r: "locksmith,blacksmith,cartographer,archaeologist,zoologist,florist,butcher,tailor/seamstress,cobbler/shoemaker,welder,surveyor,paramedic,optometrist,sommelier,auctioneer,curator,taxidermist,beekeeper/apiarist,lumberjack,glassblower,chimney sweep,actuary,meteorologist,midwife,stenographer,upholsterer,farrier,cartoonist,economist,diplomat",
+  g: "foley artist" },
+
+{ p: "Name something you find at the beach",
+  c: "sand,ocean/sea,waves/wave,seashell/shell/shells,towel,umbrella/beach umbrella,sunscreen/sunblock,sandcastle,sun,lifeguard,swimsuit/bathing suit/swimwear,seagull/gull,crab,bucket,shovel/spade",
+  u: "surfboard,flip flops/sandals,sunglasses,beach ball,pier,boardwalk,lighthouse,rocks,seaweed,driftwood,dunes/sand dune,palm tree,kite,cooler,beach chair/chair,ice cream,starfish,jellyfish,boat,tide,sun hat/hat,frisbee,volleyball",
+  r: "tide pool/rock pool,sea glass,snorkel,pebbles,jetty/groyne,sandbar,hermit crab,buoy,kelp,cabana,windbreak,lifebuoy/life ring,metal detector,deck chair,sand dollar,coral,wetsuit,paddleboard,kayak,lifeguard tower",
+  g: "message in a bottle" },
+
+{ p: "Name a colour",
+  c: "red,blue,green,yellow,orange,purple,pink,black,white,brown,gray/grey",
+  u: "violet,indigo,turquoise,teal,navy,maroon,beige,gold,silver,cyan,magenta,lavender,lime,olive,cream,tan,peach,coral,burgundy,crimson,scarlet,aqua,mint",
+  r: "chartreuse,vermilion,cerulean,ochre,mauve,periwinkle,fuchsia,taupe,sepia,ivory,khaki,amber,mustard,salmon,plum,lilac,rust,sienna,umber,ultramarine,cobalt,emerald,jade,ruby,sapphire,charcoal,slate,ecru,puce,aubergine/eggplant,celadon",
+  g: "heliotrope" },
+
+{ p: "Name something in space",
+  c: "sun,moon,star,mars,earth,jupiter,saturn,venus,mercury,neptune,uranus,pluto,comet,asteroid,galaxy,black hole",
+  u: "meteor,meteorite,nebula,satellite,milky way,supernova,constellation,rocket,space station/iss/international space station,astronaut,solar system,telescope,quasar,dwarf planet,exoplanet,asteroid belt",
+  r: "pulsar,neutron star,red giant,white dwarf,kuiper belt,oort cloud,andromeda,titan,europa,io,ganymede,callisto,phobos,deimos,enceladus,triton,ceres,eris,halley's comet,hubble/hubble telescope,wormhole,dark matter,magnetar,big dipper/ursa major/plough,orion,polaris/north star,sirius",
+  g: "haumea" },
+
+{ p: "Name a vegetable",
+  c: "carrot,potato,broccoli,lettuce,tomato,onion,cucumber,corn/sweetcorn,peas/pea,spinach,bell pepper/pepper/capsicum,cabbage,celery,garlic",
+  u: "cauliflower,zucchini/courgette,eggplant/aubergine,mushroom,sweet potato,pumpkin,kale,asparagus,green beans/green bean/string beans,beetroot/beet,radish,squash,brussels sprouts/brussels sprout,artichoke,leek,chili pepper/chili/chilli,okra,turnip",
+  r: "parsnip,kohlrabi,rutabaga/swede,fennel,swiss chard/chard,bok choy/pak choi,watercress,arugula/rocket,endive,jicama,yam,cassava/yuca,taro,daikon,shallot,spring onion/scallion/green onion,celeriac,rhubarb,edamame,lotus root,bamboo shoot,water chestnut,collard greens/collards,mustard greens,romanesco,salsify,sunchoke/jerusalem artichoke,bitter melon/bitter gourd,chayote,tomatillo,burdock",
+  g: "fiddlehead/fiddlehead fern" },
+
+{ p: "Name something you wear",
+  c: "shirt,t-shirt/tee,trousers/pants,jeans,shoes,socks,jacket,coat,hat,dress,skirt,shorts,sweater/jumper,hoodie,scarf,gloves",
+  u: "belt,tie/necktie,boots,sneakers/trainers,sandals,cap/baseball cap,vest/waistcoat,suit,blouse,pajamas/pyjamas,underwear,beanie,mittens,leggings,sunglasses,watch,glasses,raincoat,uniform,overalls/dungarees,robe/bathrobe,swimsuit,tank top,slippers",
+  r: "poncho,kimono,sari/saree,turban,kilt,cardigan,blazer,tuxedo,beret,fedora,bandana,sarong,kaftan/caftan,dashiki,hijab,apron,cufflinks,suspenders/braces,bow tie,earmuffs,balaclava,clogs,loafers,moccasins,espadrilles,parka,anorak,jumpsuit,onesie,toga,cape,shawl,sombrero,hanbok,thobe",
+  g: "lederhosen" },
+
+{ p: "Name a sport",
+  c: "soccer/football,basketball,tennis,baseball,swimming,running,golf,volleyball,ice hockey/hockey,boxing,cricket",
+  u: "rugby,badminton,table tennis/ping pong,cycling,skiing,snowboarding,surfing,gymnastics,wrestling,skateboarding,karate,judo,fencing,rowing,archery,bowling,softball,handball,lacrosse,figure skating/skating,athletics/track and field,diving,rock climbing/climbing,netball,taekwondo,water polo,field hockey,american football",
+  r: "curling,polo,squash,triathlon,biathlon,decathlon,pentathlon,bobsleigh/bobsled,luge,skeleton,kabaddi,sepak takraw,hurling,jai alai,korfball,sumo,canoeing,kayaking,sailing,equestrian/horse riding,darts,snooker,billiards/pool,cheerleading,artistic swimming/synchronized swimming,ultimate frisbee/ultimate,pickleball,dodgeball,orienteering,weightlifting,parkour,bouldering,roller derby",
+  g: "chessboxing/chess boxing" },
+
+{ p: "Name a part of the body",
+  c: "head,arm,leg,hand,foot,eye,ear,nose,mouth,finger,toe,knee,elbow,shoulder,neck,heart,brain,hair,teeth/tooth,stomach",
+  u: "lung,liver,kidney,chin,cheek,forehead,wrist,ankle,hip,back,chest,thumb,lip,tongue,eyebrow,eyelash,skin,bone,skull,spine,heel,palm,nail/fingernail,thigh,calf,waist,jaw,throat,muscle,blood",
+  r: "pancreas,spleen,gallbladder,appendix,femur,tibia,fibula,kneecap/patella,collarbone/clavicle,sternum,shoulder blade/scapula,cornea,retina,iris,pupil,eardrum,larynx,windpipe/trachea,esophagus/oesophagus,diaphragm,bladder,intestine/intestines/gut,tendon,ligament,cartilage,earlobe,nostril,knuckle,armpit,shin,uvula,epiglottis,thyroid,cochlea,tailbone/coccyx",
+  g: "philtrum" },
+
+{ p: "Name a kind of weather",
+  c: "rain,snow,sunshine/sun/sunny,wind,clouds/cloud/cloudy,storm,thunder,lightning,fog,hail,hurricane,tornado",
+  u: "drizzle,sleet,blizzard,frost,mist,rainbow,humidity,heatwave/heat wave,drought,monsoon,typhoon,cyclone,breeze,gale,flood,thunderstorm,overcast,dew,ice",
+  r: "haze,smog,squall,downpour,cloudburst,hailstorm,sandstorm/dust storm,whiteout,derecho,waterspout,graupel,black ice,freezing rain,nor'easter,chinook,sirocco,mistral,el nino,la nina,cumulus,cirrus,stratus,cumulonimbus,jet stream,rime,polar vortex",
+  g: "virga" },
+
+{ p: "Name something with wheels",
+  c: "car,bus,bicycle/bike,truck/lorry,train,motorcycle/motorbike,scooter,van,taxi/cab,skateboard",
+  u: "tractor,ambulance,fire truck/fire engine,police car,tram/streetcar/trolley,wheelchair,stroller/pram/buggy,wagon,shopping cart,tricycle,unicycle,limousine/limo,jeep,suv,forklift,bulldozer,cement mixer,garbage truck/bin lorry,roller skates,rollerblades/inline skates,go-kart/kart,lawn mower,wheelbarrow,suitcase,airplane/plane",
+  r: "rickshaw,tuk tuk,segway,monster truck,dump truck,semi truck/semi/18 wheeler,carriage,chariot,cart,steamroller,quad bike/atv,dune buggy,moped,sidecar,camper/rv/motorhome,caravan,hearse,pickup truck/pickup,tow truck,crane,office chair,hand truck/dolly,food truck,penny farthing,mars rover/rover",
+  g: "zamboni/ice resurfacer" },
+
+{ p: "Name a farm animal",
+  c: "cow,pig,chicken/hen,horse,sheep,goat,duck,dog,cat,rooster",
+  u: "donkey,turkey,goose,rabbit,bull,lamb,calf,llama,alpaca,ox,mule,pony,piglet,chick,mouse,rat,water buffalo/buffalo",
+  r: "yak,emu,ostrich,pheasant,guinea fowl,quail,honeybee/bee,peacock/peafowl,camel,ram,ewe,sow,boar,heifer,steer,gander,drake,foal,kid,barn owl,ferret,guinea pig,earthworm/worm",
+  g: "zebu" },
+
+{ p: "Name a dessert",
+  c: "cake,ice cream,cookie/biscuit,pie,brownie,chocolate,cupcake,donut/doughnut,pudding,candy/sweets",
+  u: "cheesecake,muffin,tart,sundae,milkshake,gelato,sorbet,mousse,custard,tiramisu,cobbler,macaron,fudge,popsicle/ice lolly,jelly/jello,pancake,waffle,cinnamon roll,eclair,flan,churro,crepe,sherbet,frozen yogurt/froyo,apple pie,banana split,trifle,crumble",
+  r: "creme brulee,panna cotta,souffle,pavlova,cannoli,mochi,gulab jamun,halva,profiterole,strudel,meringue,baklava,kulfi,tres leches,alfajor,brigadeiro,mille-feuille/napoleon,rice pudding,bread pudding,key lime pie,black forest cake,red velvet,lamington,madeleine,beignet,sticky toffee pudding,turron,kunafa/knafeh,mango sticky rice,halo-halo,baked alaska,granita",
+  g: "zabaglione" },
+
+{ p: "Name a shape",
+  c: "circle,square,triangle,rectangle,star,heart,oval,diamond",
+  u: "pentagon,hexagon,octagon,cube,sphere,cylinder,cone,pyramid,trapezoid/trapezium,rhombus,parallelogram,crescent,arrow,cross,semicircle,kite,ellipse,prism",
+  r: "heptagon,nonagon,decagon,dodecagon,tetrahedron,octahedron,dodecahedron,icosahedron,torus,polygon,spiral,helix,quadrilateral,annulus/ring,cuboid,hemisphere,frustum,pentagram,hexagram,chevron,lozenge,trefoil,quatrefoil",
+  g: "reuleaux triangle/reuleaux" },
+
+{ p: "Name something in a classroom",
+  c: "desk,chair,pencil,pen,book,whiteboard/board/chalkboard/blackboard,teacher,student,eraser/rubber,ruler,paper,backpack/schoolbag/bag,notebook",
+  u: "chalk,marker,clock,map,globe,scissors,glue,crayon,calculator,computer,projector,pencil sharpener/sharpener,stapler,locker,textbook,folder,binder,highlighter,bell,flag,poster,bookshelf,tape,lunchbox,homework,exam/test,window,door",
+  r: "protractor,compass,abacus,easel,microscope,beaker,test tube,periodic table,bunsen burner,hole punch,paper clip,thumbtack/drawing pin,cubby,hall pass,report card,smartboard,timetable/schedule,pencil case,dictionary,atlas,trophy,board eraser/chalk eraser",
+  g: "metronome" },
+
+{ p: "Name something that flies",
+  c: "bird,airplane/plane/aeroplane,helicopter,butterfly,bee,kite,rocket,drone,bat,fly,hot air balloon/balloon",
+  u: "eagle,mosquito,dragonfly,parrot,owl,pigeon,crow,seagull,jet,glider,blimp/airship,parachute,moth,wasp,ladybug/ladybird,frisbee,paper airplane/paper plane,hawk,swallow,hummingbird,duck,goose,satellite,spaceship/spacecraft",
+  r: "zeppelin,hang glider,paraglider,flying fish,flying squirrel,albatross,condor,falcon,vulture,pelican,flamingo,stork,heron,swan,sparrow,robin,locust,cicada,firefly,hornet,gnat,boomerang,dandelion seed,sky lantern,pterodactyl,dragon,pegasus,seaplane,biplane,jetpack",
+  g: "colugo/flying lemur" },
+
+{ p: "Name a capital city in Europe",
+  c: "london,paris,berlin,rome,madrid,moscow,athens,dublin,amsterdam,lisbon",
+  u: "vienna,brussels,prague,warsaw,budapest,stockholm,oslo,copenhagen,helsinki,bern,kyiv/kiev,bucharest,edinburgh,reykjavik,belgrade,sofia",
+  r: "bratislava,ljubljana,zagreb,sarajevo,podgorica,skopje,tirana,chisinau,minsk,vilnius,riga,tallinn,luxembourg,monaco,valletta,nicosia,cardiff,belfast,andorra la vella,san marino,vatican city,pristina",
+  g: "vaduz" },
+
+{ p: "Name a breakfast food",
+  c: "eggs/egg,toast,cereal,pancakes,bacon,waffles,porridge/oatmeal,yogurt/yoghurt,coffee,orange juice,bagel,croissant,fruit,sausage",
+  u: "omelette/omelet,muffin,granola,french toast,hash browns,smoothie,tea,milk,avocado toast,scrambled eggs,fried egg,boiled egg,crepe,muesli,ham,cheese,baked beans/beans,breakfast burrito,jam,honey,butter,peanut butter,banana",
+  r: "congee/jook,shakshuka,chilaquiles,huevos rancheros,eggs benedict,dosa,idli,paratha,poha,upma,miso soup,natto,rice,ful medames/ful,menemen,kippers,black pudding,grits,arepa,concha/pan dulce,churros,bao/baozi,youtiao,dim sum,frittata,quiche,scone,crumpet,english muffin,danish,kaya toast,simit,labneh",
+  g: "kedgeree" },
+
+{ p: "Name a feeling",
+  c: "happy/happiness,sad/sadness,angry/anger,scared/fear/afraid,love,excited/excitement,tired,bored/boredom,surprised/surprise,nervous,jealous/jealousy,calm",
+  u: "anxious/anxiety,lonely/loneliness,proud/pride,embarrassed/embarrassment,confused/confusion,disgust/disgusted,joy,hope,guilt/guilty,shame,grateful/gratitude,frustrated/frustration,content/contentment,relief/relieved,stressed/stress,worried/worry,hopeful,shy,grief,envy,annoyed,curious/curiosity,peaceful,nostalgia/nostalgic,empathy,sympathy",
+  r: "melancholy,euphoria,awe,contempt,resentment,apathy,serenity,elation,despair,dread,bliss,remorse,regret,longing,schadenfreude,ennui,wistful,exasperated,ecstatic,indignant,smug,sheepish,giddy,amused/amusement,overwhelmed,vulnerable,rage,panic,admiration,compassion",
+  g: "saudade" },
+
+{ p: "Name something in a bathroom",
+  c: "toilet,sink,shower,bathtub/bath/tub,mirror,towel,toothbrush,toothpaste,soap,shampoo,toilet paper/toilet roll",
+  u: "conditioner,comb,hairbrush/brush,razor,bath mat,shower curtain,tap/faucet,plunger,bin/trash can,scale/bathroom scale,deodorant,lotion,dental floss/floss,mouthwash,hair dryer/hairdryer,sponge,loofah,rubber duck,cotton bud/cotton swab/q-tip,tissues,bathrobe/robe,medicine cabinet/cabinet,nail clippers,tweezers,drain,tiles,towel rack",
+  r: "bidet,squeegee,toilet brush,shower cap,bath bomb,bath salts,extractor fan/exhaust fan,grout,heated towel rail/towel warmer,soap dish,toothbrush holder,plug/stopper,cistern/toilet tank,shower head,washcloth/flannel,first aid kit,hand towel,toilet seat,urinal",
+  g: "pumice stone/pumice" },
+
+{ p: "Name a bird",
+  c: "eagle,owl,parrot,penguin,pigeon,crow,duck,chicken,flamingo,robin,sparrow,swan,seagull/gull,ostrich,peacock,hummingbird,turkey",
+  u: "hawk,falcon,goose,woodpecker,pelican,toucan,vulture,raven,blue jay/jay,cardinal,stork,heron,kingfisher,canary,swallow,magpie,emu,crane,finch,starling,dove,budgie/parakeet/budgerigar,cockatoo,kiwi,albatross,quail,pheasant,condor",
+  r: "puffin,osprey,kestrel,egret,ibis,hornbill,macaw,lyrebird,kookaburra,cassowary,roadrunner,nightingale,wren,warbler,oriole,tit/titmouse,nuthatch,mockingbird,sandpiper,cormorant,booby/blue footed booby,frigatebird,rhea,kakapo,hoopoe,bird of paradise,secretary bird,quetzal,tern,plover,grouse,partridge,loon,grebe,bittern,avocet,spoonbill,oystercatcher",
+  g: "shoebill" },
+
+{ p: "Name a tree",
+  c: "oak,pine,maple,palm,apple tree/apple,birch,willow,cherry tree/cherry",
+  u: "redwood,sequoia,cedar,spruce,fir,elm,ash,beech,cypress,eucalyptus,baobab,bamboo,magnolia,chestnut,walnut,olive,sycamore,poplar,aspen,hemlock,holly,juniper,mahogany,teak,banyan,coconut palm/coconut,christmas tree",
+  r: "yew,larch,hawthorn,rowan,alder,hornbeam,linden/lime/basswood,ginkgo,acacia,jacaranda,mangrove,sandalwood,ebony,rosewood,dogwood,hickory,pecan,sassafras,tamarind,kapok,cork oak,dragon blood tree/dragon tree,joshua tree,monkey puzzle/araucaria,laurel,myrtle,plane tree,tulip tree",
+  g: "bristlecone pine/bristlecone" },
+
+{ p: "Name something in an office",
+  c: "desk,chair,computer,printer,phone,paper,pen,stapler,keyboard,mouse,monitor/screen,laptop",
+  u: "filing cabinet,whiteboard,calendar,clock,scissors,tape,paper clip,folder,envelope,sticky notes/post-it/post it,notebook,calculator,lamp,water cooler,coffee machine,bin/trash can,plant,shredder,photocopier/copier,projector,headset/headphones,id badge/badge,mug,elevator/lift,cubicle,binder,highlighter,mouse pad/mousepad",
+  r: "hole punch,rubber band,thumbtack,label maker,letter opener,fax machine/fax,in tray/inbox tray,swivel chair,standing desk,noticeboard/bulletin board/corkboard,receptionist,meeting room/conference room,webcam,router,toner,ream,stamp,paperweight,tape dispenser,staple remover,clipboard",
+  g: "rolodex" },
+
+{ p: "Name a bug or creepy crawly",
+  c: "ant,bee,butterfly,fly,mosquito,spider,beetle,ladybug/ladybird,grasshopper,cockroach/roach,wasp,moth,caterpillar",
+  u: "dragonfly,cricket,termite,flea,tick,firefly/lightning bug,centipede,millipede,scorpion,hornet,bumblebee,praying mantis/mantis,stick insect/walking stick,lice/louse,gnat,earwig,aphid,weevil,cicada,locust,earthworm/worm,slug,snail,silkworm",
+  r: "dung beetle,stink bug,katydid,mayfly,damselfly,silverfish,horsefly,bedbug/bed bug,leafhopper,lacewing,pond skater/water strider,mealworm,hercules beetle,atlas moth,rhinoceros beetle,stag beetle,tarantula,black widow,daddy longlegs,woodlouse/pill bug/roly poly,glowworm,cockchafer,mite,assassin bug,leafcutter ant,bullet ant,army ant",
+  g: "orchid mantis" },
+
+{ p: "Name a language",
+  c: "english,spanish,french,mandarin/chinese,arabic,german,japanese,russian,portuguese,italian,hindi,korean",
+  u: "bengali/bangla,urdu,turkish,vietnamese,dutch,greek,swahili,polish,persian/farsi,thai,hebrew,tagalog/filipino,cantonese,punjabi,indonesian,malay,swedish,ukrainian,latin,tamil,norwegian,danish,finnish,irish/gaelic,welsh,sign language/asl/bsl",
+  r: "telugu,marathi,gujarati,kannada,malayalam,yoruba,igbo,hausa,zulu,xhosa,amharic,somali,pashto,kurdish,armenian,georgian,hungarian,czech,slovak,romanian,bulgarian,serbian,croatian,albanian,lithuanian,latvian,estonian,icelandic,basque,catalan,quechua,guarani,nahuatl,maori,hawaiian,sanskrit,yiddish,khmer,lao,burmese,mongolian,tibetan,nepali,sinhala,kazakh,uzbek",
+  g: "esperanto" },
+
+{ p: "Name a flower",
+  c: "rose,tulip,sunflower,daisy,lily,orchid,daffodil,dandelion",
+  u: "lavender,carnation,poppy,marigold,iris,lotus,hibiscus,jasmine,violet,peony,chrysanthemum/mum,hydrangea,magnolia,lilac,cherry blossom,buttercup,geranium,pansy,petunia,begonia,azalea,camellia,gardenia,forget-me-not,bluebell,snowdrop,crocus,dahlia,zinnia",
+  r: "amaryllis,anemone,aster,freesia,gladiolus,hyacinth,foxglove,honeysuckle,morning glory,nasturtium,primrose,ranunculus,snapdragon,sweet pea,wisteria,bougainvillea,protea,bird of paradise,edelweiss,heather,cosmos,larkspur,delphinium,lupin/lupine,calla lily,frangipani/plumeria,gerbera,clematis,oleander,agapanthus,lisianthus,anthurium",
+  g: "corpse flower/titan arum/rafflesia" },
+
+{ p: "Name a kind of bread",
+  c: "white bread,baguette,bagel,croissant,sourdough,rye,whole wheat/wholemeal/brown bread,pita/pitta,naan,tortilla",
+  u: "ciabatta,focaccia,brioche,challah,pretzel,cornbread,flatbread,roti/chapati,english muffin,bun,bread roll/roll,banana bread,garlic bread,multigrain,pumpernickel,soda bread,steamed bun/bao",
+  r: "lavash,paratha,puri,bhatura,arepa,pupusa,matzo,fougasse,pain de mie,stollen,panettone,babka,kaiser roll,crumpet,scone,damper,simit,khachapuri,lefse,piadina,breadsticks/grissini,rusk,mantou,milk bread,johnnycake,bammy",
+  g: "injera" },
+
+{ p: "Name a unit of measurement",
+  c: "metre/meter,centimetre/centimeter,kilometre/kilometer,inch,foot/feet,mile,gram,kilogram/kilo,pound,litre/liter,second,minute,hour",
+  u: "millimetre/millimeter,yard,ounce,tonne/ton,gallon,pint,quart,cup,teaspoon,tablespoon,millilitre/milliliter,degree,celsius,fahrenheit,kelvin,volt,watt,ampere/amp,day,week,year,acre,hectare,calorie,byte,megabyte,gigabyte",
+  r: "newton,joule,pascal,ohm,hertz,lumen,candela,mole,light year,parsec,nautical mile,knot,fathom,furlong,league,stone,carat,grain,bushel,peck,decibel,coulomb,tesla,weber,angstrom,micron,bar,atmosphere,horsepower,btu,terabyte,kilobyte,bit,nanosecond,millennium,decade,century",
+  g: "smoot" },
+
+{ p: "Name an animal you could see on safari",
+  c: "lion,elephant,giraffe,zebra,hippo/hippopotamus,rhino/rhinoceros,cheetah,leopard,gorilla",
+  u: "hyena,buffalo/cape buffalo,wildebeest/gnu,antelope,gazelle,crocodile,ostrich,chimpanzee/chimp,baboon,warthog,meerkat,impala,flamingo,vulture,jackal,wild dog/african wild dog/painted dog,monkey,eagle,mongoose,cobra,python",
+  r: "okapi,kudu,eland,oryx,springbok,dik-dik,topi,hartebeest,aardvark,aardwolf,pangolin,serval,caracal,honey badger,bushbaby/galago,mandrill,colobus,secretary bird,marabou stork,hornbill,oxpecker,puff adder,black mamba,nile monitor,porcupine,genet,civet,sable antelope,waterbuck,bongo,bat-eared fox,hyrax",
+  g: "gerenuk" },
+
+{ p: "Name something at a birthday party",
+  c: "cake,candles,balloons,presents/gifts/present/gift,party hats/party hat,ice cream,music,friends,games,birthday card/cards/card",
+  u: "streamers,confetti,pinata,decorations,banner,cupcakes,pizza,juice,soda/pop,party bags/goody bags/party favors/favours,invitations,plates,napkins,cups,camera/photos,dancing,singing,sparklers,crisps/chips,candy/sweets,magician,clown,bouncy castle/bounce house",
+  r: "party popper,party blower/noisemaker/blowout,cake topper,face painting,karaoke,scavenger hunt,musical chairs,pass the parcel,treasure hunt,tiara,sash,photo booth,dj,fairy bread,crown,cake knife",
+  g: "kazoo" }
+];
