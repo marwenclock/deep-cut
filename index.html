@@ -2,80 +2,97 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut">
-<title>Deep Cut · Bankasi Media</title>
-<meta name="description" content="A 1v1 category game from Bankasi Media. Name answers before your friend does, and find the hidden deep cut.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deep Cut · the daily dig · Bankasi Media</title>
+<meta name="description" content="Name one thing. The rarer your answer, the deeper you dig. A daily word game by Bankasi Media, with 1v1 party codes.">
 <meta name="theme-color" content="#151515">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Ctext x='32' y='43' text-anchor='middle' fill='%23f2f2ef' font-size='30' font-family='Helvetica,Arial,sans-serif' letter-spacing='2'%3EDC%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-<header class="topbar">
-  <a class="lockup" href="./" aria-label="Deep Cut by Bankasi Media, home">
-    <span class="wordmark">BANKASI<sup>MEDIA</sup></span>
-  </a>
-  <button class="link-btn" id="howBtn" type="button">How to play</button>
+<body class="at-home">
+
+<!-- The ground: a cross-section you dig down through -->
+<div class="world" id="world" aria-hidden="true">
+  <div class="column" id="column">
+    <div class="sky"></div>
+    <div class="ground" id="ground"></div>
+    <div class="rig" id="rig">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <path d="M60 8 L30 112 M60 8 L90 112 M40 78 H80 M46 56 H74 M52 34 H68 M36 96 L84 96" fill="none" stroke="#151515" stroke-width="3" stroke-linecap="round"/>
+        <rect x="52" y="2" width="16" height="8" rx="2" fill="#151515"/>
+        <path d="M10 112 H110" stroke="#151515" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="cable" id="cable"></div>
+    <div class="labels" id="labels"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="bit opp" id="bitOpp" hidden><span class="tag" id="bitOppTag"></span></div>
+    <div class="bit me" id="bitMe"><span class="tag" id="bitMeTag"></span></div>
+  </div>
+</div>
+
+<!-- Heads-up display -->
+<header class="hud" id="hud">
+  <div class="hud-box"><small>Depth</small><b id="hudDepth">0 m</b></div>
+  <div class="pips" id="pips"></div>
+  <div class="hud-box right"><small>Score</small><b id="hudScore">0</b></div>
 </header>
+
+<a class="lockup" href="./" aria-label="Deep Cut by Bankasi Media, home"><span class="wordmark">BANKASI<sup>MEDIA</sup></span></a>
+<button class="howto" id="howBtn" type="button">How to play</button>
 
 <main id="app">
 
-  <!-- HOME -->
+  <!-- HOME: sky and surface -->
   <section class="screen" id="screen-home" data-active>
-    <div class="hero">
+    <div class="home-top">
       <h1 class="title">Deep Cut</h1>
-      <p class="lede">Name it before your friend does. Common answers score a little, rare ones score more, and every category hides one deep cut.</p>
+      <p class="subtitle">The daily dig</p>
+      <p class="tagline">7 prompts · 25 seconds each · rarer answers dig deeper</p>
     </div>
-
-    <form class="card panel" id="nameForm" autocomplete="off">
-      <label class="field">
-        <span>Your name</span>
-        <input id="nameInput" maxlength="16" placeholder="Pick a name" required>
-      </label>
-
-      <div class="actions">
-        <button class="btn primary" type="button" id="createBtn">Create a party</button>
-        <button class="btn" type="button" id="soloBtn">Practise solo</button>
-      </div>
-
-      <div class="join-row">
-        <label class="field grow">
-          <span>Have a party code?</span>
-          <input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" spellcheck="false" inputmode="text">
-        </label>
-        <button class="btn" type="button" id="joinBtn">Join</button>
+    <div class="home-below">
+      <button class="btn primary big" type="button" id="dailyBtn">▼ Start today's dig ▼</button>
+      <p class="daily-note" id="dailyNote"></p>
+      <div class="home-row">
+        <button class="btn ghost" type="button" id="endlessBtn">Endless dig ∞</button>
+        <button class="btn ghost" type="button" id="partyBtn">1v1 party</button>
       </div>
       <p class="msg" id="homeMsg" role="status" aria-live="polite"></p>
-    </form>
+    </div>
+  </section>
+
+  <!-- PARTY: name, create or join -->
+  <section class="screen" id="screen-party">
+    <div class="glass panel">
+      <h2>1v1 party</h2>
+      <p class="sub">You both get the same prompts. Each of you locks in one answer per prompt. Whoever digs deeper wins.</p>
+      <label class="field"><span>Your name</span><input id="nameInput" maxlength="16" placeholder="Pick a name" autocomplete="off"></label>
+      <button class="btn primary wide" type="button" id="createBtn">Create a party</button>
+      <div class="join-row">
+        <label class="field grow"><span>Have a code?</span><input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+        <button class="btn" type="button" id="joinBtn">Join</button>
+      </div>
+      <p class="msg" id="partyMsg" role="status" aria-live="polite"></p>
+      <button class="btn quiet" type="button" id="partyBackBtn">Back</button>
+    </div>
   </section>
 
   <!-- LOBBY -->
   <section class="screen" id="screen-lobby">
-    <div class="card panel lobby">
+    <div class="glass panel">
       <h2 id="lobbyTitle">Your party</h2>
-      <div class="code-box" id="codeBox">
-        <span class="code-label">Party code</span>
-        <span class="code" id="partyCode">-----</span>
-      </div>
-      <div class="actions">
+      <div class="code-box"><span>Party code</span><b id="partyCode">-----</b></div>
+      <div class="row">
         <button class="btn" type="button" id="copyLinkBtn">Copy invite link</button>
         <button class="btn" type="button" id="copyCodeBtn">Copy code</button>
       </div>
-
       <ul class="roster" id="roster"></ul>
-
       <div class="settings" id="settings">
-        <label class="field">
-          <span>Rounds</span>
-          <select id="roundsSel"><option>3</option><option selected>5</option><option>7</option></select>
-        </label>
-        <label class="field">
-          <span>Seconds per round</span>
-          <select id="secsSel"><option>30</option><option selected>45</option><option>60</option><option>90</option></select>
-        </label>
+        <label class="field"><span>Prompts</span><select id="roundsSel"><option>5</option><option selected>7</option><option>10</option></select></label>
+        <label class="field"><span>Seconds each</span><select id="secsSel"><option>15</option><option selected>25</option><option>40</option></select></label>
       </div>
-
-      <div class="actions">
+      <div class="row">
         <button class="btn primary" type="button" id="startBtn" disabled>Waiting for a player…</button>
         <button class="btn" type="button" id="leaveLobbyBtn">Leave</button>
       </div>
@@ -83,81 +100,68 @@
     </div>
   </section>
 
-  <!-- GAME -->
-  <section class="screen" id="screen-game">
-    <div class="game-head">
-      <div class="round-meta"><span id="roundLabel">Round 1 of 5</span><span id="foundLabel"></span></div>
-      <h2 class="prompt" id="prompt">Name a fruit</h2>
-      <div class="timer" aria-hidden="true"><div class="timer-fill" id="timerFill"></div></div>
-      <div class="timer-text" id="timerText">45</div>
+  <!-- PROMPT -->
+  <section class="screen" id="screen-prompt">
+    <div class="glass prompt-card" id="promptCard">
+      <small id="promptCount">Prompt 1 of 7</small>
+      <h2 id="promptText">Name a fruit</h2>
+      <p class="hint">▼ rarer answers dig deeper ▼</p>
+      <div class="timer"><div class="timer-fill" id="timerFill"></div></div>
+      <p class="lock-status" id="lockStatus"></p>
     </div>
-
-    <div class="scoreboard" id="scoreboard"></div>
-
-    <form class="guess" id="guessForm" autocomplete="off">
-      <input id="guessInput" placeholder="Type an answer" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="send">
-      <button class="btn primary" type="submit">Enter</button>
+    <form class="answer-bar" id="answerForm" autocomplete="off">
+      <span class="clock" id="clock">25</span>
+      <input id="answerInput" placeholder="type one answer…" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Your answer">
+      <button class="btn primary" type="submit" id="digBtn">Dig</button>
     </form>
-    <p class="feedback" id="feedback" role="status" aria-live="polite"></p>
-
-    <div class="boards" id="boards"></div>
-
-    <div class="actions center">
-      <button class="btn quiet" type="button" id="outBtn">I'm out of ideas</button>
-    </div>
   </section>
 
-  <!-- REVEAL -->
-  <section class="screen" id="screen-reveal">
-    <div class="reveal-head">
-      <div class="round-meta"><span id="revealRound">Round 1 of 5</span></div>
-      <h2 id="revealPrompt">Name a fruit</h2>
-      <div class="scoreboard" id="revealScores"></div>
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="glass result-card" id="resultCard">
+      <div class="result-cols" id="resultCols"></div>
+      <p class="result-extra" id="resultExtra"></p>
+      <button class="btn primary" type="button" id="nextBtn">Dig deeper ▼</button>
+      <p class="msg" id="resultMsg"></p>
     </div>
-    <div class="legend">
-      <span class="tier-dot t-c"></span>Common 1
-      <span class="tier-dot t-u"></span>Uncommon 2
-      <span class="tier-dot t-r"></span>Rare 3
-      <span class="tier-dot t-g"></span>Deep cut 8
-    </div>
-    <div class="reveal-list" id="revealList"></div>
-    <div class="actions center">
-      <button class="btn primary" type="button" id="nextBtn">Next round</button>
-    </div>
-    <p class="msg center" id="revealMsg"></p>
   </section>
 
   <!-- FINAL -->
   <section class="screen" id="screen-final">
-    <div class="card panel final">
-      <h2 id="finalTitle">You win</h2>
-      <div class="final-scores" id="finalScores"></div>
-      <div class="actions">
-        <button class="btn primary" type="button" id="rematchBtn">Rematch</button>
-        <button class="btn" type="button" id="homeBtn">Home</button>
+    <div class="glass panel final">
+      <small id="finalKicker">Dig complete</small>
+      <h2 id="finalTitle">2,450 m</h2>
+      <p class="sub" id="finalZone">The Caverns</p>
+      <div class="final-grid" id="finalGrid"></div>
+      <div class="row center">
+        <button class="btn primary" type="button" id="shareBtn">Copy result</button>
+        <button class="btn" type="button" id="againBtn">Rematch</button>
+        <button class="btn" type="button" id="homeBtn">Surface</button>
       </div>
       <p class="msg" id="finalMsg" role="status" aria-live="polite"></p>
     </div>
   </section>
 </main>
 
-<dialog id="howDialog" class="card">
+<dialog id="howDialog">
   <h2>How to play</h2>
-  <ol>
-    <li>Make a party and send your friend the code or invite link. Or practise on your own.</li>
-    <li>Each round shows a category. Type as many answers as you can before the timer runs out.</li>
-    <li>The first player to name an answer claims it. Your friend can't score it after that.</li>
-    <li>Common answers score 1, uncommon 2, rare 3. One hidden <strong>deep cut</strong> per category is worth 8.</li>
-    <li>Small typos and plurals are fine. Highest total after the last round wins.</li>
-  </ol>
+  <ul class="rules">
+    <li>Each prompt asks you to name one thing. You get 25 seconds.</li>
+    <li>You only get one answer. Type it and press Dig to lock it in.</li>
+    <li>Obvious answers barely move you. Rare answers send you deep.</li>
+    <li>The answer that feels clever? Lots of other people thought of it too.</li>
+    <li>Every point digs you 10 metres. A perfect dig of 7 prompts reaches 7,000 m.</li>
+    <li>The daily dig is the same 7 prompts for everyone, once a day. Endless and 1v1 are unlimited.</li>
+  </ul>
+  <ol class="tier-list" id="tierList"></ol>
   <form method="dialog"><button class="btn primary">Got it</button></form>
 </dialog>
 
 <div class="overlay" id="overlay" hidden>
-  <div class="card panel">
+  <div class="glass panel">
     <h2 id="overlayTitle">Connection lost</h2>
-    <p id="overlayText">Your opponent left the party.</p>
-    <div class="actions"><button class="btn primary" type="button" id="overlayBtn">Back home</button></div>
+    <p class="sub" id="overlayText">Your opponent left the party.</p>
+    <button class="btn primary" type="button" id="overlayBtn">Back to the surface</button>
   </div>
 </div>
 

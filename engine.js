@@ -1,10 +1,21 @@
-/* DEEP CUT game engine: answer matching and the authoritative match state.
-   Runs on the host's device (or alone in practice mode). No DOM access here. */
+/* DEEP CUT game engine: answer matching, rarity scoring and the match state.
+   One answer per prompt, locked in, scored by how rare it is.
+   Runs on the host's device (or alone in solo modes). No DOM access here. */
 (function (root) {
   "use strict";
 
-  var TIERS = { c: 1, u: 2, r: 3, g: 8 };
-  var TIER_NAMES = { c: "common", u: "uncommon", r: "rare", g: "deep cut" };
+  var ORDER = ["d", "f", "o", "r", "x", "g"];
+  var TIERS = {
+    none: { name: "Nothing",     pts: 0,   line: "Not in our ground. No points." },
+    late: { name: "Out of time", pts: 0,   line: "The clock ran out before you locked in." },
+    d:    { name: "Dirt",        pts: 10,  line: "The first thing everyone digs up." },
+    f:    { name: "Fool's Gold", pts: 15,  line: "Felt clever. Half the crew thought so too." },
+    o:    { name: "Ore",         pts: 30,  line: "A solid find, but plenty got there." },
+    r:    { name: "Rare Find",   pts: 60,  line: "Not many people dig this far." },
+    x:    { name: "Deep Cut",    pts: 85,  line: "Hardly anyone finds this one." },
+    g:    { name: "Diamond",     pts: 100, line: "The rarest answer in the ground." }
+  };
+  var M_PER_PT = 10;
 
   function norm(s) {
     return String(s || "")
@@ -20,14 +31,14 @@
 
   function titleCase(s) {
     return s.replace(/(^|[\s\-\/])([a-z])/g, function (m, p, c) { return p + c.toUpperCase(); })
-      .replace(/\b(And|Of|The|In|A)\b/g, function (w, x, i) { return i === 0 ? w : w.toLowerCase(); })
-      .replace(/\b(Suv|Dj|Dr|Btu|Rv|Atv)\b/g, function (w) { return w.toUpperCase(); });
+      .replace(/\b(And|Of|The|In|A|E|Di|De|Da|Al|Alle)\b/g, function (w, x, i) { return i === 0 ? w : w.toLowerCase(); })
+      .replace(/\b(Suv|Dj|Dr|Btu|Rv|Atv|Uae|Bbq|Usa|Uk)\b/g, function (w) { return w.toUpperCase(); });
   }
 
   // Builds a lookup for one category: answers[] and a map from key to answer index.
   function buildCategory(raw) {
     var answers = [], lookup = Object.create(null), keys = [];
-    ["c", "u", "r", "g"].forEach(function (tier) {
+    ORDER.forEach(function (tier) {
       var list = raw[tier];
       if (!list) return;
       list.split(",").forEach(function (item) {
@@ -35,9 +46,9 @@
         if (!item) return;
         var names = item.split("/").map(function (n) { return n.trim(); }).filter(Boolean);
         var mainKey = key(names[0]);
-        if (lookup[mainKey] !== undefined) return; // duplicate entry: keep the first
+        if (lookup[mainKey] !== undefined) return; // listed twice: keep the more common tier
         var idx = answers.length;
-        answers.push({ id: idx, display: titleCase(names[0]), tier: tier, pts: TIERS[tier] });
+        answers.push({ id: idx, display: titleCase(names[0]), tier: tier, pts: TIERS[tier].pts });
         names.forEach(function (n) {
           var k = key(n);
           if (!k || lookup[k] !== undefined) return;
@@ -73,7 +84,6 @@
     if (k.length < 2) return -1;
     var L = cat.lookup;
     if (L[k] !== undefined) return L[k];
-    // plurals and singulars
     var variants = [];
     if (/ies$/.test(k)) variants.push(k.slice(0, -3) + "y");
     if (/es$/.test(k)) variants.push(k.slice(0, -2));
@@ -89,108 +99,109 @@
       var cand = cat.keys[i][0];
       if (cand.length < 4) continue;
       var d = lev(k, cand, max);
-      if (d < bestD) { bestD = d; best = cat.keys[i][1]; if (d === 1 && max === 1) break; }
+      if (d < bestD) { bestD = d; best = cat.keys[i][1]; }
     }
     return bestD <= max ? best : -1;
   }
 
+  function score(cat, text) {
+    var clean = String(text || "").trim().slice(0, 60);
+    if (!clean) return { text: "", display: "", tier: "late", pts: 0 };
+    var id = matchGuess(cat, clean);
+    if (id < 0) return { text: clean, display: clean, tier: "none", pts: 0 };
+    var a = cat.answers[id];
+    return { text: clean, display: a.display, tier: a.tier, pts: a.pts };
+  }
+
+  // Seeded shuffle so the daily dig is the same for everyone.
+  function rng(seed) {
+    var h = 1779033703 ^ seed.length;
+    for (var i = 0; i < seed.length; i++) { h = Math.imul(h ^ seed.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    return function () {
+      h = Math.imul(h ^ h >>> 16, 2246822507); h = Math.imul(h ^ h >>> 13, 3266489909); h ^= h >>> 16;
+      return (h >>> 0) / 4294967296;
+    };
+  }
   function shuffle(a, rnd) {
     rnd = rnd || Math.random;
     for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
     return a;
   }
+  function deckFor(count, seed) {
+    var all = [];
+    for (var i = 0; i < count; i++) all.push(i);
+    return shuffle(all, seed ? rng(seed) : Math.random);
+  }
 
-  /* Match: host-authoritative game state.
-     opts: { categories (raw list), players: [{id, name}], rounds, seconds, send(to, msg), deck (optional array of category indexes) }
-     send(to, msg): to is a player id or "all". */
+  /* Match: host-authoritative state.
+     opts: { categories, players: [{id}], rounds, seconds, resultSeconds (0 = wait for everyone), send(to, msg), deck } */
   function Match(opts) {
     this.raw = opts.categories;
     this.players = opts.players;
-    this.rounds = opts.rounds || 5;
-    this.seconds = opts.seconds || 45;
-    this.revealSeconds = opts.revealSeconds || 14;
+    this.rounds = opts.rounds || 7;
+    this.seconds = opts.seconds || 25;
+    this.resultSeconds = opts.resultSeconds || 0;
     this.send = opts.send;
-    this.deck = opts.deck || [];
+    this.deck = opts.deck && opts.deck.length ? opts.deck.slice() : deckFor(this.raw.length);
     this.round = 0;
     this.scores = {};
-    this.found = {};
+    this.history = {};
     var self = this;
-    this.players.forEach(function (p) { self.scores[p.id] = 0; self.found[p.id] = []; });
+    this.players.forEach(function (p) { self.scores[p.id] = 0; self.history[p.id] = []; });
     this.state = "idle";
     this.timer = null;
   }
-
-  Match.prototype.drawCategory = function () {
-    if (!this.deck.length) {
-      var all = [];
-      for (var i = 0; i < this.raw.length; i++) all.push(i);
-      this.deck.push.apply(this.deck, shuffle(all));
-    }
-    return this.deck.shift();
-  };
 
   Match.prototype.start = function () { this.startRound(); };
 
   Match.prototype.startRound = function () {
     clearTimeout(this.timer);
     this.round++;
-    this.catIndex = this.drawCategory();
+    if (!this.deck.length) this.deck = deckFor(this.raw.length);
+    this.catIndex = this.deck.shift();
     this.cat = buildCategory(this.raw[this.catIndex]);
-    this.claims = {};       // answer id -> player id
-    this.outOfIdeas = {};
+    this.picks = {};
     this.ready = {};
     this.state = "playing";
     var ms = this.seconds * 1000;
-    this.endsAt = Date.now() + ms;
-    this.send("all", {
-      t: "round", n: this.round, of: this.rounds, cat: this.catIndex, prompt: this.cat.prompt,
-      total: this.cat.answers.length, ms: ms, scores: this.scores
-    });
+    this.send("all", { t: "round", n: this.round, of: this.rounds, prompt: this.cat.prompt, ms: ms, scores: this.scores });
     var self = this;
-    this.timer = setTimeout(function () { self.endRound(); }, ms);
+    this.timer = setTimeout(function () { self.resolve(); }, ms + 400); // grace for network lag
   };
 
-  Match.prototype.guess = function (pid, text) {
-    if (this.state !== "playing" || !(pid in this.scores)) return;
-    var clean = String(text || "").slice(0, 60);
-    var id = matchGuess(this.cat, clean);
-    if (id < 0) { this.send(pid, { t: "miss", text: clean }); return; }
-    var ans = this.cat.answers[id];
-    var owner = this.claims[id];
-    if (owner === pid) { this.send(pid, { t: "dupe", display: ans.display }); return; }
-    if (owner) { this.send(pid, { t: "taken", display: ans.display, by: owner }); return; }
-    this.claims[id] = pid;
-    this.scores[pid] += ans.pts;
-    this.found[pid].push({ display: ans.display, tier: ans.tier, prompt: this.cat.prompt });
-    this.send("all", { t: "claim", id: id, display: ans.display, tier: ans.tier, pts: ans.pts, by: pid, scores: this.scores });
-    if (Object.keys(this.claims).length === this.cat.answers.length) this.endRound();
-  };
-
-  Match.prototype.giveUp = function (pid) {
-    if (this.state !== "playing") return;
-    this.outOfIdeas[pid] = true;
-    this.send("all", { t: "out", by: pid });
+  Match.prototype.lock = function (pid, text) {
+    if (this.state !== "playing" || !(pid in this.scores) || this.picks[pid]) return;
+    if (!String(text || "").trim()) return;
+    this.picks[pid] = score(this.cat, text);
+    this.send(pid, { t: "locked", text: this.picks[pid].text });
+    this.send("all", { t: "lockstatus", by: pid });
     var self = this;
-    if (this.players.every(function (p) { return self.outOfIdeas[p.id]; })) this.endRound();
+    if (this.players.every(function (p) { return self.picks[p.id]; })) this.resolve();
   };
 
-  Match.prototype.endRound = function () {
+  Match.prototype.resolve = function () {
     if (this.state !== "playing") return;
     clearTimeout(this.timer);
-    this.state = "reveal";
-    var claims = this.claims;
-    var last = this.round >= this.rounds;
-    var list = this.cat.answers.map(function (a) { return [a.display, a.tier, claims[a.id] || null]; });
-    this.send("all", {
-      t: "reveal", n: this.round, of: this.rounds, prompt: this.cat.prompt, answers: list,
-      scores: this.scores, last: last, ms: this.revealSeconds * 1000
-    });
+    this.state = "result";
     var self = this;
-    this.timer = setTimeout(function () { self.next(); }, this.revealSeconds * 1000);
+    this.players.forEach(function (p) {
+      var pick = self.picks[p.id] || score(self.cat, "");
+      self.picks[p.id] = pick;
+      self.scores[p.id] += pick.pts;
+      self.history[p.id].push({ prompt: self.cat.prompt, display: pick.display, tier: pick.tier, pts: pick.pts });
+    });
+    var top = this.cat.answers.filter(function (a) { return a.tier === "d"; }).slice(0, 3).map(function (a) { return a.display; });
+    var gem = this.cat.answers.filter(function (a) { return a.tier === "g"; }).map(function (a) { return a.display; })[0] || "";
+    this.send("all", {
+      t: "result", n: this.round, of: this.rounds, prompt: this.cat.prompt, picks: this.picks,
+      scores: this.scores, last: this.round >= this.rounds, top: top, gem: gem, total: this.cat.answers.length,
+      ms: this.resultSeconds * 1000
+    });
+    if (this.resultSeconds) this.timer = setTimeout(function () { self.next(); }, this.resultSeconds * 1000);
   };
 
   Match.prototype.setReady = function (pid) {
-    if (this.state !== "reveal") return;
+    if (this.state !== "result") return;
     this.ready[pid] = true;
     this.send("all", { t: "ready", by: pid });
     var self = this;
@@ -198,28 +209,22 @@
   };
 
   Match.prototype.next = function () {
-    if (this.state !== "reveal") return;
+    if (this.state !== "result") return;
     clearTimeout(this.timer);
     if (this.round >= this.rounds) this.finish(); else this.startRound();
   };
 
   Match.prototype.finish = function () {
     this.state = "done";
-    var self = this, best = {};
-    var rank = { g: 4, r: 3, u: 2, c: 1 };
-    this.players.forEach(function (p) {
-      var b = null;
-      self.found[p.id].forEach(function (f) { if (!b || rank[f.tier] > rank[b.tier]) b = f; });
-      best[p.id] = b;
-    });
-    var counts = {};
-    this.players.forEach(function (p) { counts[p.id] = self.found[p.id].length; });
-    this.send("all", { t: "final", scores: this.scores, counts: counts, best: best });
+    this.send("all", { t: "final", scores: this.scores, history: this.history });
   };
 
   Match.prototype.stop = function () { clearTimeout(this.timer); this.state = "done"; };
 
-  var api = { norm: norm, key: key, buildCategory: buildCategory, matchGuess: matchGuess, Match: Match, TIERS: TIERS, TIER_NAMES: TIER_NAMES, shuffle: shuffle };
+  var api = {
+    TIERS: TIERS, ORDER: ORDER, M_PER_PT: M_PER_PT, norm: norm, key: key, buildCategory: buildCategory,
+    matchGuess: matchGuess, score: score, deckFor: deckFor, shuffle: shuffle, Match: Match
+  };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DeepCut = api;
 })(this);

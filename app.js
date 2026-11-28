@@ -1,59 +1,144 @@
-/* Deep Cut UI and peer-to-peer networking.
-   The host's browser runs the Match (engine.js) and is the only source of truth.
-   The guest connects with WebRTC through PeerJS using the party code, so the
-   whole game is static files and runs on GitHub Pages with no server of ours. */
+/* Deep Cut UI, dig animation and peer-to-peer networking.
+   Solo modes run the Match (engine.js) locally. In a 1v1 the host's browser runs it
+   and the guest connects over WebRTC (PeerJS) with the party code, so the whole game
+   is static files and runs on GitHub Pages with no server of ours. */
 (function () {
   "use strict";
 
-  var PREFIX = "bankasi-deepcut-v1-";
-  var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
-  var CATS = window.DEEPCUT_CATEGORIES;
   var DC = window.DeepCut;
-  var TIER_LABEL = DC.TIER_NAMES;
+  var CATS = window.DEEPCUT_CATEGORIES;
+  var T = DC.TIERS;
+  var MPP = DC.M_PER_PT;              // metres per point
+  var PX_PER_M = 0.7;                 // world scale
+  var WORLD_M = 7600;
+  var PREFIX = "bankasi-deepcut-v2-";
+  var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+  var LAUNCH = Date.UTC(2026, 10, 28);
+  var EMOJI = { none: "⬛", late: "⬛", d: "🟫", f: "🟨", o: "⬜", r: "🟦", x: "🟪", g: "💎" };
+
+  var ZONES = [[0, "The Surface"], [200, "Bedrock"], [1000, "The Caverns"], [2500, "The Mines"], [4500, "The Furnace"], [7000, "The Bottom"]];
+  var FACTS = [
+    [20, "the Paris catacombs run about this deep", "left"],
+    [58, "Hampstead, London's deepest Tube station", "right"],
+    [105, "Arsenalna in Kyiv, the deepest metro station on Earth", "left"],
+    [400, "the rock starts to feel warm here", "right"],
+    [700, "water wells rarely go deeper than this", "left"],
+    [1500, "no daylight has ever reached this rock", "right"],
+    [2212, "Veryovkina, the deepest known cave, ends here", "left"],
+    [2300, "rock above the Gotthard Base Tunnel at its deepest", "right"],
+    [3000, "Kidd Mine in Canada reaches about this far", "left"],
+    [3500, "microbes still live in the rock down here", "right"],
+    [4000, "Mponeng, the deepest mine on Earth", "left"],
+    [5200, "the rock here is hotter than boiling water", "right"],
+    [6200, "only boreholes have ever been drilled this deep", "left"],
+    [7000, "a perfect dig ends here. The deepest borehole went 12,262 m", "right"]
+  ];
 
   var $ = function (id) { return document.getElementById(id); };
-  var S = freshSession();
+  var S = fresh();
+  var SKY = 0;
 
-  function freshSession() {
-    return {
-      mode: null, me: null, names: {}, peer: null, conn: null, match: null, deck: [],
-      endsAt: 0, totalMs: 1, revealEndsAt: 0, playing: false, out: {}, scores: {},
-      found: 0, total: 0, rematch: {}, settings: { rounds: 5, seconds: 45 }
-    };
+  function fresh() {
+    return { mode: null, me: null, names: {}, peer: null, conn: null, match: null, depth: {}, prev: {},
+      endsAt: 0, totalMs: 1, playing: false, locked: false, round: 0, of: 7, pips: [], history: null,
+      rematch: {}, settings: { rounds: 7, seconds: 25 }, resultEndsAt: 0, code: null };
   }
 
-  /* ---------- screens and small helpers ---------- */
-  function show(name) {
-    document.querySelectorAll(".screen").forEach(function (s) { s.removeAttribute("data-active"); });
-    $("screen-" + name).setAttribute("data-active", "");
-    window.scrollTo(0, 0);
-  }
-  function setMsg(el, text, isErr) { el.textContent = text || ""; el.classList.toggle("err", !!isErr); }
+  /* ---------- helpers ---------- */
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function setMsg(node, text, err) { node.textContent = text || ""; node.classList.toggle("err", !!err); }
+  function fmtM(m) { return Math.round(m).toLocaleString("en-US") + " m"; }
+  function zoneFor(m) { var z = ZONES[0][1]; ZONES.forEach(function (x) { if (m >= x[0]) z = x[1]; }); return z; }
   function nameOf(id) { return S.names[id] || (id === S.me ? "You" : "Opponent"); }
-  function others() { return Object.keys(S.names).filter(function (id) { return id !== S.me; }); }
-  function playerIds() { return [S.me].concat(others()); }
+  function opp() { return Object.keys(S.names).filter(function (id) { return id !== S.me; })[0]; }
+  function ids() { var o = opp(); return o ? [S.me, o] : [S.me]; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function digNumber() { var d = new Date(); return Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - LAUNCH) / 864e5) + 1; }
+  function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
   function makeCode() { var c = ""; for (var i = 0; i < 5; i++) c += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return c; }
-  function inviteLink(code) { return location.origin + location.pathname + "?join=" + code; }
   function copy(text, btn) {
     var done = function () { var t = btn.textContent; btn.textContent = "Copied"; setTimeout(function () { btn.textContent = t; }, 1400); };
     if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () { prompt("Copy this:", text); });
     else prompt("Copy this:", text);
   }
-  function myName() {
-    var n = $("nameInput").value.trim().slice(0, 16);
-    if (!n) { $("nameInput").focus(); setMsg($("homeMsg"), "Pick a name first.", true); return null; }
-    try { localStorage.setItem("deepcut-name", n); } catch (e) {}
-    return n;
+
+  function show(name) {
+    document.querySelectorAll(".screen").forEach(function (s) { s.removeAttribute("data-active"); });
+    if (name) $("screen-" + name).setAttribute("data-active", "");
+    document.body.classList.toggle("at-home", name === "home" || name === "party");
+    var dig = ["prompt", "result", "final", "sink"].indexOf(name) >= 0 || (name === null);
+    document.body.classList.toggle("in-dig", dig);
+  }
+
+  /* ---------- the world ---------- */
+  function layout() {
+    SKY = Math.round(window.innerHeight * 0.55);
+    var col = $("column");
+    col.style.height = (SKY + WORLD_M * PX_PER_M) + "px";
+    document.querySelector(".sky").style.height = SKY + "px";
+    var g = $("ground"); g.style.top = SKY + "px"; g.style.height = (WORLD_M * PX_PER_M) + "px";
+    $("rig").style.top = SKY + "px";
+    $("cable").style.top = SKY + "px";
+    var labels = $("labels");
+    labels.textContent = "";
+    FACTS.forEach(function (f) {
+      var n = el("div", "fact " + f[2] + (f[0] < 250 ? " light" : ""), f[1]);
+      n.style.top = (SKY + f[0] * PX_PER_M) + "px";
+      labels.appendChild(n);
+    });
+    ZONES.slice(1).forEach(function (z) {
+      var n = el("div", "zone", z[1].toUpperCase());
+      n.style.top = (SKY + z[0] * PX_PER_M) + "px";
+      labels.appendChild(n);
+    });
+    for (var m = 500; m <= 7000; m += 500) {
+      var s = el("div", "depth-scale", fmtM(m));
+      s.style.top = (SKY + m * PX_PER_M) + "px";
+      labels.appendChild(s);
+    }
+    placeBits(true);
+    aim(S.camera == null ? null : S.camera, true);
+  }
+  function yFor(m) { return SKY + m * PX_PER_M; }
+  function setDur(sec) { document.documentElement.style.setProperty("--dig", sec + "s"); }
+  // Point the camera at a depth (null = the surface view used on the home screen).
+  function aim(m, instant) {
+    S.camera = m;
+    var col = $("column");
+    if (instant) { col.style.transition = "none"; }
+    var ty = m == null ? 0 : window.innerHeight * 0.48 - yFor(m);
+    col.style.transform = "translateY(" + ty + "px)";
+    if (instant) { void col.offsetWidth; col.style.transition = ""; }
+  }
+  function placeBits(instant) {
+    var me = S.depth[S.me] || 0;
+    var bits = [$("bitMe"), $("bitOpp"), $("cable")];
+    if (instant) bits.forEach(function (b) { b.style.transition = "none"; });
+    $("bitMe").style.top = yFor(me) + "px";
+    $("cable").style.height = (me * PX_PER_M) + "px";
+    var o = opp();
+    $("bitOpp").hidden = !o;
+    if (o) $("bitOpp").style.top = yFor(S.depth[o] || 0) + "px";
+    if (instant) { void $("bitMe").offsetWidth; bits.forEach(function (b) { b.style.transition = ""; }); }
+  }
+  function updateHud(shown) {
+    var me = shown == null ? (S.depth[S.me] || 0) : shown;
+    $("hudDepth").textContent = fmtM(me);
+    $("hudScore").textContent = Math.round(me / MPP);
+    var pips = $("pips");
+    pips.textContent = "";
+    for (var i = 0; i < S.of; i++) {
+      var p = el("span", "pip" + (i === S.round - 1 && S.playing ? " now" : ""));
+      if (S.pips[i]) p.dataset.t = S.pips[i];
+      pips.appendChild(p);
+    }
   }
 
   /* ---------- message routing ---------- */
-  // Host side: deliver engine output to the right players.
   function hostSend(to, msg) {
     if (to === "all" || to === S.me) deliver(msg);
     if (S.conn && S.conn.open && (to === "all" || to === "guest")) S.conn.send(msg);
   }
-  // Player action: host/solo handle it directly, guest sends it to the host.
   function act(msg) {
     if (S.mode === "guest") { if (S.conn && S.conn.open) S.conn.send(msg); }
     else hostHandle(S.me, msg);
@@ -61,253 +146,320 @@
   function hostHandle(pid, msg) {
     var m = S.match;
     switch (msg.t) {
-      case "guess": if (m) m.guess(pid, msg.text); break;
-      case "out": if (m) m.giveUp(pid); break;
+      case "lock": if (m) m.lock(pid, msg.text); break;
       case "ready": if (m) m.setReady(pid); break;
       case "rematch":
         S.rematch[pid] = true;
         hostSend("all", { t: "rematch", by: pid });
-        if (playerIds().every(function (id) { return S.rematch[id]; })) startMatch();
+        if (ids().every(function (id) { return S.rematch[id]; })) startMatch();
         break;
     }
   }
 
-  /* ---------- client side: react to game messages ---------- */
   function deliver(msg) {
     switch (msg.t) {
-      case "lobby": onLobby(msg); break;
+      case "lobby": S.names = msg.names; S.settings = msg.settings; renderLobby(); break;
       case "round": onRound(msg); break;
-      case "claim": onClaim(msg); break;
-      case "miss": feedback("“" + msg.text + "” isn't on the list", "bad", true); break;
-      case "dupe": feedback("You already have " + msg.display, "", true); break;
-      case "taken": feedback(nameOf(msg.by) + " already claimed " + msg.display, "bad", true); break;
-      case "out": S.out[msg.by] = true; renderScores($("scoreboard")); if (msg.by === S.me) lockInput(true); break;
-      case "reveal": onReveal(msg); break;
-      case "ready": if (msg.by !== S.me) setMsg($("revealMsg"), nameOf(msg.by) + " is ready."); break;
+      case "locked": onLocked(msg); break;
+      case "lockstatus": if (msg.by !== S.me) $("lockStatus").textContent = nameOf(msg.by) + " has locked in."; break;
+      case "result": onResult(msg); break;
+      case "ready": if (msg.by !== S.me) setMsg($("resultMsg"), nameOf(msg.by) + " is ready."); break;
       case "final": onFinal(msg); break;
       case "rematch":
-        if (msg.by !== S.me) setMsg($("finalMsg"), nameOf(msg.by) + " wants a rematch.");
-        else setMsg($("finalMsg"), "Waiting for " + nameOf(others()[0]) + "…");
+        setMsg($("finalMsg"), msg.by === S.me ? "Waiting for " + nameOf(opp()) + "…" : nameOf(msg.by) + " wants a rematch.");
         break;
-      case "full": failToHome("That party is already full."); break;
+      case "full": failHome("That party is already full."); break;
     }
   }
 
-  function onLobby(msg) {
-    S.names = msg.names;
-    S.settings = msg.settings;
-    renderLobby();
-  }
-
+  /* ---------- a prompt ---------- */
   function onRound(msg) {
-    S.playing = true;
-    S.out = {};
-    S.scores = msg.scores;
-    S.found = 0;
-    S.total = msg.total;
-    S.totalMs = msg.ms;
-    S.endsAt = Date.now() + msg.ms;
-    $("roundLabel").textContent = "Round " + msg.n + " of " + msg.of;
-    $("prompt").textContent = msg.prompt;
-    updateFound();
-    feedback("");
-    renderScores($("scoreboard"));
-    renderBoards();
-    lockInput(false);
-    show("game");
-    $("guessInput").value = "";
-    $("guessInput").focus();
+    if (msg.n === 1) { S.depth = {}; S.pips = []; ids().forEach(function (id) { S.depth[id] = 0; }); placeBits(true); }
+    S.round = msg.n; S.of = msg.of;
+    S.playing = true; S.locked = false;
+    S.totalMs = msg.ms; S.endsAt = Date.now() + msg.ms;
+    $("promptCount").textContent = "Prompt " + msg.n + " of " + msg.of;
+    $("promptText").textContent = msg.prompt;
+    $("lockStatus").textContent = "";
+    $("ticks").textContent = "";
+    ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
+    var input = $("answerInput");
+    input.value = ""; input.disabled = false;
+    $("digBtn").disabled = false;
+    $("answerForm").classList.remove("locked");
+    var card = $("promptCard"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    show("prompt");
+    setDur(1.2);
+    aim(S.depth[S.me] || 0);
+    updateHud();
+    setTimeout(function () { input.focus(); }, 60);
   }
-
-  function onClaim(msg) {
-    S.scores = msg.scores;
-    S.found++;
-    updateFound();
-    renderScores($("scoreboard"));
-    var board = document.querySelector('.board[data-id="' + msg.by + '"] .chips');
-    if (board) {
-      var chip = el("span", "chip" + (msg.by !== S.me ? " opp" : "") + (msg.tier === "g" ? " gem" : ""));
-      chip.appendChild(el("span", "tier-dot t-" + msg.tier));
-      chip.appendChild(document.createTextNode(msg.display));
-      chip.appendChild(el("small", null, "+" + msg.pts));
-      chip.title = TIER_LABEL[msg.tier];
-      board.prepend(chip);
-    }
-    if (msg.by === S.me) {
-      if (msg.tier === "g") feedback("Deep cut! " + msg.display + " +" + msg.pts, "gem");
-      else feedback("+" + msg.pts + "  " + msg.display + " · " + TIER_LABEL[msg.tier], "ok");
-    } else if (msg.tier === "g") {
-      feedback(nameOf(msg.by) + " found the deep cut: " + msg.display, "bad");
+  function onLocked(msg) {
+    S.locked = true;
+    $("answerInput").disabled = true;
+    $("answerInput").value = msg.text;
+    $("digBtn").disabled = true;
+    $("answerForm").classList.add("locked");
+    if (S.mode === "host" || S.mode === "guest") {
+      var o = opp();
+      if (!/locked in/.test($("lockStatus").textContent)) $("lockStatus").textContent = "Locked in. Waiting for " + nameOf(o) + "…";
+      else $("lockStatus").textContent = "Both locked in. Digging…";
     }
   }
 
-  function onReveal(msg) {
+  /* ---------- the sink ---------- */
+  function onResult(msg) {
     S.playing = false;
-    S.scores = msg.scores;
-    S.revealEndsAt = Date.now() + msg.ms;
-    $("revealRound").textContent = "Round " + msg.n + " of " + msg.of;
-    $("revealPrompt").textContent = msg.prompt;
-    renderScores($("revealScores"), true);
-    var list = $("revealList");
-    list.textContent = "";
-    var order = { c: 0, u: 1, r: 2, g: 3 };
-    msg.answers.slice().sort(function (a, b) { return order[a[1]] - order[b[1]]; }).forEach(function (a) {
-      var cls = "ans";
-      if (a[2]) cls += " claimed " + (a[2] === S.me ? "me" : "them");
-      if (a[1] === "g") cls += " gem";
-      var item = el("span", cls);
-      item.appendChild(el("span", "tier-dot t-" + a[1]));
-      item.appendChild(document.createTextNode(a[0]));
-      item.title = TIER_LABEL[a[1]] + (a[2] ? " · claimed by " + nameOf(a[2]) : " · nobody found it");
-      list.appendChild(item);
+    S.lastResult = msg;
+    var mine = msg.picks[S.me];
+    var o = opp();
+    var start = S.depth[S.me] || 0;
+    S.pips[msg.n - 1] = mine.tier;
+    ids().forEach(function (id) { S.prev[id] = S.depth[id] || 0; S.depth[id] = (msg.scores[id] || 0) * MPP; });
+    show(null);
+    updateHud(start);
+
+    // rarity marks below the starting depth, like a ruler for this answer
+    var ticks = $("ticks");
+    ticks.textContent = "";
+    DC.ORDER.forEach(function (t, i) {
+      var k = el("div", "tick tc-" + t, T[t].name + " · " + T[t].pts);
+      k.style.top = yFor(start + T[t].pts * MPP) + "px";
+      k.style.animationDelay = (i * 0.08) + "s";
+      k.dataset.pts = T[t].pts;
+      ticks.appendChild(k);
     });
+    tag($("bitMeTag"), mine);
+    if (o) tag($("bitOppTag"), msg.picks[o]);
+
+    var dist = mine.pts;
+    var dur = dist ? 0.9 + dist / 100 * 2.3 : 0.6;
+    setTimeout(function () {
+      setDur(dur);
+      $("bitMe").classList.add("drilling");
+      if (o) $("bitOpp").classList.add("drilling");
+      if (dist) debris(mine.tier);
+      placeBits(false);
+      aim(S.depth[S.me]);
+      countUp(start, S.depth[S.me], dur * 1000);
+      setTimeout(function () {
+        $("bitMe").classList.remove("drilling"); $("bitOpp").classList.remove("drilling");
+        ticks.querySelectorAll(".tick").forEach(function (k) {
+          var p = +k.dataset.pts;
+          if (p < mine.pts) k.classList.add("passed");
+          if (p === mine.pts) k.classList.add("hit");
+        });
+        if (mine.tier === "g" || mine.tier === "x") flash();
+        if (!mine.pts) { var bar = $("bitMe"); bar.classList.add("drilling"); setTimeout(function () { bar.classList.remove("drilling"); }, 400); }
+        showResult(msg);
+      }, dur * 1000 + 150);
+    }, 650);
+  }
+  function countUp(from, to, ms) {
+    var t0 = performance.now();
+    (function step(now) {
+      var k = Math.min(1, (now - t0) / ms);
+      var e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      updateHud(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  function tag(node, pick) {
+    node.textContent = pick.tier === "late" ? "(no answer)" : "“" + pick.text.toUpperCase() + "”";
+    node.classList.add("show");
+  }
+  function showResult(msg) {
+    var cols = $("resultCols");
+    cols.textContent = "";
+    ids().forEach(function (id) {
+      var p = msg.picks[id];
+      var c = el("div", "res" + (id !== S.me ? " opp" : ""));
+      if (S.mode === "host" || S.mode === "guest") c.appendChild(el("div", "who", id === S.me ? "You" : nameOf(id)));
+      c.appendChild(el("div", "tier tc-" + p.tier, T[p.tier].name));
+      if (p.tier !== "late") c.appendChild(el("div", "ans", "“" + p.display + "”"));
+      var pts = el("div", "pts");
+      var b = el("b", null, "+" + p.pts + " pts");
+      pts.appendChild(b);
+      pts.appendChild(document.createTextNode(" · dig " + (p.pts * MPP) + " m"));
+      c.appendChild(pts);
+      c.appendChild(el("div", "line", T[p.tier].line));
+      cols.appendChild(c);
+    });
+    var extra = $("resultExtra");
+    extra.textContent = "";
+    extra.appendChild(document.createTextNode("Most people said "));
+    extra.appendChild(el("b", null, msg.top.join(", ")));
+    extra.appendChild(document.createTextNode(". The Diamond was "));
+    extra.appendChild(el("b", null, msg.gem));
+    extra.appendChild(document.createTextNode("."));
+    S.resultEndsAt = msg.ms ? Date.now() + msg.ms : 0;
     $("nextBtn").disabled = false;
-    $("nextBtn").dataset.label = msg.last ? "See results" : "Next round";
-    setMsg($("revealMsg"), "");
-    show("reveal");
+    $("nextBtn").dataset.label = msg.last ? "See your dig" : "Dig deeper ▼";
+    $("nextBtn").textContent = $("nextBtn").dataset.label;
+    setMsg($("resultMsg"), "");
+    show("result");
+    $("nextBtn").focus();
+  }
+  function flash() {
+    var f = el("div", "flash"); document.body.appendChild(f);
+    setTimeout(function () { f.remove(); }, 1300);
+  }
+  function debris(tier) {
+    var r = $("bitMe").getBoundingClientRect();
+    var lvl = DC.ORDER.indexOf(tier) + 1;
+    var n = 8 + lvl * 4;
+    var colors = tier === "g" ? ["#ffffff", "#b8c8dc", "#e1f2ff"] : ["#cfc9bd", "#b3a993", "#8b8579", "#5d5a54"];
+    for (var i = 0; i < n; i++) {
+      var k = el("span", "rock");
+      k.style.left = (r.left + r.width / 2) + "px";
+      k.style.top = (r.top + r.height / 2) + "px";
+      k.style.setProperty("--s", (3 + Math.random() * 6) + "px");
+      k.style.setProperty("--c", colors[Math.floor(Math.random() * colors.length)]);
+      k.style.setProperty("--dx", ((Math.random() - .5) * 240) + "px");
+      k.style.setProperty("--dy", (-40 - Math.random() * 160) + "px");
+      k.style.setProperty("--r", ((Math.random() - .5) * 540) + "deg");
+      k.style.setProperty("--t", (0.6 + Math.random() * 0.8) + "s");
+      document.body.appendChild(k);
+      setTimeout(function (node) { node.remove(); }.bind(null, k), 1500);
+    }
   }
 
+  /* ---------- the end of a dig ---------- */
   function onFinal(msg) {
     S.playing = false;
     S.rematch = {};
-    var ids = playerIds();
-    var top = Math.max.apply(null, ids.map(function (id) { return msg.scores[id] || 0; }));
-    var winners = ids.filter(function (id) { return (msg.scores[id] || 0) === top; });
-    var title;
-    if (S.mode === "solo") title = top + " points";
-    else if (winners.length > 1) title = "It's a draw";
-    else title = winners[0] === S.me ? "You win" : nameOf(winners[0]) + " wins";
-    $("finalTitle").textContent = title;
-    var box = $("finalScores");
-    box.textContent = "";
-    ids.slice().sort(function (a, b) { return (msg.scores[b] || 0) - (msg.scores[a] || 0); }).forEach(function (id) {
-      var row = el("div", "final-row");
-      row.appendChild(el("span", "avatar" + (id !== S.me ? " opp" : "")));
-      var info = el("div");
-      info.appendChild(el("span", "name", nameOf(id) + (id === S.me && S.mode !== "solo" ? " (you)" : "")));
-      var best = msg.best[id];
-      var detail = msg.counts[id] + (msg.counts[id] === 1 ? " answer" : " answers") + (best ? " · best find: " + best.display + " (" + TIER_LABEL[best.tier] + ")" : "");
-      info.appendChild(el("span", "detail", detail));
-      row.appendChild(info);
-      row.appendChild(el("b", null, msg.scores[id] || 0));
-      box.appendChild(row);
-    });
-    $("rematchBtn").textContent = S.mode === "solo" ? "Play again" : "Rematch";
-    $("rematchBtn").disabled = false;
+    S.history = msg.history;
+    var mine = msg.scores[S.me] || 0;
+    if (S.mode === "daily") store("deepcut-daily-" + today(), { score: mine, history: msg.history[S.me] });
+    renderFinal(msg.scores, msg.history);
+  }
+  function renderFinal(scores, history) {
+    var o = opp();
+    var mine = (scores[S.me] || 0) * MPP;
+    var grid = $("finalGrid");
+    grid.textContent = "";
+    if (o) {
+      var theirs = (scores[o] || 0) * MPP;
+      $("finalKicker").textContent = "1v1 dig complete";
+      $("finalTitle").textContent = mine === theirs ? "It's a draw" : mine > theirs ? "You dug deeper" : nameOf(o) + " dug deeper";
+      $("finalZone").textContent = "";
+      var vs = el("div", "vs");
+      [[S.me, "You", mine], [o, nameOf(o), theirs]].forEach(function (row) {
+        var d = el("div", row[2] >= Math.max(mine, theirs) && mine !== theirs ? "win" : "");
+        d.appendChild(el("small", null, row[1]));
+        d.appendChild(el("b", null, fmtM(row[2])));
+        d.appendChild(el("small", null, zoneFor(row[2])));
+        vs.appendChild(d);
+      });
+      grid.appendChild(vs);
+      history[S.me].forEach(function (h, i) {
+        var t = history[o][i];
+        var r = el("div", "frow two");
+        r.appendChild(el("span", "p", h.prompt.replace(/^Name (a |an |something )?/i, "")));
+        [h, t].forEach(function (x, j) {
+          var cell = el("span", j ? "opp" : "");
+          cell.appendChild(el("span", "a", x.tier === "late" ? "—" : x.display));
+          cell.appendChild(el("span", "p tc-" + x.tier, T[x.tier].name + " · " + x.pts));
+          r.appendChild(cell);
+        });
+        grid.appendChild(r);
+      });
+      $("againBtn").textContent = "Rematch";
+      $("againBtn").hidden = false;
+    } else {
+      $("finalKicker").textContent = S.mode === "daily" ? "Daily dig #" + digNumber() + " complete" : "Endless dig complete";
+      $("finalTitle").textContent = fmtM(mine);
+      $("finalZone").textContent = "You reached " + zoneFor(mine) + " · " + (scores[S.me] || 0) + " points";
+      history[S.me].forEach(function (h) {
+        var r = el("div", "frow");
+        var left = el("span");
+        left.appendChild(el("span", "p", h.prompt));
+        left.appendChild(el("span", "a", h.tier === "late" ? "(no answer)" : h.display));
+        r.appendChild(left);
+        r.appendChild(el("span", "t tc-" + h.tier, T[h.tier].name));
+        r.appendChild(el("span", "n", "+" + h.pts));
+        grid.appendChild(r);
+      });
+      $("againBtn").textContent = S.mode === "daily" ? "Endless dig" : "Dig again";
+      $("againBtn").hidden = false;
+    }
+    $("againBtn").disabled = false;
     setMsg($("finalMsg"), "");
     show("final");
   }
-
-  /* ---------- rendering ---------- */
-  function renderScores(box, compact) {
-    box.textContent = "";
-    playerIds().forEach(function (id) {
-      var s = el("div", "score" + (S.out[id] && !compact ? " out" : ""));
-      var who = el("span", "who");
-      who.appendChild(el("span", "avatar" + (id !== S.me ? " opp" : "")));
-      who.appendChild(document.createTextNode(S.mode === "solo" ? "Score" : nameOf(id)));
-      s.appendChild(who);
-      s.appendChild(el("b", null, S.scores[id] || 0));
-      box.appendChild(s);
-    });
-  }
-  function renderBoards() {
-    var box = $("boards");
-    box.textContent = "";
-    playerIds().forEach(function (id) {
-      var b = el("div", "board");
-      b.dataset.id = id;
-      var h = el("h3");
-      h.appendChild(el("span", "avatar" + (id !== S.me ? " opp" : "")));
-      h.appendChild(document.createTextNode(id === S.me ? "Your answers" : nameOf(id) + "'s answers"));
-      b.appendChild(h);
-      b.appendChild(el("div", "chips"));
-      box.appendChild(b);
-    });
-  }
-  function renderLobby() {
-    var roster = $("roster");
-    roster.textContent = "";
-    var ids = playerIds();
-    ids.forEach(function (id) {
-      var li = el("li");
-      li.appendChild(el("span", "avatar" + (id !== S.me ? " opp" : "")));
-      li.appendChild(document.createTextNode(nameOf(id)));
-      li.appendChild(el("span", "tag", (id === "host" ? "Host" : "Guest") + (id === S.me ? " · you" : "")));
-      roster.appendChild(li);
-    });
-    if (ids.length < 2) roster.appendChild(el("li", "waiting", "Waiting for your friend to join…"));
-    var isHost = S.mode === "host";
-    $("roundsSel").value = String(S.settings.rounds);
-    $("secsSel").value = String(S.settings.seconds);
-    $("settings").classList.toggle("locked", !isHost);
-    $("roundsSel").disabled = $("secsSel").disabled = !isHost;
-    var start = $("startBtn");
-    if (isHost) {
-      start.hidden = false;
-      start.disabled = ids.length < 2;
-      start.textContent = ids.length < 2 ? "Waiting for a player…" : "Start match";
-    } else {
-      start.hidden = true;
-      setMsg($("lobbyMsg"), "Connected. Waiting for " + nameOf("host") + " to start.");
-    }
-  }
-  function updateFound() { $("foundLabel").textContent = S.found + " of " + S.total + " found"; }
-  function lockInput(locked) {
-    $("guessInput").disabled = locked;
-    $("outBtn").disabled = locked;
-    if (locked && S.playing) feedback("You're out. Waiting for the round to end…");
-  }
-  var fbTimer;
-  function feedback(text, kind, shake) {
-    var f = $("feedback");
-    f.textContent = text || "";
-    f.className = "feedback" + (kind ? " " + kind : "");
-    if (shake) { var i = $("guessInput"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); }
+  function shareText() {
+    var h = S.history[S.me];
+    var total = h.reduce(function (a, x) { return a + x.pts; }, 0) * MPP;
+    var head = S.mode === "daily" ? "Deep Cut · Daily Dig #" + digNumber() : S.mode === "endless" ? "Deep Cut · Endless dig" : "Deep Cut · 1v1 vs " + nameOf(opp());
+    return head + "\n" + h.map(function (x) { return EMOJI[x.tier]; }).join("") + "\n" + fmtM(total) + " · " + zoneFor(total) + "\n" + location.origin + location.pathname;
   }
 
-  // Timers for the round bar and the reveal countdown.
+  // Round timer and the result countdown.
   setInterval(function () {
     if (S.playing) {
       var left = Math.max(0, S.endsAt - Date.now());
-      var frac = left / S.totalMs;
-      $("timerFill").style.transform = "scaleX(" + frac + ")";
-      $("timerFill").classList.toggle("low", left < 10000);
-      $("timerText").textContent = Math.ceil(left / 1000) + "s";
+      $("timerFill").style.transform = "scaleX(" + left / S.totalMs + ")";
+      $("timerFill").classList.toggle("low", left < 6000);
+      $("clock").textContent = Math.ceil(left / 1000);
+      $("clock").classList.toggle("low", left < 6000);
+      // Solo: lock whatever is typed when time runs out
+      if (left <= 0 && !S.locked && S.mode !== "guest" && S.match && S.match.state === "playing" && $("answerInput").value.trim()) lockIn();
     }
-    if ($("screen-reveal").hasAttribute("data-active")) {
-      var r = Math.max(0, Math.ceil((S.revealEndsAt - Date.now()) / 1000));
-      var nb = $("nextBtn");
-      nb.textContent = (nb.dataset.label || "Next round") + (nb.disabled ? "" : " (" + r + ")");
+    if (S.resultEndsAt && $("screen-result").hasAttribute("data-active") && !$("nextBtn").disabled) {
+      var r = Math.max(0, Math.ceil((S.resultEndsAt - Date.now()) / 1000));
+      $("nextBtn").textContent = $("nextBtn").dataset.label + " (" + r + ")";
     }
   }, 100);
 
-  /* ---------- starting games ---------- */
+  function lockIn() {
+    var v = $("answerInput").value.trim();
+    if (!v || S.locked || !S.playing) { if (!v) { var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } return; }
+    act({ t: "lock", text: v });
+  }
+
+  /* ---------- starting digs ---------- */
   function startMatch() {
     if (S.match) S.match.stop();
     S.rematch = {};
-    var players = playerIds().map(function (id) { return { id: id, name: nameOf(id) }; });
+    var players = ids().map(function (id) { return { id: id }; });
+    var deck = null;
+    if (S.mode === "daily") deck = DC.deckFor(CATS.length, "deepcut-" + today());
     S.match = new DC.Match({
-      categories: CATS, players: players, deck: S.deck,
-      rounds: S.settings.rounds, seconds: S.settings.seconds, send: hostSend
+      categories: CATS, players: players, deck: deck,
+      rounds: S.settings.rounds, seconds: S.settings.seconds,
+      resultSeconds: S.mode === "host" ? 15 : 0, send: hostSend
     });
     S.match.start();
   }
-
-  function startSolo() {
-    var n = myName(); if (!n) return;
+  function startSolo(mode) {
     teardown();
-    S.mode = "solo"; S.me = "solo"; S.names = { solo: n };
-    S.settings = { rounds: 5, seconds: 45 };
+    S.mode = mode; S.me = "solo"; S.names = { solo: "You" };
+    S.settings = { rounds: 7, seconds: 25 };
+    if (mode === "daily") {
+      var done = store("deepcut-daily-" + today());
+      if (done) {
+        S.depth = { solo: done.score * MPP }; S.history = { solo: done.history }; S.of = 7; S.round = 7;
+        S.pips = done.history.map(function (h) { return h.tier; });
+        placeBits(true); setDur(1.6); aim(S.depth.solo); updateHud();
+        renderFinal({ solo: done.score }, S.history);
+        return;
+      }
+    }
     startMatch();
   }
 
+  function myName() {
+    var n = $("nameInput").value.trim().slice(0, 16);
+    if (!n) { $("nameInput").focus(); setMsg($("partyMsg"), "Pick a name first.", true); return null; }
+    store("deepcut-name", n);
+    return n;
+  }
   function createParty() {
     var n = myName(); if (!n) return;
-    if (!window.Peer) { setMsg($("homeMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
+    if (!window.Peer) { setMsg($("partyMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
     teardown();
     S.mode = "host"; S.me = "host"; S.names = { host: n };
-    setMsg($("homeMsg"), "Creating your party…");
+    setMsg($("partyMsg"), "Creating your party…");
     $("createBtn").disabled = true;
     tryHost(0);
   }
@@ -320,10 +472,9 @@
       S.code = code;
       $("partyCode").textContent = code;
       $("lobbyTitle").textContent = "Your party";
-      $("codeBox").hidden = false;
       $("copyLinkBtn").hidden = $("copyCodeBtn").hidden = false;
       setMsg($("lobbyMsg"), "Send your friend the code or the invite link.");
-      setMsg($("homeMsg"), "");
+      setMsg($("partyMsg"), "");
       renderLobby();
       show("lobby");
       history.replaceState(null, "", location.pathname);
@@ -339,32 +490,22 @@
     peer.on("error", function (err) {
       if (err.type === "unavailable-id" && attempt < 4) { peer.destroy(); tryHost(attempt + 1); return; }
       $("createBtn").disabled = false;
-      if (S.mode === "host" && !S.code) setMsg($("homeMsg"), "Couldn't create a party (" + err.type + "). Try again.", true);
+      if (S.mode === "host" && !S.code) setMsg($("partyMsg"), "Couldn't create a party (" + err.type + "). Try again.", true);
     });
   }
   function wireHostConn(conn) {
     S.conn = conn;
-    conn.on("open", function () {
-      S.lastSeen = Date.now();
-    });
     conn.on("data", function (msg) {
       if (!msg || typeof msg !== "object") return;
-      if (msg.t === "hello") {
-        S.names.guest = String(msg.name || "Guest").slice(0, 16);
-        broadcastLobby();
-        return;
-      }
+      if (msg.t === "hello") { S.names.guest = String(msg.name || "Guest").slice(0, 16); broadcastLobby(); return; }
       if (msg.t === "leave") { conn.close(); return; }
       hostHandle("guest", msg);
     });
-    conn.on("close", function () { onPeerLost(conn); });
-    conn.on("error", function () { onPeerLost(conn); });
+    conn.on("close", function () { lost(conn); });
+    conn.on("error", function () { lost(conn); });
   }
-  function broadcastLobby() {
-    var msg = { t: "lobby", names: S.names, settings: S.settings };
-    hostSend("all", msg);
-  }
-  function onPeerLost(conn) {
+  function broadcastLobby() { hostSend("all", { t: "lobby", names: S.names, settings: S.settings }); }
+  function lost(conn) {
     if (S.conn !== conn) return;
     S.conn = null;
     S.playing = false;
@@ -372,25 +513,24 @@
       delete S.names.guest;
       var inGame = S.match && S.match.state !== "idle";
       if (S.match) { S.match.stop(); S.match = null; }
-      if (inGame) showOverlay("Your opponent left", "The match ended because the other player disconnected.", "Back to lobby", function () { renderLobby(); show("lobby"); });
+      if (inGame) overlay("Your opponent left", "The dig ended because the other player disconnected.", "Back to the lobby", function () { aim(null); renderLobby(); show("lobby"); });
       else renderLobby();
     } else if (S.mode === "guest") {
-      showOverlay("Connection lost", "The host closed the party or the connection dropped.", "Back home", goHome);
+      overlay("Connection lost", "The host closed the party or the connection dropped.", "Back to the surface", goHome);
     }
   }
-
-  function joinParty(codeArg) {
+  function joinParty() {
     var n = myName(); if (!n) return;
-    var code = (codeArg || $("codeInput").value).toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (code.length !== 5) { setMsg($("homeMsg"), "Party codes are 5 characters.", true); $("codeInput").focus(); return; }
-    if (!window.Peer) { setMsg($("homeMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
+    var code = $("codeInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length !== 5) { setMsg($("partyMsg"), "Party codes are 5 characters.", true); $("codeInput").focus(); return; }
+    if (!window.Peer) { setMsg($("partyMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
     teardown();
     S.mode = "guest"; S.me = "guest"; S.names = { guest: n };
-    setMsg($("homeMsg"), "Joining " + code + "…");
+    setMsg($("partyMsg"), "Joining " + code + "…");
     $("joinBtn").disabled = true;
     var peer = new Peer({ debug: 0 });
     S.peer = peer;
-    var timeout = setTimeout(function () { failToHome("Couldn't reach that party. Check the code and try again."); }, 15000);
+    var timeout = setTimeout(function () { failParty("Couldn't reach that party. Check the code and try again."); }, 15000);
     peer.on("open", function () {
       var conn = peer.connect(PREFIX + code, { reliable: true });
       S.conn = conn;
@@ -402,61 +542,96 @@
         $("partyCode").textContent = code;
         $("lobbyTitle").textContent = "Joined party";
         $("copyLinkBtn").hidden = $("copyCodeBtn").hidden = true;
-        setMsg($("homeMsg"), "");
+        setMsg($("partyMsg"), "");
         renderLobby();
         show("lobby");
         history.replaceState(null, "", location.pathname);
       });
       conn.on("data", function (msg) { if (msg && typeof msg === "object") deliver(msg); });
-      conn.on("close", function () { onPeerLost(conn); });
-      conn.on("error", function () { onPeerLost(conn); });
+      conn.on("close", function () { lost(conn); });
+      conn.on("error", function () { lost(conn); });
     });
     peer.on("disconnected", function () { if (!peer.destroyed) peer.reconnect(); });
     peer.on("error", function (err) {
       clearTimeout(timeout);
-      if (err.type === "peer-unavailable") failToHome("No party found with code " + code + ".");
-      else if (S.conn && S.conn.open) return;
-      else failToHome("Couldn't connect (" + err.type + "). Try again.");
+      if (err.type === "peer-unavailable") failParty("No party found with code " + code + ".");
+      else if (!(S.conn && S.conn.open)) failParty("Couldn't connect (" + err.type + "). Try again.");
     });
   }
-
-  function failToHome(text) {
-    teardown();
-    goHome();
-    setMsg($("homeMsg"), text, true);
+  function renderLobby() {
+    var roster = $("roster");
+    roster.textContent = "";
+    var list = ids();
+    list.forEach(function (id) {
+      var li = el("li");
+      li.appendChild(el("span", "dot" + (id !== S.me ? " opp" : "")));
+      li.appendChild(document.createTextNode(nameOf(id)));
+      li.appendChild(el("small", null, (id === "host" ? "Host" : "Guest") + (id === S.me ? " · you" : "")));
+      roster.appendChild(li);
+    });
+    if (list.length < 2) roster.appendChild(el("li", "waiting", "Waiting for your friend to join…"));
+    var isHost = S.mode === "host";
+    $("roundsSel").value = String(S.settings.rounds);
+    $("secsSel").value = String(S.settings.seconds);
+    $("roundsSel").disabled = $("secsSel").disabled = !isHost;
+    $("startBtn").hidden = !isHost;
+    $("startBtn").disabled = list.length < 2;
+    $("startBtn").textContent = list.length < 2 ? "Waiting for a player…" : "Start the dig";
+    if (!isHost) setMsg($("lobbyMsg"), "Connected. Waiting for " + nameOf("host") + " to start.");
   }
+
+  function failParty(text) { teardown(); show("party"); setMsg($("partyMsg"), text, true); }
+  function failHome(text) { teardown(); goHome(); setMsg($("homeMsg"), text, true); }
   function teardown() {
     if (S.match) S.match.stop();
     var conn = S.conn, peer = S.peer;
-    var deck = S.deck;
-    S = freshSession();
-    S.deck = deck;
-    try { if (conn && conn.open) { conn.send({ t: "leave" }); } } catch (e) {}
+    S = fresh();
+    try { if (conn && conn.open) conn.send({ t: "leave" }); } catch (e) {}
     setTimeout(function () { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, 150);
     $("joinBtn").disabled = false;
     $("createBtn").disabled = false;
   }
   function goHome() {
     $("overlay").hidden = true;
+    S.depth = {}; S.me = S.me || "solo";
+    $("ticks").textContent = "";
+    ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
+    placeBits(true);
+    setDur(1.4);
+    aim(null);
+    refreshDaily();
     show("home");
   }
-  function showOverlay(title, text, btn, fn) {
+  function overlay(title, text, btn, fn) {
     $("overlayTitle").textContent = title;
     $("overlayText").textContent = text;
     $("overlayBtn").textContent = btn;
     $("overlayBtn").onclick = function () { $("overlay").hidden = true; fn(); };
     $("overlay").hidden = false;
   }
+  function refreshDaily() {
+    var done = store("deepcut-daily-" + today());
+    if (done) {
+      var m = done.score * MPP;
+      $("dailyBtn").textContent = "See today's dig";
+      $("dailyNote").textContent = "Daily dig #" + digNumber() + ": " + fmtM(m) + ", " + zoneFor(m) + ". New prompts tomorrow.";
+    } else {
+      $("dailyBtn").textContent = "▼ Start today's dig ▼";
+      $("dailyNote").textContent = "Daily dig #" + digNumber() + " · the same 7 prompts for everyone";
+    }
+  }
 
   /* ---------- events ---------- */
+  $("dailyBtn").addEventListener("click", function () { startSolo("daily"); });
+  $("endlessBtn").addEventListener("click", function () { startSolo("endless"); });
+  $("partyBtn").addEventListener("click", function () { setMsg($("partyMsg"), ""); show("party"); $("nameInput").focus(); });
+  $("partyBackBtn").addEventListener("click", goHome);
   $("createBtn").addEventListener("click", createParty);
-  $("soloBtn").addEventListener("click", startSolo);
-  $("joinBtn").addEventListener("click", function () { joinParty(); });
+  $("joinBtn").addEventListener("click", joinParty);
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinParty(); } });
-  $("nameForm").addEventListener("submit", function (e) { e.preventDefault(); if ($("codeInput").value.trim()) joinParty(); else createParty(); });
-  $("copyLinkBtn").addEventListener("click", function () { copy(inviteLink(S.code), $("copyLinkBtn")); });
+  $("copyLinkBtn").addEventListener("click", function () { copy(location.origin + location.pathname + "?join=" + S.code, $("copyLinkBtn")); });
   $("copyCodeBtn").addEventListener("click", function () { copy(S.code, $("copyCodeBtn")); });
-  $("startBtn").addEventListener("click", function () { if (S.mode === "host" && others().length) startMatch(); });
+  $("startBtn").addEventListener("click", function () { if (S.mode === "host" && opp()) startMatch(); });
   $("leaveLobbyBtn").addEventListener("click", function () { teardown(); goHome(); });
   ["roundsSel", "secsSel"].forEach(function (id) {
     $(id).addEventListener("change", function () {
@@ -465,35 +640,41 @@
       broadcastLobby();
     });
   });
-  $("guessForm").addEventListener("submit", function (e) {
-    e.preventDefault();
-    var input = $("guessInput");
-    var text = input.value.trim();
-    if (!text || !S.playing) return;
-    input.value = "";
-    act({ t: "guess", text: text });
-  });
-  $("outBtn").addEventListener("click", function () { act({ t: "out" }); });
+  $("answerForm").addEventListener("submit", function (e) { e.preventDefault(); lockIn(); });
   $("nextBtn").addEventListener("click", function () {
     $("nextBtn").disabled = true;
-    if (S.mode !== "solo") setMsg($("revealMsg"), "Waiting for " + nameOf(others()[0]) + "…");
+    if (S.mode === "host" || S.mode === "guest") setMsg($("resultMsg"), "Waiting for " + nameOf(opp()) + "…");
     act({ t: "ready" });
   });
-  $("rematchBtn").addEventListener("click", function () {
-    $("rematchBtn").disabled = true;
-    if (S.mode === "solo") { startMatch(); return; }
-    act({ t: "rematch" });
+  $("againBtn").addEventListener("click", function () {
+    if (S.mode === "host" || S.mode === "guest") { $("againBtn").disabled = true; act({ t: "rematch" }); return; }
+    startSolo("endless");
   });
+  $("shareBtn").addEventListener("click", function () { if (S.history) copy(shareText(), $("shareBtn")); });
   $("homeBtn").addEventListener("click", function () { teardown(); goHome(); });
   $("howBtn").addEventListener("click", function () { $("howDialog").showModal(); });
+  window.addEventListener("resize", function () { layout(); });
   window.addEventListener("beforeunload", function () { try { if (S.conn && S.conn.open) S.conn.send({ t: "leave" }); } catch (e) {} });
 
   /* ---------- boot ---------- */
-  try { var saved = localStorage.getItem("deepcut-name"); if (saved) $("nameInput").value = saved; } catch (e) {}
+  (function () {
+    var list = $("tierList");
+    DC.ORDER.forEach(function (t) {
+      var li = el("li");
+      li.appendChild(el("span", "tc-" + t, T[t].name));
+      li.appendChild(el("span", "tc-" + t, T[t].pts + " pts"));
+      list.appendChild(li);
+    });
+  })();
+  layout();
+  aim(null, true);
+  refreshDaily();
+  var savedName = store("deepcut-name"); if (savedName) $("nameInput").value = savedName;
   var joinCode = new URLSearchParams(location.search).get("join");
   if (joinCode) {
     $("codeInput").value = joinCode.toUpperCase().slice(0, 5);
-    setMsg($("homeMsg"), "You've been invited. Enter your name and press Join.");
+    show("party");
+    setMsg($("partyMsg"), "You've been invited. Enter your name and press Join.");
     $("joinBtn").classList.add("primary");
     if (!$("nameInput").value) $("nameInput").focus(); else $("joinBtn").focus();
   }
