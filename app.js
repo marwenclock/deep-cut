@@ -9,7 +9,7 @@
   var CATS = window.DEEPCUT_CATEGORIES;
   var T = DC.TIERS;
   var MPP = DC.M_PER_PT;              // metres per point
-  var PX_PER_M = 0.7;                 // world scale
+  var PX_PER_M = 1;                   // world scale: 1 px per metre
   var WORLD_M = 7600;
   var PREFIX = "bankasi-deepcut-v2-";
   var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -37,6 +37,7 @@
   var $ = function (id) { return document.getElementById(id); };
   var S = fresh();
   var SKY = 0;
+  var groundW = 0;
 
   function fresh() {
     return { mode: null, me: null, names: {}, peer: null, conn: null, match: null, depth: {}, prev: {},
@@ -77,12 +78,16 @@
     col.style.height = (SKY + WORLD_M * PX_PER_M) + "px";
     document.querySelector(".sky").style.height = SKY + "px";
     var g = $("ground"); g.style.top = SKY + "px"; g.style.height = (WORLD_M * PX_PER_M) + "px";
+    if (window.DeepCutWorld && groundW !== window.innerWidth) {
+      groundW = window.innerWidth;
+      g.innerHTML = window.DeepCutWorld.build(window.innerWidth, PX_PER_M, WORLD_M);
+    }
     $("rig").style.top = SKY + "px";
     $("cable").style.top = SKY + "px";
     var labels = $("labels");
     labels.textContent = "";
     FACTS.forEach(function (f) {
-      var n = el("div", "fact " + f[2] + (f[0] < 250 ? " light" : ""), f[1]);
+      var n = el("div", "fact " + f[2], f[1]);
       n.style.top = (SKY + f[0] * PX_PER_M) + "px";
       labels.appendChild(n);
     });
@@ -161,6 +166,7 @@
       case "lobby": S.names = msg.names; S.settings = msg.settings; renderLobby(); break;
       case "round": onRound(msg); break;
       case "locked": onLocked(msg); break;
+      case "notfound": notFound(msg.text); break;
       case "lockstatus": if (msg.by !== S.me) $("lockStatus").textContent = nameOf(msg.by) + " has locked in."; break;
       case "result": onResult(msg); break;
       case "ready": if (msg.by !== S.me) setMsg($("resultMsg"), nameOf(msg.by) + " is ready."); break;
@@ -176,11 +182,12 @@
   function onRound(msg) {
     if (msg.n === 1) { S.depth = {}; S.pips = []; ids().forEach(function (id) { S.depth[id] = 0; }); placeBits(true); }
     S.round = msg.n; S.of = msg.of;
-    S.playing = true; S.locked = false;
+    S.playing = true; S.locked = false; S.autoTried = false;
     S.totalMs = msg.ms; S.endsAt = Date.now() + msg.ms;
     $("promptCount").textContent = "Prompt " + msg.n + " of " + msg.of;
     $("promptText").textContent = msg.prompt;
     $("lockStatus").textContent = "";
+    $("notFound").classList.remove("show");
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
     var input = $("answerInput");
@@ -194,7 +201,17 @@
     updateHud();
     setTimeout(function () { input.focus(); }, 60);
   }
+  function notFound(text) {
+    var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
+    var n = $("notFound");
+    n.textContent = "Answer not found: “" + text + "” isn't in the ground. Try another.";
+    n.classList.add("show");
+    clearTimeout(S.nfTimer);
+    S.nfTimer = setTimeout(function () { n.classList.remove("show"); }, 2600);
+    var i = $("answerInput"); i.focus(); i.select();
+  }
   function onLocked(msg) {
+    $("notFound").classList.remove("show");
     S.locked = true;
     $("answerInput").disabled = true;
     $("answerInput").value = msg.text;
@@ -403,7 +420,7 @@
       $("clock").textContent = Math.ceil(left / 1000);
       $("clock").classList.toggle("low", left < 6000);
       // Solo: lock whatever is typed when time runs out
-      if (left <= 0 && !S.locked && S.mode !== "guest" && S.match && S.match.state === "playing" && $("answerInput").value.trim()) lockIn();
+      if (left <= 0 && !S.locked && S.mode !== "guest" && S.match && S.match.state === "playing" && !S.autoTried && $("answerInput").value.trim()) { S.autoTried = true; lockIn(); }
     }
     if (S.resultEndsAt && $("screen-result").hasAttribute("data-active") && !$("nextBtn").disabled) {
       var r = Math.max(0, Math.ceil((S.resultEndsAt - Date.now()) / 1000));
@@ -653,7 +670,8 @@
   $("shareBtn").addEventListener("click", function () { if (S.history) copy(shareText(), $("shareBtn")); });
   $("homeBtn").addEventListener("click", function () { teardown(); goHome(); });
   $("howBtn").addEventListener("click", function () { $("howDialog").showModal(); });
-  window.addEventListener("resize", function () { layout(); });
+  var resizeTimer;
+  window.addEventListener("resize", function () { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); });
   window.addEventListener("beforeunload", function () { try { if (S.conn && S.conn.open) S.conn.send({ t: "leave" }); } catch (e) {} });
 
   /* ---------- boot ---------- */

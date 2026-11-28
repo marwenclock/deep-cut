@@ -172,7 +172,9 @@
   Match.prototype.lock = function (pid, text) {
     if (this.state !== "playing" || !(pid in this.scores) || this.picks[pid]) return;
     if (!String(text || "").trim()) return;
-    this.picks[pid] = score(this.cat, text);
+    var pick = score(this.cat, text);
+    if (pick.tier === "none") { this.send(pid, { t: "notfound", text: pick.text }); return; } // let them try again
+    this.picks[pid] = pick;
     this.send(pid, { t: "locked", text: this.picks[pid].text });
     this.send("all", { t: "lockstatus", by: pid });
     var self = this;

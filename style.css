@@ -49,33 +49,27 @@ button, input, select { font: inherit; color: inherit; }
   will-change: transform;
 }
 .sky { position: absolute; left: 0; right: 0; top: 0; background: linear-gradient(180deg, #f7f7f4, var(--paper)); }
-.ground {
-  position: absolute; left: 0; right: 0;
-  background:
-    repeating-linear-gradient(180deg, transparent 0 63px, rgba(0,0,0,.07) 63px 64px, transparent 64px 151px, rgba(255,255,255,.035) 151px 152px),
-    linear-gradient(180deg,
-      #d9d1c0 0%, #b8a88a 1.2%, #998a70 3%, #7d7262 6%, #615b52 12%, #4a4742 22%,
-      #383633 34%, #2a2927 48%, #1e1d1c 62%, #161515 76%, #1a1411 88%, #2a160e 97%, #3a1a0c 100%);
-}
-.ground::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: #151515; }
+.ground { position: absolute; left: 0; right: 0; background: #4a3a2c; overflow: visible; }
+.ground svg { position: absolute; left: 0; top: 0; }
+.ground::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: #151515; z-index: 1; }
 .rig { position: absolute; left: 50%; transform: translate(-50%, -100%); width: 120px; height: 120px; }
 .cable { position: absolute; left: 50%; width: 2px; margin-left: -1px; background: linear-gradient(180deg, #151515, rgba(255,255,255,.35)); transition: height var(--dig) var(--ease); }
 
 .labels { position: absolute; inset: 0; pointer-events: none; transition: opacity .6s; }
 body.at-home .labels { opacity: 0; }
-.fact { position: absolute; font-size: 12px; letter-spacing: .04em; white-space: nowrap; transform: translateY(-50%); color: rgba(242,242,239,.42); }
+.fact { position: absolute; font-size: 12px; letter-spacing: .04em; white-space: nowrap; transform: translateY(-50%); color: rgba(242,242,239,.72); text-shadow: 0 1px 3px rgba(0,0,0,.85), 0 0 10px rgba(0,0,0,.6); }
 .fact.light { color: rgba(21,21,21,.5); }
 .fact.left { right: calc(50% + 70px); }
 .fact.right { left: calc(50% + 70px); }
 .fact.left::after { content: " \2500\2500"; } .fact.right::before { content: "\2500\2500 "; }
-.zone { position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; letter-spacing: .38em; color: rgba(242,242,239,.6); transform: translateY(-50%); }
+.zone { position: absolute; left: 0; right: 0; text-align: center; font-size: 13px; letter-spacing: .38em; color: rgba(242,242,239,.8); text-shadow: 0 1px 4px rgba(0,0,0,.9); transform: translateY(-50%); }
 .zone::before, .zone::after { content: ""; display: inline-block; width: min(18vw, 160px); height: 1px; background: rgba(242,242,239,.18); vertical-align: middle; margin: 0 18px; }
-.depth-scale { position: absolute; right: 14px; font-size: 10px; color: rgba(242,242,239,.3); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
+.depth-scale { position: absolute; right: 14px; font-size: 10px; color: rgba(242,242,239,.5); text-shadow: 0 1px 3px rgba(0,0,0,.8); transform: translateY(-50%); font-variant-numeric: tabular-nums; }
 .depth-scale.light { color: rgba(21,21,21,.35); }
 
 /* Rarity ticks that appear while an answer sinks */
 .ticks { position: absolute; inset: 0; pointer-events: none; }
-.tick { position: absolute; left: calc(50% + 34px); right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: 0; animation: tickin .4s ease forwards; }
+.tick { text-shadow: 0 1px 3px rgba(0,0,0,.9); position: absolute; left: calc(50% + 34px); right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 10px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; opacity: 0; animation: tickin .4s ease forwards; }
 .tick::before { content: ""; width: 34px; height: 1px; background: currentColor; opacity: .7; }
 .tick.passed { opacity: .35 !important; animation: none; }
 .tick.hit { font-weight: 600; opacity: 1 !important; animation: none; }
@@ -278,3 +272,7 @@ body.in-dig .foot { display: none; }
 }
 #screen-final .panel { top: calc(50% + 34px); max-height: calc(100% - 150px); }
 @media (max-width: 560px) { #screen-final .panel { top: calc(50% + 50px); max-height: calc(100% - 190px); } }
+
+/* "Answer not found" note above the answer bar */
+.not-found { position: absolute; left: 50%; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 78px); transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 16px; border-radius: 999px; background: #f2f2ef; color: #151515; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.not-found.show { opacity: 1; transform: translate(-50%, 0); }
