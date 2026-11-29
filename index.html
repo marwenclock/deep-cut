@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body class="at-home">
 
@@ -75,6 +75,9 @@
   <div class="hud-box right"><small>Score</small><b id="hudScore">0</b></div>
 </header>
 
+<!-- 1v1: you vs your opponent, with live status -->
+<div class="players" id="players" hidden aria-live="polite"></div>
+
 <a class="lockup" href="./" aria-label="Deep Cut by Bankasi Media, home"><span class="wordmark">BANKASI<sup>MEDIA</sup></span></a>
 <button class="howto" id="howBtn" type="button">How to play</button>
 
@@ -104,6 +107,7 @@
       <h2>1v1 party</h2>
       <p class="sub">You both get the same prompts. Each of you locks in one answer per prompt. Whoever digs deeper wins.</p>
       <label class="field"><span>Your name</span><input id="nameInput" maxlength="16" placeholder="Pick a name" autocomplete="off"></label>
+      <div class="field"><span>Your icon</span><div class="avatar-pick" id="avatarPick" role="group" aria-label="Choose your icon"></div></div>
       <button class="btn primary wide" type="button" id="createBtn">Create a party</button>
       <div class="join-row">
         <label class="field grow"><span>Have a code?</span><input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
@@ -156,8 +160,8 @@
   <!-- RESULT -->
   <section class="screen" id="screen-result">
     <div class="glass result-card" id="resultCard">
+      <p class="result-head" id="resultHead"></p>
       <div class="result-cols" id="resultCols"></div>
-      <p class="result-extra" id="resultExtra"></p>
       <button class="btn primary" type="button" id="nextBtn">Dig deeper ▼</button>
       <p class="msg" id="resultMsg"></p>
     </div>
@@ -205,18 +209,18 @@
 <footer class="foot">A game by <a href="https://bankasimedia.com" target="_blank" rel="noopener">Bankasi Media</a></footer>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="categories.js?v=5"></script>
-<script src="bank/food.js?v=5"></script>
-<script src="bank/places.js?v=5"></script>
-<script src="bank/nature.js?v=5"></script>
-<script src="bank/things.js?v=5"></script>
-<script src="bank/life.js?v=5"></script>
-<script src="bank/letters.js?v=5"></script>
-<script src="bank/world.js?v=5"></script>
-<script src="bank/moments.js?v=5"></script>
-<script src="engine.js?v=5"></script>
-<script src="net.js?v=5"></script>
-<script src="world.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="categories.js?v=7"></script>
+<script src="bank/food.js?v=7"></script>
+<script src="bank/places.js?v=7"></script>
+<script src="bank/nature.js?v=7"></script>
+<script src="bank/things.js?v=7"></script>
+<script src="bank/life.js?v=7"></script>
+<script src="bank/letters.js?v=7"></script>
+<script src="bank/world.js?v=7"></script>
+<script src="bank/moments.js?v=7"></script>
+<script src="engine.js?v=7"></script>
+<script src="net.js?v=7"></script>
+<script src="world.js?v=7"></script>
+<script src="app.js?v=7"></script>
 </body>
 </html>

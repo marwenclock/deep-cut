@@ -43,7 +43,7 @@
   function fresh() {
     return { mode: null, me: null, names: {}, peer: null, conn: null, match: null, depth: {}, prev: {},
       endsAt: 0, totalMs: 1, playing: false, locked: false, round: 0, of: 7, pips: [], history: null,
-      rematch: {}, settings: { rounds: 7, seconds: 25 }, resultEndsAt: 0, code: null };
+      rematch: {}, settings: { rounds: 7, seconds: 25 }, resultEndsAt: 0, code: null, avatars: {}, status: {} };
   }
 
   /* ---------- helpers ---------- */
@@ -52,6 +52,70 @@
   function fmtM(m) { return Math.round(m).toLocaleString("en-US") + " m"; }
   function zoneFor(m) { var z = ZONES[0][1]; ZONES.forEach(function (x) { if (m >= x[0]) z = x[1]; }); return z; }
   function nameOf(id) { return S.names[id] || (id === S.me ? "You" : "Opponent"); }
+  // Camera target: your drill, or in a 1v1 the deeper of the two so both stay in view.
+  function focusDepth() { return Math.max.apply(null, ids().map(function (id) { return S.depth[id] || 0; })); }
+  function multi() { return S.mode === "host" || S.mode === "guest"; }
+
+  /* ---------- player icons and live status ---------- */
+  var ICONS = ["⛏️", "💎", "🪨", "🔦", "🦔", "🦊", "🐙", "🐸", "🦉", "🐢", "🐼", "🍄", "🌵", "🌋", "🚀", "⭐", "🎧", "👾"];
+  function cleanIcon(v) { return ICONS.indexOf(v) >= 0 ? v : ""; }
+  function myIcon() { return cleanIcon(store("deepcut-avatar") || ""); }
+  function initial(name) { var c = Array.from(String(name || "?").trim())[0] || "?"; return c.toUpperCase(); }
+  function avatar(id, extra) {
+    var icon = S.avatars[id], a = el("span", "av" + (id !== S.me ? " opp" : "") + (extra ? " " + extra : ""));
+    if (icon) { a.textContent = icon; a.classList.add("icon"); } else a.textContent = initial(nameOf(id));
+    a.setAttribute("aria-hidden", "true");
+    return a;
+  }
+  var STATUS = {
+    guessing: "Guessing", typing: "Typing", locked: "Locked in", late: "Out of time", digging: "Digging",
+    reading: "Looking at results", ready: "Ready", rematch: "Wants a rematch", left: "Left", waiting: "Finished"
+  };
+  function setStatus(id, st) { S.status[id] = st; renderPlayers(); }
+  function setAll(st) { ids().forEach(function (id) { S.status[id] = st; }); renderPlayers(); }
+  function chip(id) {
+    var st = S.status[id] || "guessing";
+    var c = el("div", "pchip st-" + st + (id !== S.me ? " opp" : ""));
+    c.appendChild(avatar(id));
+    var t = el("div", "pmeta");
+    t.appendChild(el("b", null, id === S.me ? nameOf(id) + " (you)" : nameOf(id)));
+    var line = el("span", "pst");
+    line.appendChild(el("i", "pdot"));
+    line.appendChild(document.createTextNode(STATUS[st] || st));
+    if (st === "guessing" || st === "typing" || st === "digging") line.appendChild(el("span", "dots", "..."));
+    t.appendChild(line);
+    c.appendChild(t);
+    return c;
+  }
+  // The versus strip: you on the left, your opponent on the right, with live status.
+  function renderPlayers() {
+    var bar = $("players");
+    bar.hidden = !(multi() && opp());
+    if (bar.hidden) return;
+    bar.textContent = "";
+    bar.appendChild(chip(S.me));
+    bar.appendChild(el("span", "vs-mark", "vs"));
+    bar.appendChild(chip(opp()));
+    // the same live status inside the result cards
+    document.querySelectorAll("[data-status-for]").forEach(function (n) {
+      var id = n.getAttribute("data-status-for"), st = S.status[id];
+      n.className = "rstatus st-" + st;
+      n.textContent = STATUS[st] || "";
+    });
+  }
+  function renderIconPicker() {
+    var box = $("avatarPick"); if (!box) return;
+    box.textContent = "";
+    var cur = myIcon();
+    [""].concat(ICONS).forEach(function (icon) {
+      var b = el("button", "pick" + (icon === cur ? " on" : ""), icon || initial($("nameInput").value || "?"));
+      b.type = "button";
+      b.setAttribute("aria-label", icon ? "Use icon " + icon : "Use the first letter of my name");
+      b.setAttribute("aria-pressed", icon === cur ? "true" : "false");
+      b.addEventListener("click", function () { store("deepcut-avatar", icon); renderIconPicker(); });
+      box.appendChild(b);
+    });
+  }
   function opp() { return Object.keys(S.names).filter(function (id) { return id !== S.me; })[0]; }
   function ids() { var o = opp(); return o ? [S.me, o] : [S.me]; }
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -67,9 +131,10 @@
   function show(name) {
     document.querySelectorAll(".screen").forEach(function (s) { s.removeAttribute("data-active"); });
     if (name) $("screen-" + name).setAttribute("data-active", "");
-    document.body.classList.toggle("at-home", name === "home" || name === "party");
+    document.body.classList.toggle("at-home", name === "home" || name === "party" || name === "lobby");
     var dig = ["prompt", "result", "final", "sink"].indexOf(name) >= 0 || (name === null);
     document.body.classList.toggle("in-dig", dig);
+    document.body.setAttribute("data-screen", name || "sink");
   }
 
   /* ---------- the world ---------- */
@@ -153,6 +218,7 @@
     var m = S.match;
     switch (msg.t) {
       case "lock": if (m) m.lock(pid, msg.text); break;
+      case "typing": if (m && m.state === "playing" && !m.picks[pid]) hostSend("all", { t: "typing", by: pid, on: !!msg.on }); break;
       case "ready": if (m) m.setReady(pid); break;
       case "rematch":
         S.rematch[pid] = true;
@@ -164,15 +230,22 @@
 
   function deliver(msg) {
     switch (msg.t) {
-      case "lobby": S.names = msg.names; S.settings = msg.settings; renderLobby(); break;
+      case "lobby": S.names = msg.names; S.avatars = msg.avatars || {}; S.settings = msg.settings; renderLobby(); break;
+      case "typing":
+        if (S.status[msg.by] === "guessing" || S.status[msg.by] === "typing") setStatus(msg.by, msg.on ? "typing" : "guessing");
+        break;
       case "round": onRound(msg); break;
       case "locked": onLocked(msg); break;
       case "notfound": notFound(msg.text); break;
-      case "lockstatus": if (msg.by !== S.me) $("lockStatus").textContent = nameOf(msg.by) + " has locked in."; break;
+      case "lockstatus":
+        setStatus(msg.by, "locked");
+        if (multi() && S.locked && ids().every(function (id) { return S.status[id] === "locked"; })) $("lockStatus").textContent = "Both locked in";
+        break;
       case "result": onResult(msg); break;
-      case "ready": if (msg.by !== S.me) setMsg($("resultMsg"), nameOf(msg.by) + " is ready."); break;
+      case "ready": setStatus(msg.by, "ready"); break;
       case "final": onFinal(msg); break;
       case "rematch":
+        setStatus(msg.by, "rematch");
         setMsg($("finalMsg"), msg.by === S.me ? "Waiting for " + nameOf(opp()) + "…" : nameOf(msg.by) + " wants a rematch.");
         break;
       case "full": failHome("That party is already full."); break;
@@ -189,6 +262,8 @@
     $("promptCount").textContent = "Prompt " + msg.n + " of " + msg.of;
     $("promptText").textContent = msg.prompt;
     $("lockStatus").textContent = "";
+    S.typingSent = 0;
+    setAll("guessing");
     $("notFound").classList.remove("show");
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
@@ -199,7 +274,7 @@
     var card = $("promptCard"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
     show("prompt");
     setDur(1.2);
-    aim(S.depth[S.me] || 0);
+    aim(focusDepth());
     updateHud();
     setTimeout(function () { input.focus(); }, 60);
   }
@@ -227,10 +302,10 @@
       clearTimeout(S.nfTimer);
       S.nfTimer = setTimeout(function () { n.classList.remove("show", "fixed"); }, 2600);
     }
-    if (S.mode === "host" || S.mode === "guest") {
+    if (multi()) {
+      setStatus(S.me, "locked");
       var o = opp();
-      if (!/locked in/.test($("lockStatus").textContent)) $("lockStatus").textContent = "Locked in. Waiting for " + nameOf(o) + "…";
-      else $("lockStatus").textContent = "Both locked in. Digging…";
+      $("lockStatus").textContent = S.status[o] === "locked" ? "Both locked in" : "Locked in · waiting for " + nameOf(o);
     }
   }
 
@@ -242,7 +317,8 @@
     var o = opp();
     var start = S.depth[S.me] || 0;
     S.pips[msg.n - 1] = mine.tier;
-    ids().forEach(function (id) { S.prev[id] = S.depth[id] || 0; S.depth[id] = (msg.scores[id] || 0) * MPP; });
+    ids().forEach(function (id) { S.prev[id] = S.depth[id] || 0; S.depth[id] = (msg.scores[id] || 0) * MPP; S.status[id] = msg.picks[id].tier === "late" ? "late" : "digging"; });
+    renderPlayers();
     show(null);
     updateHud(start);
 
@@ -256,8 +332,8 @@
       k.dataset.pts = T[t].pts;
       ticks.appendChild(k);
     });
-    tag($("bitMeTag"), mine);
-    if (o) tag($("bitOppTag"), msg.picks[o]);
+    tag($("bitMeTag"), mine, S.me);
+    if (o) tag($("bitOppTag"), msg.picks[o], o);
 
     var dist = mine.pts;
     var dur = dist ? 0.9 + dist / 100 * 2.3 : 0.6;
@@ -267,7 +343,7 @@
       if (o) $("bitOpp").classList.add("drilling");
       if (dist) debris(mine.tier);
       placeBits(false);
-      aim(S.depth[S.me]);
+      aim(focusDepth());
       countUp(start, S.depth[S.me], dur * 1000);
       setTimeout(function () {
         $("bitMe").classList.remove("drilling"); $("bitOpp").classList.remove("drilling");
@@ -291,40 +367,49 @@
       if (k < 1) requestAnimationFrame(step);
     })(t0);
   }
-  function tag(node, pick) {
-    node.textContent = pick.tier === "late" ? "(no answer)" : "“" + pick.display.toUpperCase() + "”";
+  function tag(node, pick, id) {
+    node.textContent = "";
+    if (multi()) node.appendChild(avatar(id, "sm"));
+    node.appendChild(document.createTextNode(pick.tier === "late" ? "(no answer)" : "“" + pick.display.toUpperCase() + "”"));
     node.classList.add("show");
   }
   function showResult(msg) {
     var cols = $("resultCols");
     cols.textContent = "";
-    ids().forEach(function (id) {
+    $("resultHead").textContent = "Prompt " + msg.n + " of " + msg.of + " · " + msg.prompt;
+    var list = ids(), best = Math.max.apply(null, list.map(function (id) { return msg.picks[id].pts; }));
+    var tie = list.length > 1 && list.every(function (id) { return msg.picks[id].pts === best; });
+    cols.classList.toggle("duo", list.length > 1);
+    list.forEach(function (id) {
       var p = msg.picks[id];
-      var c = el("div", "res" + (id !== S.me ? " opp" : ""));
-      if (S.mode === "host" || S.mode === "guest") c.appendChild(el("div", "who", id === S.me ? "You" : nameOf(id)));
-      c.appendChild(el("div", "tier tc-" + p.tier, T[p.tier].name));
-      if (p.tier !== "late") c.appendChild(el("div", "ans", "“" + p.display + "”"));
+      var c = el("div", "res" + (id !== S.me ? " opp" : "") + (list.length > 1 && !tie && p.pts === best ? " won" : ""));
+      if (multi()) {
+        var who = el("div", "who");
+        who.appendChild(avatar(id));
+        var nm = el("div", "nm");
+        nm.appendChild(el("b", null, id === S.me ? "You" : nameOf(id)));
+        nm.appendChild(el("span", "rstatus", "")).setAttribute("data-status-for", id);
+        who.appendChild(nm);
+        if (list.length > 1 && !tie && p.pts === best) who.appendChild(el("span", "deeper", "Dug deeper"));
+        c.appendChild(who);
+      }
+      c.appendChild(el("div", "ans" + (p.tier === "late" ? " none" : ""), p.tier === "late" ? "No answer" : "“" + p.display + "”"));
       if (p.fixed) c.appendChild(el("div", "typed", "autocorrected from “" + p.text + "”"));
+      c.appendChild(el("div", "tier tc-" + p.tier, T[p.tier].name));
       var pts = el("div", "pts");
-      var b = el("b", null, "+" + p.pts + " pts");
-      pts.appendChild(b);
-      pts.appendChild(document.createTextNode(" · dig " + (p.pts * MPP) + " m"));
+      pts.appendChild(el("b", null, "+" + p.pts + " pts"));
+      pts.appendChild(document.createTextNode(" · " + (p.pts * MPP) + " m deeper"));
       c.appendChild(pts);
-      c.appendChild(el("div", "line", T[p.tier].line));
+      c.appendChild(el("div", "total", "Total " + fmtM((msg.scores[id] || 0) * MPP)));
+      if (!multi()) c.appendChild(el("div", "line", T[p.tier].line));
       cols.appendChild(c);
     });
-    var extra = $("resultExtra");
-    extra.textContent = "";
-    extra.appendChild(document.createTextNode("Most people said "));
-    extra.appendChild(el("b", null, msg.top.join(", ")));
-    extra.appendChild(document.createTextNode(". The one in a million was "));
-    extra.appendChild(el("b", null, msg.gem));
-    extra.appendChild(document.createTextNode("."));
+    if (multi()) setAll("reading");
     S.resultEndsAt = msg.ms ? Date.now() + msg.ms : 0;
     $("nextBtn").disabled = false;
     $("nextBtn").dataset.label = msg.last ? "See your dig" : "Dig deeper ▼";
     $("nextBtn").textContent = $("nextBtn").dataset.label;
-    setMsg($("resultMsg"), "");
+    setMsg($("resultMsg"), multi() ? "Next prompt starts when you're both ready." : "");
     show("result");
     $("nextBtn").focus();
   }
@@ -372,11 +457,16 @@
       $("finalTitle").textContent = mine === theirs ? "It's a draw" : mine > theirs ? "You dug deeper" : nameOf(o) + " dug deeper";
       $("finalZone").textContent = "";
       var vs = el("div", "vs");
+      setAll("waiting");
       [[S.me, "You", mine], [o, nameOf(o), theirs]].forEach(function (row) {
-        var d = el("div", row[2] >= Math.max(mine, theirs) && mine !== theirs ? "win" : "");
+        var won = row[2] >= Math.max(mine, theirs) && mine !== theirs;
+        var d = el("div", (won ? "win" : "") + (row[0] !== S.me ? " opp" : ""));
+        if (won) d.appendChild(el("span", "crown", "Winner"));
+        d.appendChild(avatar(row[0], "lg"));
         d.appendChild(el("small", null, row[1]));
         d.appendChild(el("b", null, fmtM(row[2])));
         d.appendChild(el("small", null, zoneFor(row[2])));
+        d.appendChild(el("span", "rstatus", "")).setAttribute("data-status-for", row[0]);
         vs.appendChild(d);
       });
       grid.appendChild(vs);
@@ -392,6 +482,7 @@
         });
         grid.appendChild(r);
       });
+      renderPlayers();
       $("againBtn").textContent = "Rematch";
       $("againBtn").hidden = false;
     } else {
@@ -482,7 +573,7 @@
   }
   function startSolo(mode) {
     teardown();
-    S.mode = mode; S.me = "solo"; S.names = { solo: "You" };
+    S.mode = mode; S.me = "solo"; S.names = { solo: "You" }; S.avatars = { solo: myIcon() };
     S.settings = { rounds: 7, seconds: 25 };
     if (mode === "daily") {
       var done = store("deepcut-daily-" + today());
@@ -508,7 +599,7 @@
     var n = myName(); if (!n) return;
     if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
     teardown();
-    S.mode = "host"; S.me = "host"; S.names = { host: n };
+    S.mode = "host"; S.me = "host"; S.names = { host: n }; S.avatars = { host: myIcon() };
     setMsg($("partyMsg"), "Creating your party…");
     $("createBtn").disabled = true;
     var code = makeCode();
@@ -536,6 +627,7 @@
       if (!msg || typeof msg !== "object") return;
       if (msg.t === "hello") {
         S.names.guest = String(msg.name || "Guest").slice(0, 16);
+        S.avatars.guest = cleanIcon(msg.avatar);
         S.guestSeen = Array.isArray(msg.seen) ? msg.seen.slice(-2000).map(String) : [];
         broadcastLobby(); return;
       }
@@ -544,13 +636,13 @@
     });
     conn.on("close", function () { lost(conn); });
   }
-  function broadcastLobby() { hostSend("all", { t: "lobby", names: S.names, settings: S.settings }); }
+  function broadcastLobby() { hostSend("all", { t: "lobby", names: S.names, avatars: S.avatars, settings: S.settings }); }
   function lost(conn) {
     if (S.conn !== conn) return;
     S.conn = null;
     S.playing = false;
     if (S.mode === "host") {
-      delete S.names.guest;
+      delete S.names.guest; delete S.avatars.guest;
       var inGame = S.match && S.match.state !== "idle";
       if (S.match) { S.match.stop(); S.match = null; }
       if (inGame) overlay("Your opponent left", "The dig ended because the other player disconnected.", "Back to the lobby", function () { aim(null); renderLobby(); show("lobby"); });
@@ -566,7 +658,7 @@
     if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
     var hint = code === inviteCode ? inviteBroker : null;
     teardown();
-    S.mode = "guest"; S.me = "guest"; S.names = { guest: n };
+    S.mode = "guest"; S.me = "guest"; S.names = { guest: n }; S.avatars = { guest: myIcon() };
     setMsg($("partyMsg"), "Joining " + code + "…");
     $("joinBtn").disabled = true;
     S.peer = DeepCutNet.join(code, hint, {
@@ -576,7 +668,7 @@
         conn.on("data", function (msg) { if (msg && typeof msg === "object") deliver(msg); });
         conn.on("close", function () { lost(conn); });
         $("joinBtn").disabled = false;
-        conn.send({ t: "hello", name: n, seen: loadSeen() });
+        conn.send({ t: "hello", name: n, avatar: myIcon(), seen: loadSeen() });
         S.code = code;
         $("partyCode").textContent = code;
         $("lobbyTitle").textContent = "Joined party";
@@ -597,12 +689,18 @@
     var list = ids();
     list.forEach(function (id) {
       var li = el("li");
-      li.appendChild(el("span", "dot" + (id !== S.me ? " opp" : "")));
-      li.appendChild(document.createTextNode(nameOf(id)));
+      li.appendChild(avatar(id));
+      li.appendChild(el("b", null, nameOf(id)));
       li.appendChild(el("small", null, (id === "host" ? "Host" : "Guest") + (id === S.me ? " · you" : "")));
       roster.appendChild(li);
     });
-    if (list.length < 2) roster.appendChild(el("li", "waiting", "Waiting for your friend to join…"));
+    if (list.length < 2) {
+      var w = el("li", "waiting");
+      w.appendChild(el("span", "av ghost", "?"));
+      w.appendChild(el("span", null, "Waiting for your friend to join"));
+      w.appendChild(el("span", "dots", "..."));
+      roster.appendChild(w);
+    }
     var isHost = S.mode === "host";
     $("roundsSel").value = String(S.settings.rounds);
     $("secsSel").value = String(S.settings.seconds);
@@ -611,6 +709,7 @@
     $("startBtn").disabled = list.length < 2;
     $("startBtn").textContent = list.length < 2 ? "Waiting for a player…" : "Start the dig";
     if (!isHost) setMsg($("lobbyMsg"), "Connected. Waiting for " + nameOf("host") + " to start.");
+    else setMsg($("lobbyMsg"), list.length < 2 ? "Send your friend the code or the invite link." : nameOf(opp()) + " is here. Start when you're ready.");
   }
 
   function failParty(text) { teardown(); show("party"); setMsg($("partyMsg"), text, true); }
@@ -626,6 +725,7 @@
   }
   function goHome() {
     $("overlay").hidden = true;
+    $("players").hidden = true;
     S.depth = {}; S.me = S.me || "solo";
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
@@ -674,9 +774,19 @@
     });
   });
   $("answerForm").addEventListener("submit", function (e) { e.preventDefault(); lockIn(); });
+  // tell your opponent you're typing (at most every 1.5 s), and when you stop
+  var typingIdle;
+  $("answerInput").addEventListener("input", function () {
+    if (!multi() || S.locked || !S.playing) return;
+    var now = Date.now(), has = !!$("answerInput").value.trim();
+    if (has && now - (S.typingSent || 0) > 1500) { S.typingSent = now; act({ t: "typing", on: true }); }
+    clearTimeout(typingIdle);
+    typingIdle = setTimeout(function () { if (multi() && !S.locked && S.playing) { S.typingSent = 0; act({ t: "typing", on: false }); } }, has ? 2500 : 0);
+  });
+  $("nameInput").addEventListener("input", renderIconPicker);
   $("nextBtn").addEventListener("click", function () {
     $("nextBtn").disabled = true;
-    if (S.mode === "host" || S.mode === "guest") setMsg($("resultMsg"), "Waiting for " + nameOf(opp()) + "…");
+    if (multi()) { setStatus(S.me, "ready"); setMsg($("resultMsg"), "Waiting for " + nameOf(opp()) + "…"); }
     act({ t: "ready" });
   });
   $("againBtn").addEventListener("click", function () {
@@ -707,6 +817,7 @@
   aim(null, true);
   refreshDaily();
   var savedName = store("deepcut-name"); if (savedName) $("nameInput").value = savedName;
+  renderIconPicker();
   if (inviteCode) {
     $("codeInput").value = inviteCode;
     show("party");
