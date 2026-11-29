@@ -1,7 +1,7 @@
-/* Deep Cut UI, dig animation and peer-to-peer networking.
+/* Deep Cut UI, dig animation and 1v1 networking.
    Solo modes run the Match (engine.js) locally. In a 1v1 the host's browser runs it
-   and the guest connects over WebRTC (PeerJS) with the party code, so the whole game
-   is static files and runs on GitHub Pages with no server of ours. */
+   and both players swap messages through a public relay (net.js) keyed by the party
+   code, so the whole game is static files and runs on GitHub Pages with no server of ours. */
 (function () {
   "use strict";
 
@@ -11,7 +11,6 @@
   var MPP = DC.M_PER_PT;              // metres per point
   var PX_PER_M = 1;                   // world scale: 1 px per metre
   var WORLD_M = 7600;
-  var PREFIX = "bankasi-deepcut-v2-";
   var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
   var LAUNCH = Date.UTC(2026, 10, 28);
   var EMOJI = { none: "⬛", late: "⬛", d: "🟫", f: "🟨", o: "⬜", r: "🟦", x: "🟪", g: "💎" };
@@ -306,7 +305,7 @@
     extra.textContent = "";
     extra.appendChild(document.createTextNode("Most people said "));
     extra.appendChild(el("b", null, msg.top.join(", ")));
-    extra.appendChild(document.createTextNode(". The Diamond was "));
+    extra.appendChild(document.createTextNode(". The one in a million was "));
     extra.appendChild(el("b", null, msg.gem));
     extra.appendChild(document.createTextNode("."));
     S.resultEndsAt = msg.ms ? Date.now() + msg.ms : 0;
@@ -471,43 +470,31 @@
     store("deepcut-name", n);
     return n;
   }
+  var NO_NET = "Couldn't load the multiplayer code. Check your connection and reload.";
   function createParty() {
     var n = myName(); if (!n) return;
-    if (!window.Peer) { setMsg($("partyMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
+    if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
     teardown();
     S.mode = "host"; S.me = "host"; S.names = { host: n };
     setMsg($("partyMsg"), "Creating your party…");
     $("createBtn").disabled = true;
-    tryHost(0);
-  }
-  function tryHost(attempt) {
     var code = makeCode();
-    var peer = new Peer(PREFIX + code, { debug: 0 });
-    S.peer = peer;
-    peer.on("open", function () {
-      $("createBtn").disabled = false;
-      S.code = code;
-      $("partyCode").textContent = code;
-      $("lobbyTitle").textContent = "Your party";
-      $("copyLinkBtn").hidden = $("copyCodeBtn").hidden = false;
-      setMsg($("lobbyMsg"), "Send your friend the code or the invite link.");
-      setMsg($("partyMsg"), "");
-      renderLobby();
-      show("lobby");
-      history.replaceState(null, "", location.pathname);
-    });
-    peer.on("connection", function (conn) {
-      if (S.conn && S.conn.open) {
-        conn.on("open", function () { conn.send({ t: "full" }); setTimeout(function () { conn.close(); }, 400); });
-        return;
-      }
-      wireHostConn(conn);
-    });
-    peer.on("disconnected", function () { if (!peer.destroyed) peer.reconnect(); });
-    peer.on("error", function (err) {
-      if (err.type === "unavailable-id" && attempt < 4) { peer.destroy(); tryHost(attempt + 1); return; }
-      $("createBtn").disabled = false;
-      if (S.mode === "host" && !S.code) setMsg($("partyMsg"), "Couldn't create a party (" + err.type + "). Try again.", true);
+    S.peer = DeepCutNet.host(code, {
+      onReady: function (broker) {
+        if (S.mode !== "host") return;
+        $("createBtn").disabled = false;
+        S.code = code; S.broker = broker;
+        $("partyCode").textContent = code;
+        $("lobbyTitle").textContent = "Your party";
+        $("copyLinkBtn").hidden = $("copyCodeBtn").hidden = false;
+        setMsg($("lobbyMsg"), "Send your friend the code or the invite link.");
+        setMsg($("partyMsg"), "");
+        renderLobby();
+        show("lobby");
+        history.replaceState(null, "", location.pathname);
+      },
+      onConnection: function (conn) { if (S.mode === "host") wireHostConn(conn); else conn.close(); },
+      onError: function (text) { if (S.mode !== "host" || S.code) return; teardown(); setMsg($("partyMsg"), text, true); }
     });
   }
   function wireHostConn(conn) {
@@ -519,7 +506,6 @@
       hostHandle("guest", msg);
     });
     conn.on("close", function () { lost(conn); });
-    conn.on("error", function () { lost(conn); });
   }
   function broadcastLobby() { hostSend("all", { t: "lobby", names: S.names, settings: S.settings }); }
   function lost(conn) {
@@ -540,19 +526,18 @@
     var n = myName(); if (!n) return;
     var code = $("codeInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (code.length !== 5) { setMsg($("partyMsg"), "Party codes are 5 characters.", true); $("codeInput").focus(); return; }
-    if (!window.Peer) { setMsg($("partyMsg"), "Couldn't load the multiplayer library. Check your connection.", true); return; }
+    if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
+    var hint = code === inviteCode ? inviteBroker : null;
     teardown();
     S.mode = "guest"; S.me = "guest"; S.names = { guest: n };
     setMsg($("partyMsg"), "Joining " + code + "…");
     $("joinBtn").disabled = true;
-    var peer = new Peer({ debug: 0 });
-    S.peer = peer;
-    var timeout = setTimeout(function () { failParty("Couldn't reach that party. Check the code and try again."); }, 15000);
-    peer.on("open", function () {
-      var conn = peer.connect(PREFIX + code, { reliable: true });
-      S.conn = conn;
-      conn.on("open", function () {
-        clearTimeout(timeout);
+    S.peer = DeepCutNet.join(code, hint, {
+      onOpen: function (conn) {
+        if (S.mode !== "guest") { conn.close(); return; }
+        S.conn = conn;
+        conn.on("data", function (msg) { if (msg && typeof msg === "object") deliver(msg); });
+        conn.on("close", function () { lost(conn); });
         $("joinBtn").disabled = false;
         conn.send({ t: "hello", name: n });
         S.code = code;
@@ -563,16 +548,10 @@
         renderLobby();
         show("lobby");
         history.replaceState(null, "", location.pathname);
-      });
-      conn.on("data", function (msg) { if (msg && typeof msg === "object") deliver(msg); });
-      conn.on("close", function () { lost(conn); });
-      conn.on("error", function () { lost(conn); });
-    });
-    peer.on("disconnected", function () { if (!peer.destroyed) peer.reconnect(); });
-    peer.on("error", function (err) {
-      clearTimeout(timeout);
-      if (err.type === "peer-unavailable") failParty("No party found with code " + code + ".");
-      else if (!(S.conn && S.conn.open)) failParty("Couldn't connect (" + err.type + "). Try again.");
+      },
+      onNotFound: function () { failParty("No party found with code " + code + ". Check the code, and make sure your friend still has the lobby open."); },
+      onFull: function () { failParty("That party already has two players."); },
+      onError: function (text) { failParty(text); }
     });
   }
   function renderLobby() {
@@ -646,7 +625,7 @@
   $("createBtn").addEventListener("click", createParty);
   $("joinBtn").addEventListener("click", joinParty);
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinParty(); } });
-  $("copyLinkBtn").addEventListener("click", function () { copy(location.origin + location.pathname + "?join=" + S.code, $("copyLinkBtn")); });
+  $("copyLinkBtn").addEventListener("click", function () { copy(location.origin + location.pathname + "?join=" + S.code + (S.broker ? "&b=" + S.broker : ""), $("copyLinkBtn")); });
   $("copyCodeBtn").addEventListener("click", function () { copy(S.code, $("copyCodeBtn")); });
   $("startBtn").addEventListener("click", function () { if (S.mode === "host" && opp()) startMatch(); });
   $("leaveLobbyBtn").addEventListener("click", function () { teardown(); goHome(); });
@@ -675,6 +654,9 @@
   window.addEventListener("beforeunload", function () { try { if (S.conn && S.conn.open) S.conn.send({ t: "leave" }); } catch (e) {} });
 
   /* ---------- boot ---------- */
+  var qs = new URLSearchParams(location.search);
+  var inviteCode = (qs.get("join") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 5);
+  var inviteBroker = /^\d$/.test(qs.get("b") || "") ? +qs.get("b") : null;
   (function () {
     var list = $("tierList");
     DC.ORDER.forEach(function (t) {
@@ -688,9 +670,8 @@
   aim(null, true);
   refreshDaily();
   var savedName = store("deepcut-name"); if (savedName) $("nameInput").value = savedName;
-  var joinCode = new URLSearchParams(location.search).get("join");
-  if (joinCode) {
-    $("codeInput").value = joinCode.toUpperCase().slice(0, 5);
+  if (inviteCode) {
+    $("codeInput").value = inviteCode;
     show("party");
     setMsg($("partyMsg"), "You've been invited. Enter your name and press Join.");
     $("joinBtn").classList.add("primary");

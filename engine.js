@@ -8,12 +8,12 @@
   var TIERS = {
     none: { name: "Nothing",     pts: 0,   line: "Not in our ground. No points." },
     late: { name: "Out of time", pts: 0,   line: "The clock ran out before you locked in." },
-    d:    { name: "Dirt",        pts: 10,  line: "The first thing everyone digs up." },
-    f:    { name: "Fool's Gold", pts: 15,  line: "Felt clever. Half the crew thought so too." },
-    o:    { name: "Ore",         pts: 30,  line: "A solid find, but plenty got there." },
-    r:    { name: "Rare Find",   pts: 60,  line: "Not many people dig this far." },
-    x:    { name: "Deep Cut",    pts: 85,  line: "Hardly anyone finds this one." },
-    g:    { name: "Diamond",     pts: 100, line: "The rarest answer in the ground." }
+    d:    { name: "Plankton",          pts: 10,  line: "The first thing everyone says." },
+    f:    { name: "Too Clever",        pts: 15,  line: "Felt clever. Half the crew thought so too." },
+    o:    { name: "Schooler",          pts: 30,  line: "A solid answer, but plenty got there." },
+    r:    { name: "Rare",              pts: 60,  line: "Not many people dig this far." },
+    x:    { name: "Deep Cut",          pts: 85,  line: "Hardly anyone finds this one." },
+    g:    { name: "One in a Million",  pts: 100, line: "The rarest answer in the ground." }
   };
   var M_PER_PT = 10;
 
