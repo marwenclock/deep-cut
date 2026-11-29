@@ -3,13 +3,14 @@
    no fandoms, brands, celebrities or niche pastimes.
 
    Each answer is ranked by how many people would say it:
-     d  Dirt        10  the first thing almost everyone says
-     f  Fool's Gold 15  feels clever, but lots of people think of it
-     o  Ore         30  common enough, plenty of people get there
-     r  Rare Find   60  genuinely uncommon
-     x  Deep Cut    85  hardly anyone says it
-     g  Diamond    100  the single rarest answer we keep hidden
-   "a/b/c" means show "a", and also accept b and c. */
+     d  Plankton         10  the first thing almost everyone says
+     f  Too Clever       15  feels clever, but lots of people think of it
+     o  Schooler         30  common enough, plenty of people get there
+     r  Rare             60  genuinely uncommon
+     x  Deep Cut         85  hardly anyone says it
+     g  One in a Million 100 the single rarest answer we keep hidden
+   "a/b/c" means show "a", and also accept b and c.
+   More packs live in bank/*.js and are added to this list by index.html. */
 window.DEEPCUT_CATEGORIES = [
 { p: "Name a fruit",
   d: "apple,banana,orange,strawberry,grape",

@@ -25,8 +25,14 @@ Answers that aren't in the word bank score 0, as does running out of time.
   That works on any network, and the whole game stays static files on GitHub Pages.
   Party messages (names and answers) pass through that public broker.
 
-**Word bank:** 60 everyday categories with about 3,800 answers ranked by how common they
-are, with no fandoms, brands, celebrities or niche hobbies. Edit `categories.js`.
+**Word bank:** 325 everyday categories with about 16,600 answers ranked by how common they
+are (`categories.js` plus the packs in `bank/`), with no fandoms, brands or celebrities.
+Endless and 1v1 digs show prompts you haven't seen first (remembered on your device, and
+in a 1v1 both players' history counts), so repeats are rare. The daily is the same for everyone.
+
+**Autocorrect:** answers are matched forgivingly: typos (one slip in 4+ letters, two in 7+,
+three in 12+, swapped letters count as one), doubled or missing letters, plurals, spelling by
+ear ("chiwawa") and extra words ("oak tree"). The game shows what it corrected your answer to.
 
 Files: `index.html`, `style.css`, `app.js` (UI, dig animation, networking), `engine.js`
 (matching, scoring, match state), `categories.js` (word bank), `fonts/` (Geist, OFL).

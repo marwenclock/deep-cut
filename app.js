@@ -7,6 +7,8 @@
 
   var DC = window.DeepCut;
   var CATS = window.DEEPCUT_CATEGORIES;
+  var PROMPT_INDEX = {};
+  CATS.forEach(function (c, i) { if (PROMPT_INDEX[c.p] === undefined) PROMPT_INDEX[c.p] = i; });
   var T = DC.TIERS;
   var MPP = DC.M_PER_PT;              // metres per point
   var PX_PER_M = 1;                   // world scale: 1 px per metre
@@ -181,6 +183,7 @@
   function onRound(msg) {
     if (msg.n === 1) { S.depth = {}; S.pips = []; ids().forEach(function (id) { S.depth[id] = 0; }); placeBits(true); }
     S.round = msg.n; S.of = msg.of;
+    markSeen(msg.prompt);
     S.playing = true; S.locked = false; S.autoTried = false;
     S.totalMs = msg.ms; S.endsAt = Date.now() + msg.ms;
     $("promptCount").textContent = "Prompt " + msg.n + " of " + msg.of;
@@ -201,6 +204,7 @@
     setTimeout(function () { input.focus(); }, 60);
   }
   function notFound(text) {
+    $("notFound").classList.remove("fixed");
     var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
     var n = $("notFound");
     n.textContent = "Answer not found: “" + text + "” isn't in the ground. Try another.";
@@ -210,12 +214,19 @@
     var i = $("answerInput"); i.focus(); i.select();
   }
   function onLocked(msg) {
-    $("notFound").classList.remove("show");
+    $("notFound").classList.remove("show", "fixed");
     S.locked = true;
     $("answerInput").disabled = true;
-    $("answerInput").value = msg.text;
+    $("answerInput").value = msg.display || msg.text;
     $("digBtn").disabled = true;
     $("answerForm").classList.add("locked");
+    if (msg.fixed) {
+      var n = $("notFound");
+      n.textContent = "Autocorrected “" + msg.text + "” to " + msg.display;
+      n.classList.add("show", "fixed");
+      clearTimeout(S.nfTimer);
+      S.nfTimer = setTimeout(function () { n.classList.remove("show", "fixed"); }, 2600);
+    }
     if (S.mode === "host" || S.mode === "guest") {
       var o = opp();
       if (!/locked in/.test($("lockStatus").textContent)) $("lockStatus").textContent = "Locked in. Waiting for " + nameOf(o) + "…";
@@ -281,7 +292,7 @@
     })(t0);
   }
   function tag(node, pick) {
-    node.textContent = pick.tier === "late" ? "(no answer)" : "“" + pick.text.toUpperCase() + "”";
+    node.textContent = pick.tier === "late" ? "(no answer)" : "“" + pick.display.toUpperCase() + "”";
     node.classList.add("show");
   }
   function showResult(msg) {
@@ -293,6 +304,7 @@
       if (S.mode === "host" || S.mode === "guest") c.appendChild(el("div", "who", id === S.me ? "You" : nameOf(id)));
       c.appendChild(el("div", "tier tc-" + p.tier, T[p.tier].name));
       if (p.tier !== "late") c.appendChild(el("div", "ans", "“" + p.display + "”"));
+      if (p.fixed) c.appendChild(el("div", "typed", "autocorrected from “" + p.text + "”"));
       var pts = el("div", "pts");
       var b = el("b", null, "+" + p.pts + " pts");
       pts.appendChild(b);
@@ -433,13 +445,34 @@
     act({ t: "lock", text: v });
   }
 
+  /* ---------- decks: the daily is fixed, everything else avoids what you've seen ---------- */
+  function pkey(i) { var h = 0, p = CATS[i].p; for (var j = 0; j < p.length; j++) h = (h * 31 + p.charCodeAt(j)) | 0; return (h >>> 0).toString(36); }
+  function dailyDeck() { return DC.deckFor(CATS.length, "deepcut-" + today()); }
+  function loadSeen() { var s = store("deepcut-seen"); return Array.isArray(s) ? s : []; }
+  function markSeen(prompt) {
+    var i = PROMPT_INDEX[prompt]; if (i === undefined) return;
+    var k = pkey(i), seen = loadSeen().filter(function (x) { return x !== k; });
+    seen.push(k);
+    store("deepcut-seen", seen.slice(-Math.floor(CATS.length * 0.85)));
+  }
+  // Unseen prompts first (shuffled), then the ones seen longest ago. Today's daily goes last.
+  function freshDeck(otherSeen) {
+    var order = {}, n = 0;
+    var daily = dailyDeck().slice(0, 7);
+    loadSeen().concat(otherSeen || []).forEach(function (k) { order[k] = ++n; });
+    daily.forEach(function (i) { order[pkey(i)] = 1e9 + i; });
+    var unseen = [], seen = [];
+    DC.deckFor(CATS.length).forEach(function (i) { (order[pkey(i)] ? seen : unseen).push(i); });
+    seen.sort(function (a, b) { return order[pkey(a)] - order[pkey(b)]; });
+    return unseen.concat(seen);
+  }
+
   /* ---------- starting digs ---------- */
   function startMatch() {
     if (S.match) S.match.stop();
     S.rematch = {};
     var players = ids().map(function (id) { return { id: id }; });
-    var deck = null;
-    if (S.mode === "daily") deck = DC.deckFor(CATS.length, "deepcut-" + today());
+    var deck = S.mode === "daily" ? dailyDeck() : freshDeck(S.mode === "host" ? S.guestSeen : null);
     S.match = new DC.Match({
       categories: CATS, players: players, deck: deck,
       rounds: S.settings.rounds, seconds: S.settings.seconds,
@@ -501,7 +534,11 @@
     S.conn = conn;
     conn.on("data", function (msg) {
       if (!msg || typeof msg !== "object") return;
-      if (msg.t === "hello") { S.names.guest = String(msg.name || "Guest").slice(0, 16); broadcastLobby(); return; }
+      if (msg.t === "hello") {
+        S.names.guest = String(msg.name || "Guest").slice(0, 16);
+        S.guestSeen = Array.isArray(msg.seen) ? msg.seen.slice(-2000).map(String) : [];
+        broadcastLobby(); return;
+      }
       if (msg.t === "leave") { conn.close(); return; }
       hostHandle("guest", msg);
     });
@@ -539,7 +576,7 @@
         conn.on("data", function (msg) { if (msg && typeof msg === "object") deliver(msg); });
         conn.on("close", function () { lost(conn); });
         $("joinBtn").disabled = false;
-        conn.send({ t: "hello", name: n });
+        conn.send({ t: "hello", name: n, seen: loadSeen() });
         S.code = code;
         $("partyCode").textContent = code;
         $("lobbyTitle").textContent = "Joined party";

@@ -6,7 +6,7 @@
 
   var ORDER = ["d", "f", "o", "r", "x", "g"];
   var TIERS = {
-    none: { name: "Nothing",     pts: 0,   line: "Not in our ground. No points." },
+    none: { name: "Not found",   pts: 0,   line: "Not in our ground. No points." },
     late: { name: "Out of time", pts: 0,   line: "The clock ran out before you locked in." },
     d:    { name: "Plankton",          pts: 10,  line: "The first thing everyone says." },
     f:    { name: "Too Clever",        pts: 15,  line: "Felt clever. Half the crew thought so too." },
@@ -37,7 +37,7 @@
 
   // Builds a lookup for one category: answers[] and a map from key to answer index.
   function buildCategory(raw) {
-    var answers = [], lookup = Object.create(null), keys = [];
+    var answers = [], lookup = Object.create(null), keys = [], squashed = Object.create(null), snd = Object.create(null);
     ORDER.forEach(function (tier) {
       var list = raw[tier];
       if (!list) return;
@@ -51,66 +51,106 @@
         answers.push({ id: idx, display: titleCase(names[0]), tier: tier, pts: TIERS[tier].pts });
         names.forEach(function (n) {
           var k = key(n);
-          if (!k || lookup[k] !== undefined) return;
+          if (!k) return;
+          if (squashed[squash(k)] === undefined) squashed[squash(k)] = idx;
+          if (snd[sounds(k)] === undefined) snd[sounds(k)] = idx;
+          if (lookup[k] !== undefined) return;
           lookup[k] = idx;
           keys.push([k, idx]);
         });
       });
     });
-    return { prompt: raw.p, answers: answers, lookup: lookup, keys: keys };
+    return { prompt: raw.p, answers: answers, lookup: lookup, keys: keys, squashed: squashed, sounds: snd };
   }
 
+  // Optimal string alignment distance (Levenshtein plus swapped neighbours), capped at max.
   function lev(a, b, max) {
     if (Math.abs(a.length - b.length) > max) return max + 1;
-    var prev = [], cur, i, j;
+    var pp = null, prev = [], cur, i, j;
     for (j = 0; j <= b.length; j++) prev[j] = j;
     for (i = 1; i <= a.length; i++) {
       cur = [i];
       var best = i;
       for (j = 1; j <= b.length; j++) {
         var cost = a.charCodeAt(i - 1) === b.charCodeAt(j - 1) ? 0 : 1;
-        cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
-        if (cur[j] < best) best = cur[j];
+        var v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + cost);
+        if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+        cur[j] = v;
+        if (v < best) best = v;
       }
       if (best > max) return max + 1;
-      prev = cur;
+      pp = prev; prev = cur;
     }
     return prev[b.length];
   }
 
-  // Returns the answer index for a guess, or -1.
-  function matchGuess(cat, text) {
-    var k = key(text);
-    if (k.length < 2) return -1;
-    var L = cat.lookup;
-    if (L[k] !== undefined) return L[k];
-    var variants = [];
-    if (/ies$/.test(k)) variants.push(k.slice(0, -3) + "y");
-    if (/es$/.test(k)) variants.push(k.slice(0, -2));
-    if (/s$/.test(k)) variants.push(k.slice(0, -1));
-    variants.push(k + "s", k + "es");
-    if (/y$/.test(k)) variants.push(k.slice(0, -1) + "ies");
-    for (var v = 0; v < variants.length; v++) if (L[variants[v]] !== undefined) return L[variants[v]];
-    // small typos, scaled to word length
-    var max = k.length >= 9 ? 2 : k.length >= 5 ? 1 : 0;
-    if (!max) return -1;
-    var best = -1, bestD = max + 1;
-    for (var i = 0; i < cat.keys.length; i++) {
-      var cand = cat.keys[i][0];
-      if (cand.length < 4) continue;
-      var d = lev(k, cand, max);
-      if (d < bestD) { bestD = d; best = cat.keys[i][1]; }
-    }
-    return bestD <= max ? best : -1;
+  function squash(k) { return k.replace(/(.)\1+/g, "$1"); }          // "strawbery" ~ "strawberry"
+  function sounds(k) {                                                 // rough spelling-by-ear fixes
+    return squash(k.replace(/ph/g, "f").replace(/ck/g, "k").replace(/qu/g, "kw").replace(/x/g, "ks")
+      .replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/y$/, "i").replace(/ie$/, "i"));
   }
+  // Words people tack on that the answer list leaves off: "oak tree", "tuna fish", "red colour".
+  var FILLER = /^(?:the|a|an|some|my)$|^(?:tree|trees|fish|bird|birds|flower|flowers|plant|plants|breed|dog|cat|cheese|bread|pasta|noodles|sauce|soup|dance|boat|game|shape|colour|color|spice|herb|nut|nuts|seed|seeds|state|island|river|desert|city|country|language|bean|beans|mushroom|animal|instrument|sport|fruit|vegetable|veg|tea|cake|pie|drink|juice|flavour|flavor|stone|gem|metal|wood|style|music|sandwich|salad|dish|food)$/;
+
+  function variants(k) {
+    var v = [k];
+    if (/ies$/.test(k)) v.push(k.slice(0, -3) + "y");
+    if (/es$/.test(k)) v.push(k.slice(0, -2));
+    if (/s$/.test(k)) v.push(k.slice(0, -1));
+    v.push(k + "s", k + "es");
+    if (/y$/.test(k)) v.push(k.slice(0, -1) + "ies");
+    return v;
+  }
+
+  // Autocorrect. Returns { id, exact } or null. Tries, in order: the exact answer or an alias,
+  // singular/plural, doubled letters, dropped filler words, sound-alike spelling, then typos
+  // (one slip in 4+ letters, two in 7+, three in 12+; swapped letters count as one).
+  function lookup(cat, text) {
+    var n = norm(text);
+    var k = n.replace(/ /g, "");
+    if (k.length < 2) return null;
+    var L = cat.lookup, i;
+    if (L[k] !== undefined) return { id: L[k], exact: true };
+    var keys = [k];
+    var words = n.split(" ").filter(function (w) { return !FILLER.test(w); });
+    if (words.length && words.length < n.split(" ").length) keys.push(words.join(""));
+    for (var a = 0; a < keys.length; a++) {
+      var vs = variants(keys[a]);
+      for (i = 0; i < vs.length; i++) if (L[vs[i]] !== undefined) return { id: L[vs[i]], exact: false };
+      vs = variants(squash(keys[a]));
+      for (i = 0; i < vs.length; i++) if (cat.squashed[vs[i]] !== undefined) return { id: cat.squashed[vs[i]], exact: false };
+      var snd = sounds(keys[a]);
+      if (snd.length >= 4 && cat.sounds[snd] !== undefined) return { id: cat.sounds[snd], exact: false };
+    }
+    for (a = 0; a < keys.length; a++) {
+      var q = keys[a];
+      var max = q.length >= 12 ? 3 : q.length >= 7 ? 2 : q.length >= 4 ? 1 : 0;
+      if (!max) continue;
+      var best = -1, bestD = max + 1, bestFirst = false;
+      for (i = 0; i < cat.keys.length; i++) {
+        var cand = cat.keys[i][0];
+        if (cand.length < 3) continue;
+        var d = lev(q, cand, max);
+        if (d > max) continue;
+        var first = cand[0] === q[0];
+        if (d < bestD || (d === bestD && first && !bestFirst)) { bestD = d; best = cat.keys[i][1]; bestFirst = first; }
+      }
+      // a slip on the very first letter is less likely, so ask for a closer match there
+      if (best >= 0 && (bestFirst || bestD < max || max === 1 && q.length >= 6)) return { id: best, exact: false };
+    }
+    return null;
+  }
+  function matchGuess(cat, text) { var r = lookup(cat, text); return r ? r.id : -1; }
 
   function score(cat, text) {
     var clean = String(text || "").trim().slice(0, 60);
     if (!clean) return { text: "", display: "", tier: "late", pts: 0 };
-    var id = matchGuess(cat, clean);
-    if (id < 0) return { text: clean, display: clean, tier: "none", pts: 0 };
-    var a = cat.answers[id];
-    return { text: clean, display: a.display, tier: a.tier, pts: a.pts };
+    var r = lookup(cat, clean);
+    if (!r) return { text: clean, display: clean, tier: "none", pts: 0 };
+    var a = cat.answers[r.id];
+    // only flag it as autocorrected when the spelling really changed, not just case or a plural
+    var fixed = !r.exact && variants(key(a.display)).indexOf(key(clean)) < 0;
+    return { text: clean, display: a.display, tier: a.tier, pts: a.pts, fixed: fixed };
   }
 
   // Seeded shuffle so the daily dig is the same for everyone.
@@ -175,7 +215,7 @@
     var pick = score(this.cat, text);
     if (pick.tier === "none") { this.send(pid, { t: "notfound", text: pick.text }); return; } // let them try again
     this.picks[pid] = pick;
-    this.send(pid, { t: "locked", text: this.picks[pid].text });
+    this.send(pid, { t: "locked", text: pick.text, display: pick.display, fixed: !!pick.fixed });
     this.send("all", { t: "lockstatus", by: pid });
     var self = this;
     if (this.players.every(function (p) { return self.picks[p.id]; })) this.resolve();
@@ -225,7 +265,7 @@
 
   var api = {
     TIERS: TIERS, ORDER: ORDER, M_PER_PT: M_PER_PT, norm: norm, key: key, buildCategory: buildCategory,
-    matchGuess: matchGuess, score: score, deckFor: deckFor, shuffle: shuffle, Match: Match
+    matchGuess: matchGuess, lookup: lookup, score: score, deckFor: deckFor, shuffle: shuffle, Match: Match
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.DeepCut = api;

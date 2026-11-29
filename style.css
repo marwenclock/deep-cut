@@ -76,20 +76,23 @@ body.at-home .labels { opacity: 0; }
 @keyframes tickin { to { opacity: .85; } }
 
 /* The drill bits */
-.bit { position: absolute; left: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; transition: top var(--dig) var(--ease); z-index: 2; }
-.bit::before { content: ""; position: absolute; inset: 0; background: #151515; clip-path: polygon(50% 100%, 0 25%, 20% 0, 80% 0, 100% 25%); }
-.bit.me::after { content: ""; position: absolute; inset: -10px; border-radius: 50%; background: var(--halo); filter: blur(8px); opacity: .85; z-index: -1; animation: silver-spin 3.6s linear infinite; }
-.bit.opp { margin-left: 26px; }
-.bit.opp::before { background: var(--opp); transform: scale(.75); }
+/* The drill: its cutting tip sits exactly on the depth line. */
+.bit { position: absolute; left: 50%; width: 40px; height: 96px; margin: -96px 0 0 -20px; transition: top var(--dig) var(--ease); z-index: 2; color: #151515; }
+.bit .drill { position: absolute; inset: 0; overflow: visible; filter: drop-shadow(0 2px 3px rgba(0,0,0,.55)); }
+.bit.me::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -14px; height: 44px; border-radius: 50%; background: var(--halo); filter: blur(10px); opacity: .8; z-index: -1; animation: silver-spin 3.6s linear infinite; }
+.bit.opp { margin-left: 22px; color: var(--opp); transform: scale(.8); transform-origin: 50% 100%; }
 .bit .tag {
-  position: absolute; right: 36px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+  position: absolute; right: 50px; top: calc(100% - 16px); transform: translateY(-50%); white-space: nowrap;
   padding: 7px 12px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); color: var(--paper);
   font-size: 14px; font-weight: 500; letter-spacing: .02em; opacity: 0; transition: opacity .3s;
 }
-.bit.opp .tag { right: auto; left: 30px; color: var(--opp); }
+.bit.opp .tag { right: auto; left: 46px; color: var(--opp); font-size: 17px; }
 .bit .tag.show { opacity: 1; }
-.bit.drilling::before { animation: drill .18s linear infinite; }
-@keyframes drill { 50% { transform: translateX(1.5px) rotate(4deg); } }
+.flutes { animation: auger .9s linear infinite; animation-play-state: paused; }
+.bit.drilling .flutes { animation-duration: .16s; animation-play-state: running; }
+.bit.drilling .drill { animation: drill .09s linear infinite; }
+@keyframes auger { to { transform: translateY(10px); } }
+@keyframes drill { 50% { transform: translateX(1px); } }
 
 /* ---------- chrome ---------- */
 .lockup { position: fixed; left: clamp(16px, 3vw, 36px); top: 18px; z-index: 5; color: var(--ink); text-decoration: none; transition: color .6s; }
@@ -276,3 +279,5 @@ body.in-dig .foot { display: none; }
 /* "Answer not found" note above the answer bar */
 .not-found { position: absolute; left: 50%; bottom: calc(max(28px, env(safe-area-inset-bottom)) + 78px); transform: translate(-50%, 8px); width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 9px 16px; border-radius: 999px; background: #f2f2ef; color: #151515; font-size: 14px; text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
 .not-found.show { opacity: 1; transform: translate(-50%, 0); }
+.not-found.fixed { background: #151515; color: #f2f2ef; border: 1px solid rgba(242,242,239,.25); }
+.res .typed { margin-top: 2px; font-size: 12.5px; color: var(--muted); font-style: italic; }

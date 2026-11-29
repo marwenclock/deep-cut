@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body class="at-home">
 
@@ -27,8 +27,44 @@
     <div class="cable" id="cable"></div>
     <div class="labels" id="labels"></div>
     <div class="ticks" id="ticks"></div>
-    <div class="bit opp" id="bitOpp" hidden><span class="tag" id="bitOppTag"></span></div>
-    <div class="bit me" id="bitMe"><span class="tag" id="bitMeTag"></span></div>
+    <div class="bit opp" id="bitOpp" hidden><svg class="drill" viewBox="0 0 40 96" width="40" height="96" aria-hidden="true">
+        <defs>
+          <linearGradient id="steelO" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#e9e7e1"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#3d3b37"/></linearGradient>
+          <linearGradient id="bodyO" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".75"/><stop offset=".4" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".6"/></linearGradient>
+          <clipPath id="shankO"><rect x="13" y="30" width="14" height="40"/><path d="M13 70 H27 L20 96 Z"/></clipPath>
+        </defs>
+        <rect x="9" y="0" width="22" height="20" rx="4" fill="url(#bodyO)"/>
+        <rect x="11" y="4" width="18" height="2" rx="1" fill="#000" opacity=".35"/><rect x="11" y="9" width="18" height="2" rx="1" fill="#000" opacity=".35"/>
+        <rect x="6" y="19" width="28" height="6" rx="2" fill="url(#steelO)"/>
+        <rect x="11" y="25" width="18" height="5" rx="1" fill="#2a2926"/>
+        <g clip-path="url(#shankO)">
+          <rect x="10" y="28" width="20" height="70" fill="url(#steelO)"/>
+          <g class="flutes">
+            <path d="M10 18 L30 9 L30 14 L10 23 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 28 L30 19 L30 24 L10 33 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 38 L30 29 L30 34 L10 43 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 48 L30 39 L30 44 L10 53 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 58 L30 49 L30 54 L10 63 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 68 L30 59 L30 64 L10 73 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 78 L30 69 L30 74 L10 83 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 88 L30 79 L30 84 L10 93 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 98 L30 89 L30 94 L10 103 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 108 L30 99 L30 104 L10 113 Z" fill="#1d1c1a" opacity=".55"/>
+          </g>
+        </g>
+        <path d="M13 70 L9 74 L13 76 Z M27 70 L31 74 L27 76 Z" fill="#cfcac0"/>
+        <path d="M17 88 L20 96 L23 88 Z" fill="#f2f2ef"/>
+      </svg><span class="tag" id="bitOppTag"></span></div>
+    <div class="bit me" id="bitMe"><svg class="drill" viewBox="0 0 40 96" width="40" height="96" aria-hidden="true">
+        <defs>
+          <linearGradient id="steelM" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#e9e7e1"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#3d3b37"/></linearGradient>
+          <linearGradient id="bodyM" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".75"/><stop offset=".4" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".6"/></linearGradient>
+          <clipPath id="shankM"><rect x="13" y="30" width="14" height="40"/><path d="M13 70 H27 L20 96 Z"/></clipPath>
+        </defs>
+        <rect x="9" y="0" width="22" height="20" rx="4" fill="url(#bodyM)"/>
+        <rect x="11" y="4" width="18" height="2" rx="1" fill="#000" opacity=".35"/><rect x="11" y="9" width="18" height="2" rx="1" fill="#000" opacity=".35"/>
+        <rect x="6" y="19" width="28" height="6" rx="2" fill="url(#steelM)"/>
+        <rect x="11" y="25" width="18" height="5" rx="1" fill="#2a2926"/>
+        <g clip-path="url(#shankM)">
+          <rect x="10" y="28" width="20" height="70" fill="url(#steelM)"/>
+          <g class="flutes">
+            <path d="M10 18 L30 9 L30 14 L10 23 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 28 L30 19 L30 24 L10 33 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 38 L30 29 L30 34 L10 43 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 48 L30 39 L30 44 L10 53 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 58 L30 49 L30 54 L10 63 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 68 L30 59 L30 64 L10 73 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 78 L30 69 L30 74 L10 83 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 88 L30 79 L30 84 L10 93 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 98 L30 89 L30 94 L10 103 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 108 L30 99 L30 104 L10 113 Z" fill="#1d1c1a" opacity=".55"/>
+          </g>
+        </g>
+        <path d="M13 70 L9 74 L13 76 Z M27 70 L31 74 L27 76 Z" fill="#cfcac0"/>
+        <path d="M17 88 L20 96 L23 88 Z" fill="#f2f2ef"/>
+      </svg><span class="tag" id="bitMeTag"></span></div>
   </div>
 </div>
 
@@ -169,10 +205,18 @@
 <footer class="foot">A game by <a href="https://bankasimedia.com" target="_blank" rel="noopener">Bankasi Media</a></footer>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="categories.js?v=4"></script>
-<script src="engine.js?v=4"></script>
-<script src="net.js?v=4"></script>
-<script src="world.js?v=4"></script>
-<script src="app.js?v=4"></script>
+<script src="categories.js?v=5"></script>
+<script src="bank/food.js?v=5"></script>
+<script src="bank/places.js?v=5"></script>
+<script src="bank/nature.js?v=5"></script>
+<script src="bank/things.js?v=5"></script>
+<script src="bank/life.js?v=5"></script>
+<script src="bank/letters.js?v=5"></script>
+<script src="bank/world.js?v=5"></script>
+<script src="bank/moments.js?v=5"></script>
+<script src="engine.js?v=5"></script>
+<script src="net.js?v=5"></script>
+<script src="world.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
