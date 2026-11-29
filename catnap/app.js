@@ -325,7 +325,7 @@
     $("board").classList.add("locked");
     show("game"); paint(); renderVersus();
     $("timer").textContent = "0:00";
-    var cd = $("countdown"), num = $("countNum"), k = 3;
+    var cd = $("countdown"), num = $("cdNum"), k = 3;
     cd.hidden = false; S.start = 0;
     (function tick() {
       if (k === 0) { cd.hidden = true; $("board").classList.remove("locked"); S.start = Date.now(); return; }
