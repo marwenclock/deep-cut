@@ -31,8 +31,7 @@
 
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
-html { position: fixed; inset: 0; }
-body { position: fixed; inset: 0; -webkit-tap-highlight-color: transparent; }
+body { -webkit-tap-highlight-color: transparent; }
 body {
   font-family: "Geist", "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   background: #151515;
@@ -97,7 +96,7 @@ body.at-home .labels { opacity: 0; }
 @keyframes drill { 50% { transform: translateX(1px); } }
 
 /* ---------- chrome ---------- */
-.lockup { position: fixed; left: clamp(16px, 3vw, 36px); top: calc(18px + var(--vt, 0px)); z-index: 5; color: var(--ink); text-decoration: none; transition: color .6s; }
+.lockup { position: fixed; left: clamp(16px, 3vw, 36px); top: 18px; z-index: 5; color: var(--ink); text-decoration: none; transition: color .6s; }
 body:not(.at-home) .lockup { color: var(--paper); opacity: .8; }
 .wordmark { font-size: 14px; letter-spacing: .42em; }
 .wordmark sup { font-size: 7px; letter-spacing: .08em; margin-left: -.2em; vertical-align: 1.1em; }
@@ -105,7 +104,7 @@ body:not(.at-home) .lockup { color: var(--paper); opacity: .8; }
 .howto:hover, .howto:focus-visible { outline: none; border-bottom-color: currentColor; }
 body:not(.at-home) .howto { display: none; }
 
-.hud { position: fixed; top: calc(12px + var(--vt, 0px)); left: 50%; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 14px; }
+.hud { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 4; display: none; align-items: center; gap: 14px; }
 body.in-dig .hud { display: flex; }
 .hud-box { min-width: 108px; padding: 7px 14px; border-radius: 12px; background: var(--glass); border: 1px solid var(--glass-line); }
 .hud-box small { display: block; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
@@ -120,7 +119,7 @@ body.in-dig .hud { display: flex; }
 .pip[data-t="r"] { background: var(--t-r); } .pip[data-t="x"] { background: var(--t-x); }
 .pip[data-t="g"] { background: var(--halo); animation: silver-spin 3.6s linear infinite; }
 
-main { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh, 100%); z-index: 3; pointer-events: none; }
+main { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
 .screen { display: none; position: absolute; inset: 0; }
 .screen[data-active] { display: block; animation: fade .4s ease; }
 .screen > * { pointer-events: auto; }
@@ -243,7 +242,7 @@ main { position: fixed; left: 0; right: 0; top: var(--vt, 0px); height: var(--vh
 .pick:hover, .pick:focus-visible { outline: none; border-color: rgba(175,202,238,.8); }
 
 /* Versus strip */
-.players { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--kb, 0px) + var(--bar-gap) + 78px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
+.players { position: fixed; z-index: 3; left: 50%; bottom: calc(var(--bar-gap) + 78px); transform: translateX(-50%); display: flex; align-items: center; gap: 10px; width: min(560px, calc(100% - 24px)); pointer-events: none; }
 .players[hidden], body:not(.in-dig) .players, body[data-screen="result"] .players, body[data-screen="final"] .players { display: none; }
 
 .vs-mark { font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); }
@@ -314,7 +313,7 @@ dialog h2 { margin: 0 0 10px; font-weight: 500; letter-spacing: -.03em; }
 body.in-dig .foot { display: none; }
 
 @media (max-width: 560px) {
-  .hud { gap: 8px; top: calc(54px + var(--vt, 0px)); }
+  .hud { gap: 8px; top: 54px; }
   .hud-box { min-width: 84px; padding: 6px 10px; }
   .hud-box b { font-size: 16px; }
   .pip { width: 9px; height: 9px; }
@@ -353,12 +352,12 @@ body.multi .not-found { bottom: calc(var(--bar-gap) + 140px); }
 
 /* Chat */
 body.has-chat .howto { display: none; }
-.chat-btn { position: fixed; z-index: 7; top: calc(12px + var(--vt, 0px)); right: clamp(12px, 3vw, 28px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--glass); color: var(--paper); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+.chat-btn { position: fixed; z-index: 7; top: 12px; right: clamp(12px, 3vw, 28px); width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--glass); color: var(--paper); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .chat-btn[hidden] { display: none; }
 .chat-btn:hover, .chat-btn:focus-visible { outline: none; box-shadow: 0 0 18px rgba(175,202,238,.5); }
 .badge { position: absolute; top: -4px; right: -4px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; background: var(--paper); color: var(--ink); font-size: 11px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 0 0 2px #151515; }
 .badge[hidden] { display: none; }
-.chat { position: fixed; z-index: 8; top: calc(64px + var(--vt, 0px)); right: clamp(12px, 3vw, 28px); width: min(340px, calc(100% - 24px)); height: min(440px, calc(var(--vh, 100vh) - 84px)); display: flex; flex-direction: column; padding: 0; overflow: hidden; animation: chatIn .22s ease; }
+.chat { position: fixed; z-index: 8; top: 64px; right: clamp(12px, 3vw, 28px); width: min(340px, calc(100% - 24px)); height: min(440px, calc(100% - 84px)); display: flex; flex-direction: column; padding: 0; overflow: hidden; animation: chatIn .22s ease; }
 @keyframes chatIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .chat[hidden] { display: none; }
 .chat-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-bottom: 1px solid var(--glass-line); }
@@ -381,20 +380,19 @@ body.has-chat .howto { display: none; }
 .chat-form input { flex: 1; min-width: 0; height: 40px; border-radius: 999px; border: 0; padding: 0 14px; font-size: 16px; background: var(--paper); color: var(--ink); }
 .chat-form input:focus { outline: none; box-shadow: 0 0 0 3px rgba(175,202,238,.45); }
 .chat-form .btn { height: 40px; padding: 0 16px; font-size: 14px; }
-.chat-toast { position: fixed; z-index: 7; top: calc(64px + var(--vt, 0px)); right: clamp(12px, 3vw, 28px); max-width: min(300px, calc(100% - 24px)); padding: 8px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; color: var(--paper); }
+.chat-toast { position: fixed; z-index: 7; top: 64px; right: clamp(12px, 3vw, 28px); max-width: min(300px, calc(100% - 24px)); padding: 8px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); cursor: pointer; color: var(--paper); }
 .chat-toast[hidden] { display: none; }
 .chat-toast .cmsg { max-width: none; }
 .chat-toast.pop { animation: chatIn .25s ease; }
 @media (max-width: 560px) {
   body.multi .not-found { bottom: calc(var(--bar-gap) + 132px); font-size: 13px; }
-  .chat-btn { top: calc(10px + var(--vt, 0px)); width: 40px; height: 40px; }
-  .chat { top: calc(58px + var(--vt, 0px)); height: min(420px, calc(var(--vh, 100vh) - 70px)); }
-  .chat-toast { top: calc(58px + var(--vt, 0px)); }
+  .chat-btn { top: 10px; width: 40px; height: 40px; }
+  .chat { top: 58px; height: min(420px, calc(100% - 70px)); }
+  .chat-toast { top: 58px; }
 }
 
 /* ---------- the answer bar: always there during a dig, so the keyboard stays up ---------- */
 :root { --bar-gap: max(28px, env(safe-area-inset-bottom)); }
-body.kb { --bar-gap: 8px; }
 .answer-bar { opacity: 0; pointer-events: none; transition: opacity .25s; }
 body.in-dig:not([data-screen="final"]) .answer-bar { opacity: 1; pointer-events: auto; }
 .answer-bar input { font-size: 18px; }
@@ -424,31 +422,6 @@ body[data-screen="result"] .answer-bar input { flex: 1 1 0; font-size: 15px; }
 .dial.done b { color: #9fd6a8; }
 .dial.done .dial-hand { opacity: 0; }
 
-/* keyboard open on a phone: tighten everything into the space above it */
-body.kb .lockup { display: none; }
-body.kb .hud { top: calc(6px + var(--vt, 0px)); }
-body.kb .hud-box { padding: 4px 10px; }
-body.kb .hud-box small { font-size: 9px; }
-body.kb .hud-box b { font-size: 15px; }
-body.kb .chat-btn { top: calc(6px + var(--vt, 0px)); width: 36px; height: 36px; }
-body.kb .prompt-card { top: 56px; padding: 10px 16px 10px; }
-body.kb .prompt-card h2 { font-size: clamp(22px, 6.4vw, 30px); margin: 4px 0 2px; }
-body.kb .prompt-card .hint { display: none; }
-body.kb .answer-bar { padding: 6px; }
-body.kb .answer-bar input, body.kb .answer-bar .btn { height: 44px; }
-body.kb .dial { width: 44px; height: 44px; }
-body.kb .players { bottom: calc(var(--bar-gap) + 66px); }
-body.kb .not-found { bottom: calc(var(--bar-gap) + 66px); }
-body.kb.multi .not-found { bottom: calc(var(--bar-gap) + 116px); }
-body.kb .result-card { bottom: calc(var(--bar-gap) + 66px); max-height: calc(100% - var(--bar-gap) - 66px - 50px); padding: 10px 12px 10px; }
-body.kb .result-head { margin-bottom: 8px; }
-body.kb .res { padding: 10px; }
-body.kb .res .who { margin-bottom: 6px; }
-body.kb .res .ans { font-size: 19px; }
-body.kb .res .tier { font-size: 20px; margin: 4px 0 0; }
-body.kb .res .line, body.kb .res .total { display: none; }
-body.kb .chat { top: calc(48px + var(--vt, 0px)); height: calc(var(--vh, 100vh) - 56px); }
-body.kb .chat-toast { top: calc(48px + var(--vt, 0px)); }
 
 /* ---------- Bankasi Media type and surfaces (matches bankasimedia.com and the [play] hub) ---------- */
 :root { --glass: rgba(24, 26, 29, .88); --glass-line: rgba(255, 255, 255, .2); --bracket: #9b978f; --label: #c9d1d8;
@@ -489,3 +462,4 @@ body:not(.at-home) .lockup .br { color: rgba(242,242,239,.55); }
 .foot .br { color: rgba(242,242,239,.45); }
 body:not(.at-home) .lockup { color: #fff; opacity: 1; mix-blend-mode: difference; }
 body:not(.at-home) .lockup .br { color: rgba(255,255,255,.6); }
+.join-row .field.grow { min-width: 0; } .join-row input { width: 100%; min-width: 0; } .join-row .btn { flex: none; }

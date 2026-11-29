@@ -961,29 +961,8 @@
       g.appendChild(l);
     }
   })();
-  // Size the game to the part of the screen the keyboard leaves visible
-  var baseH = 0, root = document.documentElement;
-  function syncViewport() {
-    var vv = window.visualViewport;
-    var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
-    var ae = document.activeElement, typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
-    if (!typing) baseH = h; else if (!baseH) baseH = window.innerHeight;
-    root.style.setProperty("--vh", h + "px");
-    root.style.setProperty("--vt", top + "px");
-    root.style.setProperty("--kb", Math.max(0, window.innerHeight - h - top) + "px");
-    document.body.classList.toggle("kb", !!typing && h < baseH - 120);
-    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
-  }
-  if (window.visualViewport) {
-    visualViewport.addEventListener("resize", syncViewport);
-    visualViewport.addEventListener("scroll", syncViewport);
-  }
-  window.addEventListener("resize", syncViewport);
-  window.addEventListener("orientationchange", function () { baseH = 0; setTimeout(syncViewport, 300); });
-  document.addEventListener("focusin", function () { setTimeout(syncViewport, 50); setTimeout(syncViewport, 400); });
-  document.addEventListener("focusout", function () { setTimeout(syncViewport, 50); setTimeout(syncViewport, 400); });
-  window.addEventListener("scroll", function () { if (window.scrollY) window.scrollTo(0, 0); });
-  syncViewport();
+  // iOS can leave the page nudged up after the keyboard closes: put it back
+  document.addEventListener("focusout", function () { setTimeout(function () { if (window.scrollY || window.scrollX) window.scrollTo(0, 0); }, 100); });
   // Taps on buttons and the background don't steal focus from the answer box (that's what drops the keyboard)
   document.addEventListener("mousedown", function (e) {
     if (document.activeElement !== $("answerInput") || !inDig()) return;
