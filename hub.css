@@ -127,14 +127,17 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 }
 
 /* Catnap preview: cats get tucked in one by one while a rival's bar races yours */
-.cn { --t: 7s; background: #1b1c1e; display: grid; place-items: center; }
-.cn-board { width: 44%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); border: 2px solid #151515; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255,255,255,.3), 0 16px 34px rgba(0,0,0,.45); background: #151515; margin-top: -9%; }
-.cn-cell { position: relative; display: grid; place-items: center; border: 1px solid rgba(21,21,21,.16); }
-.cn-cell.t { border-top: 2px solid #151515; } .cn-cell.r { border-right: 2px solid #151515; } .cn-cell.b { border-bottom: 2px solid #151515; } .cn-cell.l { border-left: 2px solid #151515; }
-.cn-cat { width: 80%; height: 80%; opacity: 0; transform: scale(.4); animation: cnCat var(--t) cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--k) * .7s); }
-.cn-cat svg { width: 100%; height: 100%; display: block; }
+.cn { --t: 7s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.08), transparent 60%), #1b1c1e; display: grid; place-items: center;
+  --b0: #8fb3dc; --b1: #d6b65f; --b2: #9cc595; --b3: #e3987a; --b4: #b39ad6; --b5: #68bdb0; }
+.cn-board { --g: 4px; width: 48%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: var(--g); padding: calc(var(--g) * 1.6); border: 1px solid rgba(255,255,255,.3); border-radius: 16px; background: rgba(24,26,29,.72); box-shadow: 0 16px 34px rgba(0,0,0,.4); margin-top: -9%; }
+.cn-cell { position: relative; display: grid; place-items: center; border-radius: 24%; background: var(--c); box-shadow: inset 0 -2px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.28); }
+.cn-cat { position: absolute; inset: 2px; border-radius: 20%; display: grid; place-items: center; background: rgba(244,243,239,.84); opacity: 0; transform: scale(.4); animation: cnCat var(--t) cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--k) * .7s); }
+.cn-cat svg { width: 74%; height: 74%; display: block; }
+.cn-cat.on { opacity: 1; transform: none; animation: none; }
+.cn-cell.fixed { box-shadow: 0 0 0 1.5px #f4f3ef, 0 0 12px rgba(201,220,246,.55); }
+.cn-cell.fixed::after { content: ""; position: absolute; right: 6%; top: 6%; width: 26%; height: 26%; border-radius: 50%; background: #151515 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='6' y='11' width='12' height='9' rx='2' fill='%23f4f3ef'/%3E%3Cpath d='M8.5 11V8.5a3.5 3.5 0 0 1 7 0V11' fill='none' stroke='%23f4f3ef' stroke-width='2.4'/%3E%3C/svg%3E") center / 64% no-repeat; }
 @keyframes cnCat { 0% { opacity: 0; transform: scale(.4); } 4%, 72% { opacity: 1; transform: scale(1); } 80%, 100% { opacity: 0; transform: scale(1); } }
-.cn-x { width: 26%; height: 26%; opacity: 0; background: linear-gradient(45deg, transparent 43%, rgba(21,21,21,.5) 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, rgba(21,21,21,.5) 43% 57%, transparent 57%); animation: cnX var(--t) ease infinite; animation-delay: calc(var(--k) * .7s + .35s); }
+.cn-x { width: 34%; height: 34%; opacity: 0; background: linear-gradient(45deg, transparent 40%, rgba(21,21,21,.62) 40% 60%, transparent 60%), linear-gradient(-45deg, transparent 40%, rgba(21,21,21,.62) 40% 60%, transparent 60%); animation: cnX var(--t) ease infinite; animation-delay: calc(var(--k) * .7s + .35s); }
 @keyframes cnX { 0% { opacity: 0; } 4%, 72% { opacity: 1; } 80%, 100% { opacity: 0; } }
 .cn-race { position: absolute; left: 8%; right: 8%; bottom: 7%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .cn-race span { display: flex; flex-direction: column; gap: 5px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: #a09c94; }
