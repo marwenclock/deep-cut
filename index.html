@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>Deep Cut · the daily dig · Bankasi Media</title>
 <meta name="description" content="Name one thing. The rarer your answer, the deeper you dig. A daily word game by Bankasi Media, with 1v1 party codes.">
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body class="at-home">
 
@@ -162,15 +162,9 @@
       <small id="promptCount">Prompt 1 of 7</small>
       <h2 id="promptText">Name a fruit</h2>
       <p class="hint">▼ rarer answers dig deeper ▼</p>
-      <div class="timer"><div class="timer-fill" id="timerFill"></div></div>
       <p class="lock-status" id="lockStatus"></p>
     </div>
     <p class="not-found" id="notFound" role="status" aria-live="assertive"></p>
-    <form class="answer-bar" id="answerForm" autocomplete="off">
-      <span class="clock" id="clock">25</span>
-      <input id="answerInput" placeholder="type one answer…" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Your answer">
-      <button class="btn primary" type="submit" id="digBtn">Dig</button>
-    </form>
   </section>
 
   <!-- RESULT -->
@@ -178,7 +172,6 @@
     <div class="glass result-card" id="resultCard">
       <p class="result-head" id="resultHead"></p>
       <div class="result-cols" id="resultCols"></div>
-      <button class="btn primary" type="button" id="nextBtn">Dig deeper ▼</button>
       <p class="msg" id="resultMsg"></p>
     </div>
   </section>
@@ -198,6 +191,21 @@
       <p class="msg" id="finalMsg" role="status" aria-live="polite"></p>
     </div>
   </section>
+  <!-- The answer bar stays put (and focused) for the whole dig, so the phone keyboard never drops -->
+  <form class="answer-bar" id="answerForm" autocomplete="off">
+    <div class="dial" id="dial" role="timer" aria-label="Time left">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <g class="dial-ticks" id="dialTicks"></g>
+        <circle class="dial-track" cx="26" cy="26" r="20"/>
+        <circle class="dial-arc" id="dialArc" cx="26" cy="26" r="20" pathLength="100"/>
+        <line class="dial-hand" id="dialHand" x1="26" y1="26" x2="26" y2="9"/>
+      </svg>
+      <b id="clock">25</b>
+    </div>
+    <input id="answerInput" placeholder="type one answer…" maxlength="60" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Your answer">
+    <button class="btn primary" type="submit" id="digBtn">Dig</button>
+    <button class="btn primary" type="button" id="nextBtn">Dig deeper ▼</button>
+  </form>
 </main>
 
 <dialog id="howDialog">
@@ -225,19 +233,19 @@
 <footer class="foot">A game by <a href="https://bankasimedia.com" target="_blank" rel="noopener">Bankasi Media</a></footer>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="categories.js?v=10"></script>
-<script src="bank/food.js?v=10"></script>
-<script src="bank/places.js?v=10"></script>
-<script src="bank/nature.js?v=10"></script>
-<script src="bank/things.js?v=10"></script>
-<script src="bank/life.js?v=10"></script>
-<script src="bank/letters.js?v=10"></script>
-<script src="bank/world.js?v=10"></script>
-<script src="bank/moments.js?v=10"></script>
-<script src="engine.js?v=10"></script>
-<script src="verify.js?v=10"></script>
-<script src="net.js?v=10"></script>
-<script src="world.js?v=10"></script>
-<script src="app.js?v=10"></script>
+<script src="categories.js?v=11"></script>
+<script src="bank/food.js?v=11"></script>
+<script src="bank/places.js?v=11"></script>
+<script src="bank/nature.js?v=11"></script>
+<script src="bank/things.js?v=11"></script>
+<script src="bank/life.js?v=11"></script>
+<script src="bank/letters.js?v=11"></script>
+<script src="bank/world.js?v=11"></script>
+<script src="bank/moments.js?v=11"></script>
+<script src="engine.js?v=11"></script>
+<script src="verify.js?v=11"></script>
+<script src="net.js?v=11"></script>
+<script src="world.js?v=11"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>

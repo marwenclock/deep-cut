@@ -194,6 +194,7 @@
     var dig = ["prompt", "result", "final", "sink"].indexOf(name) >= 0 || (name === null);
     document.body.classList.toggle("in-dig", dig);
     document.body.setAttribute("data-screen", name || "sink");
+    if (!dig || name === "final") { if (document.activeElement === $("answerInput")) $("answerInput").blur(); }
   }
 
   /* ---------- the world ---------- */
@@ -337,7 +338,9 @@
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
     var input = $("answerInput");
-    input.value = ""; input.disabled = false;
+    input.value = ""; input.disabled = false; input.readOnly = false;
+    input.classList.remove("held"); input.placeholder = "type one answer…";
+    $("dial").classList.remove("done", "low");
     $("digBtn").disabled = false;
     $("answerForm").classList.remove("locked");
     var card = $("promptCard"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
@@ -345,7 +348,7 @@
     setDur(1.2);
     aim(focusDepth());
     updateHud();
-    setTimeout(function () { input.focus(); }, 60);
+    if (document.activeElement !== input) setTimeout(function () { input.focus({ preventScroll: true }); }, 60);
   }
   function pill(text, kind, ms) {
     var n = $("notFound");
@@ -371,12 +374,15 @@
     n.classList.add("show");
     clearTimeout(S.nfTimer);
     S.nfTimer = setTimeout(function () { n.classList.remove("show"); }, 2600);
-    var i = $("answerInput"); i.focus(); i.select();
+    var i = $("answerInput"); i.focus({ preventScroll: true }); i.select();
   }
   function onLocked(msg) {
     S.locked = true;
-    $("answerInput").disabled = true;
+    S.lockedText = msg.display || msg.text;
+    // keep the box focused (the keyboard stays up); typing is blocked while locked
+    $("answerInput").classList.add("held");
     $("answerInput").value = msg.display || msg.text;
+    $("dial").classList.add("done");
     $("digBtn").disabled = true;
     $("answerForm").classList.add("locked");
     S.checking = false;
@@ -492,8 +498,10 @@
     $("nextBtn").dataset.label = msg.last ? "See your dig" : "Dig deeper ▼";
     $("nextBtn").textContent = $("nextBtn").dataset.label;
     setMsg($("resultMsg"), multi() ? "Next prompt starts when you're both ready." : "");
+    $("answerInput").value = ""; $("answerInput").classList.add("held");
+    $("answerInput").placeholder = "press Go ↵ for next";
     show("result");
-    $("nextBtn").focus();
+    if (document.activeElement !== $("answerInput")) $("nextBtn").focus();
   }
   function flash() {
     var f = el("div", "flash"); document.body.appendChild(f);
@@ -599,10 +607,14 @@
   setInterval(function () {
     if (S.playing) {
       var left = Math.max(0, S.endsAt - Date.now());
-      $("timerFill").style.transform = "scaleX(" + left / S.totalMs + ")";
-      $("timerFill").classList.toggle("low", left < 6000);
-      $("clock").textContent = Math.ceil(left / 1000);
-      $("clock").classList.toggle("low", left < 6000);
+      var frac = S.totalMs ? left / S.totalMs : 0, secs = Math.ceil(left / 1000), dial = $("dial");
+      $("dialArc").style.strokeDashoffset = (100 * (1 - frac)).toFixed(2);
+      $("dialHand").style.transform = "rotate(" + (360 * frac).toFixed(1) + "deg)";
+      if ($("clock").textContent !== String(secs)) {
+        $("clock").textContent = secs;
+        if (secs <= 5 && secs > 0 && !S.locked) { dial.classList.remove("beat"); void dial.offsetWidth; dial.classList.add("beat"); }
+      }
+      dial.classList.toggle("low", left < 6000);
       // Solo: lock whatever is typed when time runs out
       if (left <= 0 && !S.locked && S.mode !== "guest" && S.match && S.match.state === "playing" && !S.autoTried && $("answerInput").value.trim()) { S.autoTried = true; lockIn(); }
     }
@@ -842,8 +854,8 @@
   }
 
   /* ---------- events ---------- */
-  $("dailyBtn").addEventListener("click", function () { startSolo("daily"); });
-  $("endlessBtn").addEventListener("click", function () { startSolo("endless"); });
+  $("dailyBtn").addEventListener("click", function () { if (!store("deepcut-daily-" + today())) armKeyboard(); startSolo("daily"); });
+  $("endlessBtn").addEventListener("click", function () { armKeyboard(); startSolo("endless"); });
   $("partyBtn").addEventListener("click", function () { setMsg($("partyMsg"), ""); show("party"); $("nameInput").focus(); });
   $("partyBackBtn").addEventListener("click", goHome);
   $("createBtn").addEventListener("click", createParty);
@@ -851,7 +863,7 @@
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); joinParty(); } });
   $("copyLinkBtn").addEventListener("click", function () { copy(location.origin + location.pathname + "?join=" + S.code + (S.broker ? "&b=" + S.broker : ""), $("copyLinkBtn")); });
   $("copyCodeBtn").addEventListener("click", function () { copy(S.code, $("copyCodeBtn")); });
-  $("startBtn").addEventListener("click", function () { if (S.mode === "host" && opp()) startMatch(); });
+  $("startBtn").addEventListener("click", function () { if (S.mode === "host" && opp()) { armKeyboard(); startMatch(); } });
   $("leaveLobbyBtn").addEventListener("click", function () { teardown(); goHome(); });
   ["roundsSel", "secsSel"].forEach(function (id) {
     $(id).addEventListener("change", function () {
@@ -860,7 +872,17 @@
       broadcastLobby();
     });
   });
-  $("answerForm").addEventListener("submit", function (e) { e.preventDefault(); lockIn(); });
+  $("answerForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (document.body.getAttribute("data-screen") === "result") { if (!$("nextBtn").disabled) $("nextBtn").click(); return; }
+    lockIn();
+  });
+  // While locked (or between prompts) the box keeps focus but ignores typing
+  $("answerInput").addEventListener("beforeinput", function (e) { if ($("answerInput").classList.contains("held")) e.preventDefault(); });
+  $("answerInput").addEventListener("input", function () {
+    var i = $("answerInput");
+    if (i.classList.contains("held")) i.value = document.body.getAttribute("data-screen") === "result" ? "" : (S.lockedText || i.value);
+  });
   // tell your opponent you're typing (at most every 1.5 s), and when you stop
   var typingIdle;
   $("answerInput").addEventListener("input", function () {
@@ -872,7 +894,7 @@
   });
   $("nameInput").addEventListener("input", renderIconPicker);
   $("chatBtn").addEventListener("click", function () { openChat($("chatPanel").hidden); });
-  $("chatClose").addEventListener("click", function () { openChat(false); });
+  $("chatClose").addEventListener("click", function () { openChat(false); if (inDig()) armKeyboard(); });
   $("chatToast").addEventListener("click", function () { openChat(true); });
   $("chatForm").addEventListener("submit", function (e) {
     e.preventDefault();
@@ -892,7 +914,7 @@
   });
   $("againBtn").addEventListener("click", function () {
     if (S.mode === "host" || S.mode === "guest") { $("againBtn").disabled = true; act({ t: "rematch" }); return; }
-    startSolo("endless");
+    armKeyboard(); startSolo("endless");
   });
   $("shareBtn").addEventListener("click", function () { if (S.history) copy(shareText(), $("shareBtn")); });
   $("homeBtn").addEventListener("click", function () { teardown(); goHome(); });
@@ -926,4 +948,49 @@
     $("joinBtn").classList.add("primary");
     if (!$("nameInput").value) $("nameInput").focus(); else $("joinBtn").focus();
   }
+
+  /* ---------- phones: no zoom, no scrolling, and the keyboard stays up during a dig ---------- */
+  function inDig() { var sc = document.body.getAttribute("data-screen"); return document.body.classList.contains("in-dig") && sc !== "final"; }
+  function armKeyboard() { try { $("answerInput").focus({ preventScroll: true }); } catch (e) { $("answerInput").focus(); } }
+  (function dialTicks() {
+    var g = $("dialTicks"), NS = "http://www.w3.org/2000/svg";
+    for (var k = 0; k < 12; k++) {
+      var a = k * Math.PI / 6, l = document.createElementNS(NS, "line"), r1 = k % 3 ? 24 : 23, r2 = 25.6;
+      l.setAttribute("x1", (26 + r1 * Math.sin(a)).toFixed(2)); l.setAttribute("y1", (26 - r1 * Math.cos(a)).toFixed(2));
+      l.setAttribute("x2", (26 + r2 * Math.sin(a)).toFixed(2)); l.setAttribute("y2", (26 - r2 * Math.cos(a)).toFixed(2));
+      g.appendChild(l);
+    }
+  })();
+  // Size the game to the part of the screen the keyboard leaves visible
+  var baseH = 0, root = document.documentElement;
+  function syncViewport() {
+    var vv = window.visualViewport;
+    var h = vv ? vv.height : window.innerHeight, top = vv ? vv.offsetTop : 0;
+    var ae = document.activeElement, typing = ae && (ae.tagName === "INPUT" || ae.tagName === "TEXTAREA");
+    if (!typing) baseH = h; else if (!baseH) baseH = window.innerHeight;
+    root.style.setProperty("--vh", h + "px");
+    root.style.setProperty("--vt", top + "px");
+    root.style.setProperty("--kb", Math.max(0, window.innerHeight - h - top) + "px");
+    document.body.classList.toggle("kb", !!typing && h < baseH - 120);
+    if (window.scrollX || window.scrollY) window.scrollTo(0, 0);
+  }
+  if (window.visualViewport) {
+    visualViewport.addEventListener("resize", syncViewport);
+    visualViewport.addEventListener("scroll", syncViewport);
+  }
+  window.addEventListener("resize", syncViewport);
+  window.addEventListener("orientationchange", function () { baseH = 0; setTimeout(syncViewport, 300); });
+  document.addEventListener("focusin", function () { setTimeout(syncViewport, 50); setTimeout(syncViewport, 400); });
+  document.addEventListener("focusout", function () { setTimeout(syncViewport, 50); setTimeout(syncViewport, 400); });
+  window.addEventListener("scroll", function () { if (window.scrollY) window.scrollTo(0, 0); });
+  syncViewport();
+  // Taps on buttons and the background don't steal focus from the answer box (that's what drops the keyboard)
+  document.addEventListener("mousedown", function (e) {
+    if (document.activeElement !== $("answerInput") || !inDig()) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    e.preventDefault();
+  }, true);
+  // No pinch zoom (iOS ignores the viewport tag for that) and no double-tap zoom
+  document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+  document.addEventListener("touchmove", function (e) { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
 })();
