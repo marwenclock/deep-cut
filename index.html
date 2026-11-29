@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>[play] · Games by Bankasi Media</title>
-<meta name="description" content="[play] is the Bankasi Media games room. Pick a game: Deep Cut, the daily word dig where rarer answers dig deeper, with 1v1 party codes. More games on the way.">
+<meta name="description" content="[play] is the Bankasi Media games room. Pick a game: Deep Cut, Catnap, Tap Duel, Snap Shot, Liar's Grid, Chain and Redacted. Play alone or 1v1 with a party code.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="[play] by Bankasi Media">
 <meta property="og:title" content="[play] · Games by Bankasi Media">
@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Cpath d='M22 16h-6v32h6M42 16h6v32h-6' fill='none' stroke='%239b978f' stroke-width='3'/%3E%3Cpath d='M28 23l12 9-12 9z' fill='%23f4f3ef'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hub.css?v=3">
+<link rel="stylesheet" href="hub.css?v=4">
 <script>
   // Old Deep Cut invite links pointed at the root: send them to the game
   (function () { var q = location.search; if (/[?&]join=/.test(q)) location.replace("deep-cut/" + q); })();
@@ -97,6 +97,74 @@
         <p>One cat per row, column and colour, and no cats around a cat. Race a friend on the same board: first to finish wins.</p>
         <ul class="tags"><li>Normal · Hard · Ultra</li><li>Endless levels</li><li>1v1 race</li></ul>
         <p class="status" id="cnStatus">Level 1 is waiting</p>
+      </div>
+    </a>
+
+    <!-- Tap Duel -->
+    <a class="game" href="tap-duel/" id="tapCard">
+      <div class="preview td" aria-hidden="true">
+        <div class="td-ring"><span class="td-wait">Wait for it…</span><span class="td-decoy">DRAT</span><span class="td-draw">DRAW</span></div>
+        <div class="td-times"><span><b>You</b> 214 ms</span><span class="opp"><b>Rival</b> 251 ms</span></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Tap Duel</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>A stand-off. Wait for the word, then tap first. Tap early, or on a decoy, and you lose the round.</p>
+        <ul class="tags"><li>vs computer</li><li>Best of 3 · 5 · 7</li><li>1v1 duel</li></ul>
+        <p class="status" id="tapCardStatus">Fastest finger wins</p>
+      </div>
+    </a>
+
+    <!-- Snap Shot -->
+    <a class="game" href="snap-shot/" id="snapCard">
+      <div class="preview ss" aria-hidden="true">
+        <div class="ss-pad"><svg viewBox="0 0 100 100"><path class="ss-target" pathLength="100" d="M50 14 L59 39 L86 39 L64 55 L72 82 L50 66 L28 82 L36 55 L14 39 L41 39 Z"/><path class="ss-mine" pathLength="100" d="M51 16 L58 40 L84 41 L63 56 L70 80 L50 67 L30 80 L37 54 L16 41 L42 38 Z"/></svg><span class="ss-score">91</span></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Snap Shot</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>A shape flashes up, then it's gone. Redraw it from memory: shape, size and spot all count. Closest copy wins.</p>
+        <ul class="tags"><li>5 shapes</li><li>Gets harder</li><li>1v1 draw-off</li></ul>
+        <p class="status" id="snapCardStatus">Look closely. Then draw it.</p>
+      </div>
+    </a>
+
+    <!-- Liar's Grid -->
+    <a class="game" href="liars-grid/" id="liarsCard">
+      <div class="preview lg" aria-hidden="true">
+        <div class="lg-board"><i></i><i></i><i class="lgw" style="--k:0"></i><i></i><i></i><i></i><i class="lgc" style="--k:1"></i><i></i><i class="lgw" style="--k:2"></i><i></i><i></i><i></i><i class="lgcat" style="--k:3"><svg viewBox="0 0 40 40"><g fill="#151515"><rect x="5" y="19" width="27" height="14" rx="7"/><circle cx="28" cy="19" r="7.2"/><path d="M21.6 16.2 L22.4 8.6 L26.6 12.6 Z M29.4 12.6 L33.6 8.6 L34.4 16.2 Z"/></g><path d="M7 31 C1.5 31 2 24.5 6.5 24" fill="none" stroke="#151515" stroke-width="3" stroke-linecap="round"/></svg></i><i></i><i class="lgc" style="--k:4"></i><i></i><i></i><i class="lgw" style="--k:5"></i><i class="lgw lglie" style="--k:6"></i><i></i><i class="lgc" style="--k:7"></i><i></i><i></i><i class="lgw" style="--k:8"></i><i></i></div>
+        <div class="lg-ask"><span>Truth: <b>cold</b></span><em>Lie: say warm</em></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Liar's Grid</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Hide three cats, hunt for theirs. Every guess gets a warm or a cold, and each of you gets one lie.</p>
+        <ul class="tags"><li>vs computer</li><li>Bluffing</li><li>1v1 hunt</li></ul>
+        <p class="status" id="liarsCardStatus">Warm, cold, or lying?</p>
+      </div>
+    </a>
+
+    <!-- Chain -->
+    <a class="game" href="chain/" id="chainCard">
+      <div class="preview ch" aria-hidden="true">
+        <div class="ch-chips"><span style="--k:0">tige<u>r</u></span><span class="o" style="--k:1">rabbi<u>t</u></span><span style="--k:2">tortois<u>e</u></span><span class="o" style="--k:3">elephan<u>t</u></span></div>
+        <div class="ch-turn"><span class="ch-dial"><b>T</b></span><span class="ch-text"><small>Your turn</small><b>Starts with T</b></span></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Chain</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Start your word with the last letter of theirs: animals, food, countries, cities or things at home. The clock shrinks every word.</p>
+        <ul class="tags"><li>5 categories</li><li>Shrinking clock</li><li>1v1 chain</li></ul>
+        <p class="status" id="chainCardStatus">Last letter, first to crack</p>
+      </div>
+    </a>
+
+    <!-- Redacted -->
+    <a class="game" href="redacted/" id="redCard">
+      <div class="preview rd" aria-hidden="true">
+        <div class="rd-doc"><div class="rd-head"><span>Classified</span><span>4 words</span></div><p><span style="--k:3">Better</span><span style="--k:1">late</span><span style="--k:0">than</span><span style="--k:2">never</span></p></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Redacted</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>A blacked-out saying comes back one word at a time. Call it before your rival does. Fewer words showing, more points.</p>
+        <ul class="tags"><li>5 sayings</li><li>Typos forgiven</li><li>1v1 race</li></ul>
+        <p class="status" id="redCardStatus">Call it before it's clear</p>
       </div>
     </a>
 

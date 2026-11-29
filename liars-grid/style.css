@@ -1,0 +1,45 @@
+/* Liar's Grid: two frosted 5×5 boards. Warm answers glow coral, cold ones blue, found cats are paper. */
+.boards { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+.board-box { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.board-label { width: var(--w); display: flex; justify-content: space-between; font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+.board-label small { color: var(--muted); font-size: 11px; letter-spacing: .1em; }
+.big { --w: min(100%, 400px, calc(100dvh - 540px)); }
+body.hiding .big { --w: min(100%, 420px, calc(100dvh - 330px)); }
+.small { --w: min(44%, 170px, calc((100dvh - 540px) * .55)); }
+.small .board-label { font-size: 10px; letter-spacing: .1em; }
+.small .board-label small { font-size: 10px; }
+.boards { gap: 8px; }
+.answer { padding: 10px 12px; }
+.answer .btn { height: 44px; }
+.board-box[hidden] { display: none; }
+.grid { --g: clamp(4px, 1.4vw, 7px); width: var(--w); min-width: 150px; aspect-ratio: 1; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: var(--g); padding: calc(var(--g) * 1.5); border-radius: 20px; border: 1px solid var(--line-strong); background: rgba(24,26,29,.72); box-shadow: 0 16px 40px rgba(0,0,0,.35); }
+.small .grid { --g: 3px; min-width: 120px; border-radius: 14px; }
+.sq { position: relative; border: 0; padding: 0; border-radius: 24%; background: rgba(255,255,255,.08); box-shadow: inset 0 -2px 0 rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.08); display: grid; place-items: center; color: var(--ink); font: inherit; cursor: default; transition: transform .12s, background .2s, box-shadow .2s; }
+.grid.live .sq.open { cursor: pointer; }
+.grid.live .sq.open:hover { background: rgba(255,255,255,.16); }
+.grid.live .sq.open:active { transform: scale(.94); }
+.sq.warm { background: #e3987a; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.28); }
+.sq.cold { background: #8fb3dc; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14), inset 0 1px 0 rgba(255,255,255,.28); }
+.sq.hit, .sq.mine { background: var(--paper); }
+.sq.mine.found { background: #e7a39b; }
+.sq.ghost { background: rgba(244,243,239,.22); }
+.sq .cat { width: 70%; height: 70%; color: var(--ink); --eye: #f4f3ef; }
+.sq.ghost .cat { color: rgba(21,21,21,.45); }
+.sq .tag { font-size: clamp(9px, 2.4vw, 11px); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: rgba(21,21,21,.7); }
+.small .sq .tag { display: none; }
+.sq.lie::after { content: "LIE"; position: absolute; top: -6px; right: -6px; padding: 2px 5px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 9px; font-weight: 800; letter-spacing: .1em; border: 1px solid var(--paper); }
+.sq.ping { animation: ping 1s ease-in-out infinite; box-shadow: 0 0 0 2px var(--paper), 0 0 18px rgba(201,220,246,.8); z-index: 1; }
+@keyframes ping { 50% { transform: scale(1.08); } }
+.sq.pop { animation: pop .3s cubic-bezier(.3,1.6,.5,1); }
+@keyframes pop { from { transform: scale(.6); } }
+.lie-pill.used { color: var(--muted); text-decoration: line-through; }
+.answer { padding: 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line-strong); }
+.answer[hidden] { display: none; }
+.truth { text-align: center; color: var(--soft); font-size: 14px; }
+.truth b { color: var(--paper); text-transform: uppercase; letter-spacing: .08em; }
+.answer .row { margin-top: 10px; }
+.answer-clock { height: 3px; margin-top: 10px; border-radius: 3px; background: rgba(255,255,255,.1); overflow: hidden; }
+.answer-clock i { display: block; height: 100%; width: 100%; background: var(--paper); transform-origin: left; }
+.tool.primary-tool { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.tool:disabled { opacity: .4; cursor: default; }
+body.answering .tools { display: none; }

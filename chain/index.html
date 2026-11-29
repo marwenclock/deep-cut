@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Chain · [play] by Bankasi Media</title>
+<meta name="description" content="Word chain against the clock: name an animal, food, country or city that starts with the last letter of the one before. Solo or 1v1.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Chain · last letter, first to crack">
+<meta property="og:description" content="Start your word with the last letter of theirs. The clock gets shorter every turn.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/chain.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/chain.png?v=1">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Crect x='9' y='22' width='26' height='20' rx='10' fill='none' stroke='%23f4f3ef' stroke-width='5'/%3E%3Crect x='29' y='22' width='26' height='20' rx='10' fill='none' stroke='%23f4f3ef' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../kit/kit.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><b id="title">Chain</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="streak" title="Words in this chain">0</div>
+      </div>
+      <div class="diff cats solo-only" id="catTabs" role="radiogroup" aria-label="Category"></div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="chain" id="chain" aria-live="polite"></div>
+      <div class="turn" id="turn">
+        <div class="letter"><svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="45"/><circle class="arc" id="arc" cx="50" cy="50" r="45" pathLength="100"/></svg><b id="letter">?</b></div>
+        <div class="turn-text"><small id="turnWho">Category</small><b id="turnMsg">Animals</b><span id="turnSub">Press Start</span></div>
+      </div>
+      <form class="say" id="sayForm" autocomplete="off">
+        <input id="wordInput" type="text" inputmode="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="32" placeholder="Type a word" aria-label="Your word">
+        <button class="btn primary" type="submit" id="sayBtn">Start</button>
+      </form>
+      <p class="note" id="note" role="status" aria-live="polite">Start your word with the last letter of the one before.</p>
+      <div class="tools solo-only">
+        <button class="tool" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Play a friend</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/chain/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="../kit/kit.js?v=1"></script>
+<script src="words.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

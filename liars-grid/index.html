@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Liar's Grid · [play] by Bankasi Media</title>
+<meta name="description" content="Hide three cats, hunt for theirs. Every guess gets a warm or cold, and each player gets one lie. Play the computer or a friend.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Liar's Grid · warm, cold, or lying?">
+<meta property="og:description" content="Hide three cats, hunt for theirs. Everyone gets one lie.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/liars-grid.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/liars-grid.png?v=1">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Crect x='12' y='12' width='17' height='17' rx='4' fill='%23e3987a'/%3E%3Crect x='35' y='12' width='17' height='17' rx='4' fill='%238fb3dc'/%3E%3Crect x='12' y='35' width='17' height='17' rx='4' fill='%238fb3dc'/%3E%3Crect x='35' y='35' width='17' height='17' rx='4' fill='%23f4f3ef'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../kit/kit.css?v=1">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><b id="title">Liar's Grid</b><small id="kicker">vs the computer</small></div>
+        <div class="timer lie-pill" id="liePill" title="Lies you have left">1 lie</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="boards">
+        <div class="board-box big">
+          <div class="board-label"><span id="bigLabel">Your grid</span><small id="bigCount"></small></div>
+          <div class="grid no-touch" id="bigGrid" role="grid"></div>
+        </div>
+        <div class="board-box small" id="smallBox" hidden>
+          <div class="board-label"><span>Yours</span><small id="smallCount"></small></div>
+          <div class="grid no-touch" id="smallGrid" role="grid" aria-label="Your grid"></div>
+        </div>
+      </div>
+      <p class="note" id="note" role="status" aria-live="polite">Tap three squares to hide your cats.</p>
+      <div class="answer" id="answer" hidden>
+        <div class="truth">They picked the glowing square. The truth: <b id="truthWord">warm</b></div>
+        <div class="row"><button class="btn primary" type="button" id="truthBtn">Say warm</button><button class="btn" type="button" id="lieBtn">Lie: say cold</button></div>
+        <div class="answer-clock"><i id="answerBar"></i></div>
+      </div>
+      <div class="tools" id="tools">
+        <button class="tool primary-tool" type="button" id="readyBtn" disabled><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="readyLabel">Hide them</span></button>
+        <button class="tool solo-only" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1v1</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/liarsgrid/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="../kit/kit.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

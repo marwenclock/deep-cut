@@ -148,3 +148,71 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 .cn-opp i::after { background: #9fb4c9; transform-origin: right; animation-name: cnOpp; }
 @keyframes cnMe { 0% { transform: scaleX(0); } 10% { transform: scaleX(.2); } 20% { transform: scaleX(.4); } 30% { transform: scaleX(.6); } 40% { transform: scaleX(.8); } 50%, 72% { transform: scaleX(1); } 80%, 100% { transform: scaleX(0); } }
 @keyframes cnOpp { 0% { transform: scaleX(0); } 15% { transform: scaleX(.2); } 30% { transform: scaleX(.4); } 48% { transform: scaleX(.6); } 72% { transform: scaleX(.8); } 80%, 100% { transform: scaleX(0); } }
+
+/* ---------- Tap Duel: the circle waits, flashes a decoy, then DRAW ---------- */
+.td { --t: 6s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: grid; place-items: center; }
+.td-ring { position: relative; width: 40%; aspect-ratio: 1; border-radius: 50%; margin-top: -8%; border: 1px solid rgba(255,255,255,.3); background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), rgba(24,26,29,.8) 70%); display: grid; place-items: center; animation: tdFlash var(--t) infinite; }
+.td-ring span { position: absolute; font-weight: 600; letter-spacing: -.03em; opacity: 0; }
+.td-wait { font-size: 15px; animation: tdWait var(--t) infinite; }
+.td-decoy { font-size: 22px; color: #e7a39b; animation: tdDecoy var(--t) infinite; }
+.td-draw { font-size: 30px; font-weight: 800 !important; letter-spacing: .02em !important; color: #151515; animation: tdDraw var(--t) infinite; }
+@keyframes tdWait { 0%, 30% { opacity: 1; } 31%, 42% { opacity: 0; } 43%, 60% { opacity: 1; } 61%, 100% { opacity: 0; } }
+@keyframes tdDecoy { 0%, 30% { opacity: 0; } 31%, 42% { opacity: 1; } 43%, 100% { opacity: 0; } }
+@keyframes tdDraw { 0%, 60% { opacity: 0; } 61%, 92% { opacity: 1; } 93%, 100% { opacity: 0; } }
+@keyframes tdFlash { 0%, 60% { background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), rgba(24,26,29,.8) 70%); box-shadow: none; } 61%, 92% { background: #f4f3ef; box-shadow: 0 0 50px rgba(201,220,246,.8); } 93%, 100% { background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.07), rgba(24,26,29,.8) 70%); box-shadow: none; } }
+.td-times { position: absolute; left: 8%; right: 8%; bottom: 8%; display: flex; justify-content: space-between; font-size: 12px; font-variant-numeric: tabular-nums; color: #a09c94; opacity: 0; animation: tdTimes var(--t) infinite; }
+.td-times b { font-weight: 600; letter-spacing: .14em; text-transform: uppercase; font-size: 10px; margin-right: 6px; color: #f4f3ef; }
+.td-times .opp b { color: #9fb4c9; }
+@keyframes tdTimes { 0%, 66% { opacity: 0; } 70%, 92% { opacity: 1; } 96%, 100% { opacity: 0; } }
+
+/* ---------- Snap Shot: the star glows, vanishes, then gets redrawn ---------- */
+.ss { --t: 7s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: grid; place-items: center; }
+.ss-pad { position: relative; width: 44%; aspect-ratio: 1; border-radius: 16px; border: 1px solid rgba(255,255,255,.3); background: rgba(24,26,29,.72); box-shadow: 0 16px 34px rgba(0,0,0,.4); }
+.ss-pad svg { width: 100%; height: 100%; display: block; }
+.ss-pad path { fill: none; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 100; }
+.ss-target { stroke: #f4f3ef; stroke-width: 2.6; filter: drop-shadow(0 0 4px rgba(201,220,246,.9)); animation: ssTarget var(--t) infinite; }
+.ss-mine { stroke: #f4f3ef; stroke-width: 2.2; stroke-dashoffset: 100; animation: ssMine var(--t) infinite; }
+@keyframes ssTarget { 0%, 4% { opacity: 0; } 8%, 34% { opacity: 1; stroke-width: 2.6; stroke: #f4f3ef; } 38%, 60% { opacity: 0; } 66%, 92% { opacity: .35; stroke-width: 5; } 96%, 100% { opacity: 0; } }
+@keyframes ssMine { 0%, 40% { stroke-dashoffset: 100; opacity: 1; } 62%, 92% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: 0; opacity: 0; } }
+.ss-score { position: absolute; right: -14%; top: -8%; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #f4f3ef; color: #151515; font-weight: 700; font-size: 15px; opacity: 0; transform: scale(.5); animation: ssScore var(--t) cubic-bezier(.3,1.6,.5,1) infinite; }
+@keyframes ssScore { 0%, 64% { opacity: 0; transform: scale(.5); } 68%, 92% { opacity: 1; transform: scale(1); } 96%, 100% { opacity: 0; } }
+
+/* ---------- Liar's Grid: warm and cold answers pop in, one of them a lie ---------- */
+.lg { --t: 8s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: grid; place-items: center; }
+.lg-board { width: 40%; aspect-ratio: 1; margin-top: -8%; display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 4px; padding: 6px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(24,26,29,.72); }
+.lg-board i { position: relative; border-radius: 24%; background: rgba(255,255,255,.08); display: grid; place-items: center; }
+.lg-board i[class] { animation: lgIn var(--t) infinite; animation-delay: calc(var(--k) * .55s); }
+.lg-board .lgw { --c: #e3987a; } .lg-board .lgc { --c: #8fb3dc; } .lg-board .lgcat { --c: #f4f3ef; }
+.lg-board .lgcat svg { width: 72%; height: 72%; }
+@keyframes lgIn { 0% { background: rgba(255,255,255,.08); transform: scale(1); } 3% { background: var(--c); transform: scale(1.1); } 6%, 80% { background: var(--c); transform: scale(1); } 88%, 100% { background: rgba(255,255,255,.08); } }
+.lg-board .lglie::after { content: "LIE"; position: absolute; top: -5px; right: -7px; padding: 1px 3px; border-radius: 4px; background: #151515; border: 1px solid #f4f3ef; color: #f4f3ef; font-size: 7px; font-weight: 800; letter-spacing: .08em; opacity: 0; animation: lgLie var(--t) infinite; }
+@keyframes lgLie { 0%, 62% { opacity: 0; } 66%, 80% { opacity: 1; } 88%, 100% { opacity: 0; } }
+.lg-ask { position: absolute; left: 8%; right: 8%; bottom: 7%; display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: #c9d1d8; }
+.lg-ask b { color: #f4f3ef; text-transform: uppercase; letter-spacing: .08em; }
+.lg-ask em { font-style: normal; padding: 4px 10px; border-radius: 999px; border: 1px solid rgba(255,255,255,.3); color: #f4f3ef; font-weight: 600; font-size: 11px; }
+
+/* ---------- Chain: word chips land, each underlining the next letter ---------- */
+.ch { --t: 7s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: flex; flex-direction: column; justify-content: center; gap: 12px; padding: 0 9%; }
+.ch-chips { display: flex; flex-wrap: wrap; gap: 7px; min-height: 64px; align-content: flex-end; }
+.ch-chips span { padding: 6px 11px; border-radius: 999px; background: #f4f3ef; color: #151515; font-size: 13px; font-weight: 600; opacity: 0; transform: scale(.6); animation: chIn var(--t) cubic-bezier(.3,1.6,.5,1) infinite; animation-delay: calc(var(--k) * .9s); }
+.ch-chips span.o { background: #9fb4c9; }
+.ch-chips u { font-weight: 800; text-underline-offset: 3px; }
+@keyframes chIn { 0% { opacity: 0; transform: scale(.6); } 4%, 70% { opacity: 1; transform: scale(1); } 78%, 100% { opacity: 0; transform: scale(1); } }
+.ch-turn { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: 14px; border: 1px solid rgba(244,243,239,.6); background: rgba(24,26,29,.72); }
+.ch-dial { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(#f4f3ef var(--p, 70%), rgba(255,255,255,.1) 0); animation: chDial var(--t) linear infinite; position: relative; }
+.ch-dial::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: #1b1c1e; }
+.ch-dial b { position: relative; font-size: 18px; font-weight: 700; text-shadow: 0 0 6px rgba(255,255,255,.7), 0 0 18px rgba(227,237,255,.6); }
+@property --p { syntax: "<percentage>"; inherits: false; initial-value: 100%; }
+@keyframes chDial { from { --p: 100%; } to { --p: 0%; } }
+.ch-text { display: flex; flex-direction: column; }
+.ch-text small { font-size: 9.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #a09c94; }
+.ch-text b { font-size: 15px; font-weight: 600; }
+
+/* ---------- Redacted: words stamp back onto a classified page ---------- */
+.rd { --t: 7s; background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: grid; place-items: center; }
+.rd-doc { width: 70%; padding: 12px 14px; border-radius: 12px; background: #f4f3ef; color: #151515; box-shadow: 0 16px 34px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+.rd-head { display: flex; justify-content: space-between; font-size: 8.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a857c; padding-bottom: 7px; border-bottom: 1px dashed rgba(21,21,21,.2); }
+.rd-head span:first-child { color: #b0402a; border: 1.2px solid #b0402a; padding: 0 4px; border-radius: 3px; }
+.rd-doc p { margin: 10px 0 2px; display: flex; flex-wrap: wrap; gap: 4px 7px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
+.rd-doc p span { border-radius: 3px; animation: rdWord var(--t) infinite backwards; animation-delay: calc(var(--k) * 1.1s); }
+@keyframes rdWord { 0% { color: transparent; background: #151515; transform: none; } 2% { color: #151515; background: transparent; transform: scale(1.25); } 5%, 70% { color: #151515; background: transparent; transform: none; } 74%, 100% { color: transparent; background: #151515; } }

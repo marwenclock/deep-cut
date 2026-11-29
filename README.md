@@ -73,3 +73,42 @@ break a rule. The page opens straight onto your next level.
   its own channel; invite links go through `catnap/join/` for a preview card.
 
 Link-preview images live in `og/` and are drawn from `og/cards.html` (see the comment at its top).
+
+## The game kit (`kit/`)
+
+`kit/kit.js` and `kit/kit.css` give every newer game the same brand bar, How to play dialog and
+1v1 flow: name, party code, invite through the share sheet (`<game>/join/` carries the link
+preview), a lobby where the host picks the settings, a 3-2-1 countdown, round results, best-of
+scoring and rematch. Messages go through the shared relay (`deep-cut/net.js`) on each game's own
+channel, and the host's browser referees. `tools/pages.py` writes the `join/` pages.
+
+## Tap Duel (`tap-duel/`)
+
+Wait for DRAW, then tap. Tapping early, or on a decoy word (DRAT, DREW…), loses the round.
+Reactions are timed on each player's own device, so lag never decides a round. Solo: best of 5
+against the computer (Easy, Quick, Sharp). 1v1: best of 3, 5 or 7.
+
+## Snap Shot (`snap-shot/`)
+
+A shape shows for a couple of seconds, then you redraw it in the same spot. The 0–100 score
+compares your lines and the shape both ways (coverage and accuracy). Shapes get harder and show
+for less time each round. Solo: 5 shapes. 1v1: higher score takes the round, and you see each
+other's drawings.
+
+## Liar's Grid (`liars-grid/`)
+
+Hide 3 cats on a 5×5 grid, then take turns picking squares on the other grid: found, warm (a cat
+touches it) or cold. Each player may lie once per game (never about a found cat); lies are shown
+at the end. Your cats never leave your phone. Solo: the computer weighs every hiding spot that
+fits its answers, allowing for one lie.
+
+## Chain (`chain/`)
+
+Name something in the category that starts with the last letter of the word before. No repeats,
+and the clock shrinks from 15 to 6 seconds. Word lists (Animals, Food and drink, Countries,
+Cities, Around the house) are built from Deep Cut's bank by `node tools/chain-words.js`.
+
+## Redacted (`redacted/`)
+
+A blacked-out saying comes back one word at a time (little words first). Type it to call it;
+small typos are fine, wrong calls lock you out for 2 seconds. Sayings live in `redacted/sayings.js`.
