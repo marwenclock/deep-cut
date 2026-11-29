@@ -60,7 +60,17 @@
         });
       });
     });
-    return { prompt: raw.p, answers: answers, lookup: lookup, keys: keys, squashed: squashed, sounds: snd };
+    // the key words of multi-word answers, for phrase-style prompts ("train was cancelled" ~ "train delayed")
+    var words = Object.create(null);
+    answers.forEach(function (a, i) {
+      norm(a.display).split(" ").map(stem).forEach(function (w) {
+        if (w.length >= 3 && WEAKWORDS.indexOf(w) < 0) (words[w] = words[w] || []).push(i);
+      });
+    });
+    var multi = answers.filter(function (a) { return norm(a.display).indexOf(" ") > 0; }).length;
+    var letter = (/beginning with ([a-z])/i.exec(raw.p) || [])[1];
+    return { prompt: raw.p, answers: answers, lookup: lookup, keys: keys, squashed: squashed, sounds: snd,
+      words: multi >= answers.length * 0.4 ? words : null, letter: letter ? letter.toLowerCase() : null };
   }
 
   // Optimal string alignment distance (Levenshtein plus swapped neighbours), capped at max.
@@ -86,12 +96,15 @@
 
   function squash(k) { return k.replace(/(.)\1+/g, "$1"); }          // "strawbery" ~ "strawberry"
   function sounds(k) {                                                 // rough spelling-by-ear fixes
-    return squash(k.replace(/ph/g, "f").replace(/ck/g, "k").replace(/qu/g, "kw").replace(/x/g, "ks")
+    return squash(k.replace(/our/g, "or").replace(/(?<=[a-z]{3})re$/, "er").replace(/ae|oe/g, "e").replace(/ogue$/, "og").replace(/ph/g, "f").replace(/ck/g, "k").replace(/qu/g, "kw").replace(/x/g, "ks")
       .replace(/c(?=[eiy])/g, "s").replace(/c/g, "k").replace(/z/g, "s").replace(/y$/, "i").replace(/ie$/, "i"));
   }
   // Words people tack on that the answer list leaves off: "oak tree", "tuna fish", "red colour".
   var FILLER = /^(?:the|a|an|some|my)$|^(?:tree|trees|fish|bird|birds|flower|flowers|plant|plants|breed|dog|cat|cheese|bread|pasta|noodles|sauce|soup|dance|boat|game|shape|colour|color|spice|herb|nut|nuts|seed|seeds|state|island|river|desert|city|country|language|bean|beans|mushroom|animal|instrument|sport|fruit|vegetable|veg|tea|cake|pie|drink|juice|flavour|flavor|stone|gem|metal|wood|style|music|sandwich|salad|dish|food)$/;
 
+  var WEAKWORDS = ("and the a an of in on to for with your my his her its out off up down over not no was were is are " +
+    "got get did had has have been be too very really just one two new old big small little thing things some any all").split(" ");
+  function stem(w) { return w.replace(/(ies)$/, "y").replace(/(?<=[a-z]{3})(es|s)$/, ""); }
   function variants(k) {
     var v = [k];
     if (/ies$/.test(k)) v.push(k.slice(0, -3) + "y");
@@ -138,9 +151,37 @@
       // a slip on the very first letter is less likely, so ask for a closer match there
       if (best >= 0 && (bestFirst || bestD < max || max === 1 && q.length >= 6)) return { id: best, exact: false };
     }
+    // A listed answer inside a longer phrase: "red apple", "stuck in traffic", "white grapes".
+    // Windows nearest the end go first, since the main noun usually comes last.
+    var ws = n.split(" ").filter(function (w) { return !FILLER.test(w) || w.length > 3; });
+    if (ws.length > 1 && ws.length <= 5) {
+      for (var len = ws.length - 1; len >= 1; len--) {
+        for (var st = ws.length - len; st >= 0; st--) {
+          var sub = ws.slice(st, st + len).join("");
+          if (sub.length < 4) continue;
+          var sv = variants(sub);
+          for (i = 0; i < sv.length; i++) if (L[sv[i]] !== undefined) return { id: L[sv[i]], exact: false, part: true };
+        }
+      }
+    }
+    // Shared key word with a listed phrase: pick the listed answer sharing the most words
+    // (the more common answer wins a tie). Only for short guesses, so long sentences can't fish.
+    var gw = n.split(" ").map(stem).filter(function (w) { return w.length >= 3 && WEAKWORDS.indexOf(w) < 0; });
+    if (gw.length && gw.length <= 4 && cat.words) {
+      var score = {}, top = -1, topN = 0;
+      gw.forEach(function (w) { (cat.words[w] || []).forEach(function (id) { score[id] = (score[id] || 0) + 1; }); });
+      Object.keys(score).forEach(function (id) { id = +id; if (score[id] > topN || (score[id] === topN && id < top)) { topN = score[id]; top = id; } });
+      if (top >= 0 && norm(cat.answers[top].display).indexOf(" ") > 0) return { id: top, exact: false, part: true };
+    }
     return null;
   }
   function matchGuess(cat, text) { var r = lookup(cat, text); return r ? r.id : -1; }
+  // "Name an animal beginning with G": the guess itself has to start with G
+  var lookupAny = lookup;
+  lookup = function (cat, text) {
+    if (cat.letter && key(text)[0] !== cat.letter) return null;
+    return lookupAny(cat, text);
+  };
 
   function score(cat, text) {
     var clean = String(text || "").trim().slice(0, 60);
@@ -181,6 +222,8 @@
     this.rounds = opts.rounds || 7;
     this.seconds = opts.seconds || 25;
     this.resultSeconds = opts.resultSeconds || 0;
+    this.verify = opts.verify || null;   // optional (prompt, text, done) check for answers not in the bank
+    this.pending = {};
     this.send = opts.send;
     this.deck = opts.deck && opts.deck.length ? opts.deck.slice() : deckFor(this.raw.length);
     this.round = 0;
@@ -202,6 +245,7 @@
     this.cat = buildCategory(this.raw[this.catIndex]);
     this.picks = {};
     this.ready = {};
+    this.pending = {};
     this.state = "playing";
     var ms = this.seconds * 1000;
     this.send("all", { t: "round", n: this.round, of: this.rounds, prompt: this.cat.prompt, ms: ms, scores: this.scores });
@@ -210,12 +254,32 @@
   };
 
   Match.prototype.lock = function (pid, text) {
-    if (this.state !== "playing" || !(pid in this.scores) || this.picks[pid]) return;
+    if (this.state !== "playing" || !(pid in this.scores) || this.picks[pid] || this.pending[pid]) return;
     if (!String(text || "").trim()) return;
-    var pick = score(this.cat, text);
-    if (pick.tier === "none") { this.send(pid, { t: "notfound", text: pick.text }); return; } // let them try again
+    var pick = score(this.cat, text), self = this;
+    if (pick.tier === "none") {
+      if (!this.verify) { this.send(pid, { t: "notfound", text: pick.text }); return; } // let them try again
+      // not in our bank: check the encyclopedia before saying no
+      var round = this.round, cat = this.cat;
+      this.pending[pid] = true;
+      this.send(pid, { t: "checking", text: pick.text });
+      this.verify(cat.prompt, pick.text, function (res) {
+        if (self.round !== round) return;
+        delete self.pending[pid];
+        if (self.state !== "playing" || self.picks[pid]) return;
+        if (!res) { self.send(pid, { t: "notfound", text: pick.text }); return; }
+        // the encyclopedia name may be one we list ("dprk" -> North Korea): then use our rating
+        var known = lookup(cat, res.title);
+        if (known) { var k = cat.answers[known.id]; self.accept(pid, { text: pick.text, display: k.display, tier: k.tier, pts: k.pts, fixed: true }); return; }
+        self.accept(pid, { text: pick.text, display: res.title, tier: res.tier, pts: TIERS[res.tier].pts, wiki: true });
+      });
+      return;
+    }
+    this.accept(pid, pick);
+  };
+  Match.prototype.accept = function (pid, pick) {
     this.picks[pid] = pick;
-    this.send(pid, { t: "locked", text: pick.text, display: pick.display, fixed: !!pick.fixed });
+    this.send(pid, { t: "locked", text: pick.text, display: pick.display, fixed: !!pick.fixed, wiki: !!pick.wiki });
     this.send("all", { t: "lockstatus", by: pid });
     var self = this;
     if (this.players.every(function (p) { return self.picks[p.id]; })) this.resolve();

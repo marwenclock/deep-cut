@@ -43,7 +43,7 @@
   function fresh() {
     return { mode: null, me: null, names: {}, peer: null, conn: null, match: null, depth: {}, prev: {},
       endsAt: 0, totalMs: 1, playing: false, locked: false, round: 0, of: 7, pips: [], history: null,
-      rematch: {}, settings: { rounds: 7, seconds: 25 }, resultEndsAt: 0, code: null, avatars: {}, status: {} };
+      rematch: {}, settings: { rounds: 7, seconds: 25 }, resultEndsAt: 0, code: null, avatars: {}, status: {}, chat: [], unread: 0 };
   }
 
   /* ---------- helpers ---------- */
@@ -91,6 +91,8 @@
   function renderPlayers() {
     var bar = $("players");
     bar.hidden = !(multi() && opp());
+    document.body.classList.toggle("multi", !bar.hidden);
+    updateChat();
     if (bar.hidden) return;
     bar.textContent = "";
     bar.appendChild(chip(S.me));
@@ -102,6 +104,63 @@
       n.className = "rstatus st-" + st;
       n.textContent = STATUS[st] || "";
     });
+  }
+  /* ---------- chat (1v1) ---------- */
+  var QUICK = ["gg", "nice one", "no way", "too easy", "😂", "😮", "🔥", "👀"];
+  function chatOn() { return multi() && !!opp(); }
+  function updateChat() {
+    var on = chatOn();
+    $("chatBtn").hidden = !on;
+    document.body.classList.toggle("has-chat", on);
+    if (!on) { $("chatPanel").hidden = true; $("chatToast").hidden = true; }
+    var b = $("chatBadge");
+    b.hidden = !S.unread;
+    b.textContent = S.unread > 9 ? "9+" : String(S.unread);
+  }
+  function chatLine(m) {
+    var row = el("div", "cmsg" + (m.by === S.me ? " me" : ""));
+    row.appendChild(avatar(m.by, "sm"));
+    var bub = el("div", "cbub");
+    bub.appendChild(el("b", null, m.by === S.me ? "You" : nameOf(m.by)));
+    bub.appendChild(el("span", null, m.text));
+    row.appendChild(bub);
+    return row;
+  }
+  function renderChat() {
+    var log = $("chatLog");
+    log.textContent = "";
+    if (!S.chat.length) log.appendChild(el("p", "cempty", "Say hi, or talk some trash."));
+    S.chat.forEach(function (m) { log.appendChild(chatLine(m)); });
+    log.scrollTop = log.scrollHeight;
+  }
+  function openChat(open) {
+    $("chatPanel").hidden = !open;
+    $("chatBtn").setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      S.unread = 0; updateChat(); renderChat(); $("chatToast").hidden = true;
+      // don't steal focus from the answer box mid-prompt on phones
+      if (!(S.playing && !S.locked)) $("chatInput").focus();
+    }
+  }
+  function onChat(m) {
+    S.chat.push(m);
+    if (S.chat.length > 100) S.chat.shift();
+    if (!$("chatPanel").hidden) { renderChat(); return; }
+    if (m.by !== S.me) {
+      S.unread++; updateChat();
+      var t = $("chatToast");
+      t.textContent = "";
+      t.appendChild(chatLine(m));
+      t.hidden = false;
+      t.classList.remove("pop"); void t.offsetWidth; t.classList.add("pop");
+      clearTimeout(S.toastTimer);
+      S.toastTimer = setTimeout(function () { t.hidden = true; }, 4000);
+    }
+  }
+  function sendChat(text) {
+    text = String(text || "").replace(/\s+/g, " ").trim().slice(0, 140);
+    if (!text || !chatOn()) return;
+    act({ t: "chat", text: text });
   }
   function renderIconPicker() {
     var box = $("avatarPick"); if (!box) return;
@@ -219,6 +278,14 @@
     switch (msg.t) {
       case "lock": if (m) m.lock(pid, msg.text); break;
       case "typing": if (m && m.state === "playing" && !m.picks[pid]) hostSend("all", { t: "typing", by: pid, on: !!msg.on }); break;
+      case "chat":
+        var text = String(msg.text || "").replace(/\s+/g, " ").trim().slice(0, 140);
+        var now = Date.now();
+        S.chatAt = S.chatAt || {};
+        if (!text || now - (S.chatAt[pid] || 0) < 500) break;   // simple flood guard
+        S.chatAt[pid] = now;
+        hostSend("all", { t: "chat", by: pid, text: text, at: now });
+        break;
       case "ready": if (m) m.setReady(pid); break;
       case "rematch":
         S.rematch[pid] = true;
@@ -237,6 +304,8 @@
       case "round": onRound(msg); break;
       case "locked": onLocked(msg); break;
       case "notfound": notFound(msg.text); break;
+      case "checking": checking(msg.text); break;
+      case "chat": onChat(msg); break;
       case "lockstatus":
         setStatus(msg.by, "locked");
         if (multi() && S.locked && ids().every(function (id) { return S.status[id] === "locked"; })) $("lockStatus").textContent = "Both locked in";
@@ -257,14 +326,14 @@
     if (msg.n === 1) { S.depth = {}; S.pips = []; ids().forEach(function (id) { S.depth[id] = 0; }); placeBits(true); }
     S.round = msg.n; S.of = msg.of;
     markSeen(msg.prompt);
-    S.playing = true; S.locked = false; S.autoTried = false;
+    S.playing = true; S.locked = false; S.autoTried = false; S.checking = false;
     S.totalMs = msg.ms; S.endsAt = Date.now() + msg.ms;
     $("promptCount").textContent = "Prompt " + msg.n + " of " + msg.of;
     $("promptText").textContent = msg.prompt;
     $("lockStatus").textContent = "";
     S.typingSent = 0;
     setAll("guessing");
-    $("notFound").classList.remove("show");
+    $("notFound").classList.remove("show", "fixed", "check");
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
     var input = $("answerInput");
@@ -278,30 +347,42 @@
     updateHud();
     setTimeout(function () { input.focus(); }, 60);
   }
+  function pill(text, kind, ms) {
+    var n = $("notFound");
+    n.classList.remove("fixed", "check");
+    if (kind) n.classList.add(kind);
+    n.textContent = text;
+    n.classList.add("show");
+    clearTimeout(S.nfTimer);
+    if (ms) S.nfTimer = setTimeout(function () { n.classList.remove("show", "fixed", "check"); }, ms);
+  }
+  function checking(text) {
+    S.checking = true;
+    $("digBtn").disabled = true;
+    pill("Checking “" + text + "”…", "check", 0);
+  }
   function notFound(text) {
-    $("notFound").classList.remove("fixed");
+    S.checking = false;
+    if (S.playing && !S.locked) $("digBtn").disabled = false;
+    $("notFound").classList.remove("fixed", "check");
     var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake");
     var n = $("notFound");
-    n.textContent = "Answer not found: “" + text + "” isn't in the ground. Try another.";
+    n.textContent = "Not found: “" + text + "” doesn't fit this one. Try another.";
     n.classList.add("show");
     clearTimeout(S.nfTimer);
     S.nfTimer = setTimeout(function () { n.classList.remove("show"); }, 2600);
     var i = $("answerInput"); i.focus(); i.select();
   }
   function onLocked(msg) {
-    $("notFound").classList.remove("show", "fixed");
     S.locked = true;
     $("answerInput").disabled = true;
     $("answerInput").value = msg.display || msg.text;
     $("digBtn").disabled = true;
     $("answerForm").classList.add("locked");
-    if (msg.fixed) {
-      var n = $("notFound");
-      n.textContent = "Autocorrected “" + msg.text + "” to " + msg.display;
-      n.classList.add("show", "fixed");
-      clearTimeout(S.nfTimer);
-      S.nfTimer = setTimeout(function () { n.classList.remove("show", "fixed"); }, 2600);
-    }
+    S.checking = false;
+    if (msg.wiki) pill("“" + msg.display + "” checks out. It isn't on our list, so it's rated by how well known it is.", "fixed", 3600);
+    else if (msg.fixed) pill("Autocorrected “" + msg.text + "” to " + msg.display, "fixed", 2600);
+    else $("notFound").classList.remove("show", "fixed", "check");
     if (multi()) {
       setStatus(S.me, "locked");
       var o = opp();
@@ -395,6 +476,7 @@
       }
       c.appendChild(el("div", "ans" + (p.tier === "late" ? " none" : ""), p.tier === "late" ? "No answer" : "“" + p.display + "”"));
       if (p.fixed) c.appendChild(el("div", "typed", "autocorrected from “" + p.text + "”"));
+      if (p.wiki) c.appendChild(el("div", "typed", "not on our list · checked in the encyclopedia"));
       c.appendChild(el("div", "tier tc-" + p.tier, T[p.tier].name));
       var pts = el("div", "pts");
       pts.appendChild(el("b", null, "+" + p.pts + " pts"));
@@ -532,7 +614,7 @@
 
   function lockIn() {
     var v = $("answerInput").value.trim();
-    if (!v || S.locked || !S.playing) { if (!v) { var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } return; }
+    if (!v || S.locked || !S.playing || S.checking) { if (!v) { var f = $("answerForm"); f.classList.remove("shake"); void f.offsetWidth; f.classList.add("shake"); } return; }
     act({ t: "lock", text: v });
   }
 
@@ -567,7 +649,7 @@
     S.match = new DC.Match({
       categories: CATS, players: players, deck: deck,
       rounds: S.settings.rounds, seconds: S.settings.seconds,
-      resultSeconds: S.mode === "host" ? 15 : 0, send: hostSend
+      resultSeconds: S.mode === "host" ? 15 : 0, send: hostSend, verify: window.DeepCutVerify || null
     });
     S.match.start();
   }
@@ -643,6 +725,7 @@
     S.playing = false;
     if (S.mode === "host") {
       delete S.names.guest; delete S.avatars.guest;
+      S.chat = []; S.unread = 0;
       var inGame = S.match && S.match.state !== "idle";
       if (S.match) { S.match.stop(); S.match = null; }
       if (inGame) overlay("Your opponent left", "The dig ended because the other player disconnected.", "Back to the lobby", function () { aim(null); renderLobby(); show("lobby"); });
@@ -684,6 +767,7 @@
     });
   }
   function renderLobby() {
+    updateChat();
     var roster = $("roster");
     roster.textContent = "";
     var list = ids();
@@ -718,6 +802,7 @@
     if (S.match) S.match.stop();
     var conn = S.conn, peer = S.peer;
     S = fresh();
+    updateChat();
     try { if (conn && conn.open) conn.send({ t: "leave" }); } catch (e) {}
     setTimeout(function () { try { if (conn) conn.close(); } catch (e) {} try { if (peer) peer.destroy(); } catch (e) {} }, 150);
     $("joinBtn").disabled = false;
@@ -726,6 +811,8 @@
   function goHome() {
     $("overlay").hidden = true;
     $("players").hidden = true;
+    document.body.classList.remove("multi");
+    updateChat();
     S.depth = {}; S.me = S.me || "solo";
     $("ticks").textContent = "";
     ["bitMeTag", "bitOppTag"].forEach(function (t) { $(t).classList.remove("show"); });
@@ -784,6 +871,20 @@
     typingIdle = setTimeout(function () { if (multi() && !S.locked && S.playing) { S.typingSent = 0; act({ t: "typing", on: false }); } }, has ? 2500 : 0);
   });
   $("nameInput").addEventListener("input", renderIconPicker);
+  $("chatBtn").addEventListener("click", function () { openChat($("chatPanel").hidden); });
+  $("chatClose").addEventListener("click", function () { openChat(false); });
+  $("chatToast").addEventListener("click", function () { openChat(true); });
+  $("chatForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    sendChat($("chatInput").value);
+    $("chatInput").value = "";
+  });
+  QUICK.forEach(function (q) {
+    var b = el("button", "quick", q); b.type = "button";
+    b.addEventListener("click", function () { sendChat(q); });
+    $("chatQuick").appendChild(b);
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("chatPanel").hidden) openChat(false); });
   $("nextBtn").addEventListener("click", function () {
     $("nextBtn").disabled = true;
     if (multi()) { setStatus(S.me, "ready"); setMsg($("resultMsg"), "Waiting for " + nameOf(opp()) + "…"); }

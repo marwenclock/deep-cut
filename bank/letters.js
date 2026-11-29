@@ -187,7 +187,7 @@ window.DEEPCUT_CATEGORIES.push(
 { p: "Name something red",
   d: "apple,strawberry,fire engine,blood,rose",
   f: "tomato,cherry,stop sign,heart,ladybird/ladybug,lips",
-  o: "postbox,phone box,ketchup,chilli,brick,lobster,santa's suit,raspberry,robin's breast,red card,traffic light,lipstick,mars",
+  o: "postbox,phone box,ketchup,chilli,brick,lobster,santa's suit,raspberry,robin's breast,red card,traffic light,lipstick,mars,red pepper/red bell pepper,santa/santa claus/father christmas,lava,fire,red wine,blood orange,red rose,red carpet,clown nose,cherry tomato,red onion,red squirrel,fox,crab,strawberries,tabasco,paprika,coca-cola can,valentine's heart,red lipstick,red apple",
   r: "cardinal,poppy,ruby,beetroot,flamingo,fire ant,red velvet cake,london bus,radish,pomegranate,watermelon,cranberry,salsa",
   x: "carmine,vermilion,cochineal,red panda,garnet,rhubarb,red kite,red dwarf,red giant,toadstool,holly berry",
   g: "a scarlet ibis" },

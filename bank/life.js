@@ -275,7 +275,7 @@ window.DEEPCUT_CATEGORIES.push(
 { p: "Name a car part",
   d: "wheel,engine,steering wheel,seat,door",
   f: "tyre/tire,brakes,windscreen/windshield,headlights,bonnet/hood,boot/trunk",
-  o: "battery,gearbox,clutch,exhaust,bumper,radiator,mirror,seatbelt,wipers,horn,dashboard,handbrake,airbag",
+  o: "battery,gearbox,clutch,exhaust,bumper,radiator,mirror,seatbelt,wipers,horn,dashboard,handbrake,airbag,gearstick/gear stick/gear lever/gear shift/stick shift,number plate/license plate,sunroof,cup holder,accelerator/gas pedal,brake pedal,indicator/turn signal,rear view mirror,wing mirror/side mirror,steering column,speedometer,fuel gauge,petrol cap/gas cap,tailpipe,muffler,alloy wheels,spare tyre/spare tire",
   r: "spark plug,alternator,carburettor,piston,axle,suspension,fan belt,radiator cap,catalytic converter,dipstick,hubcap,fuel tank,glovebox",
   x: "camshaft,crankshaft,differential,throttle body,cv joint,timing belt,sump,manifold,driveshaft,tie rod,solenoid",
   g: "a flywheel" },

@@ -33,6 +33,16 @@ in a 1v1 both players' history counts), so repeats are rare. The daily is the sa
 **Autocorrect:** answers are matched forgivingly: typos (one slip in 4+ letters, two in 7+,
 three in 12+, swapped letters count as one), doubled or missing letters, plurals, spelling by
 ear ("chiwawa") and extra words ("oak tree"). The game shows what it corrected your answer to.
+It also finds a listed answer inside a longer phrase ("red apple", "stuck in traffic").
+
+**Encyclopedia check:** an answer that still isn't in the word bank is looked up on Wikipedia
+(`verify.js`, run by the host or solo player). If the article's description, first sentence or
+categories fit the prompt (and any place in it, like "in the USA"), it counts, rated by how much
+the article is read: Schooler, Rare or Deep Cut. Prompts an encyclopedia can't judge ("something
+red", "a reason you might be late") rely on the word bank alone. The typed answer is sent to Wikipedia.
+
+**Chat:** in a 1v1, the chat button (top right) opens a chat with quick reactions; new messages
+pop up as a toast with an unread badge.
 
 Files: `index.html`, `style.css`, `app.js` (UI, dig animation, networking), `engine.js`
 (matching, scoring, match state), `categories.js` (word bank), `fonts/` (Geist, OFL).

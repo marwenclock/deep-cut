@@ -25,7 +25,7 @@ window.DEEPCUT_CATEGORIES.push(
   g: "easter island/rapa nui" },
 
 { p: "Name a city in the USA",
-  d: "new york,los angeles,chicago,miami,las vegas",
+  d: "new york/nyc/new york city/ny,los angeles/la/l.a.,chicago,miami,las vegas/vegas",
   f: "san francisco,boston,seattle,houston,washington dc/washington,dallas,atlanta",
   o: "philadelphia,phoenix,denver,detroit,new orleans,austin,nashville,san diego,orlando,portland,baltimore,honolulu,minneapolis",
   r: "pittsburgh,cleveland,memphis,salt lake city,kansas city,sacramento,st louis,indianapolis,charlotte,tampa,milwaukee,albuquerque,anchorage",

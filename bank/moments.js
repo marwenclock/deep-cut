@@ -19,7 +19,7 @@ window.DEEPCUT_CATEGORIES.push(
 { p: "Name a reason you might be late",
   d: "traffic,overslept,missed the bus,car broke down,alarm didn't go off",
   f: "train delayed,got lost,forgot something,flat tyre,bad weather,couldn't find keys",
-  o: "roadworks,accident,kids,dog,phone died,queue,stuck in a meeting,doctor's appointment,wardrobe malfunction,snow,parking,ran out of petrol,locked out",
+  o: "roadworks,accident,kids,dog,phone died,queue,stuck in a meeting,doctor's appointment,wardrobe malfunction,snow,parking,ran out of petrol,locked out,bus was late/late bus/bus didn't come/bus broke down,train cancelled/train was cancelled/cancelled train,car wouldn't start/car won't start/dead battery/flat battery,forgot my keys/lost my keys/couldn't find my keys/forgot keys,family emergency/emergency,sick/feeling ill/illness,childcare/babysitter cancelled,wrong turn,bad directions,slept through alarm,stuck in traffic/traffic jam/heavy traffic,looking for parking,forgot my phone,phone battery died,had to go back home,spilled something,weather/rain/storm,ice/icy roads,construction,diversion/detour,queue at the shop,long queue,lost track of time,meeting ran over,school run,got distracted,wardrobe crisis,couldn't decide what to wear,hair took ages,makeup,shower took too long",
   r: "jury duty,strike,power cut,hangover,spilled coffee,wrong address,time zone,daylight saving,cancelled flight,sick pet,lost wallet,leaves on the line,road closure",
   x: "level crossing,herd of sheep,bridge lift,parade,solar eclipse,ferry delay,crossword,abducted by aliens,duck crossing,stuck in a lift",
   g: "an escaped llama" },

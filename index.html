@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body class="at-home">
 
@@ -77,6 +77,22 @@
 
 <!-- 1v1: you vs your opponent, with live status -->
 <div class="players" id="players" hidden aria-live="polite"></div>
+
+<!-- 1v1 chat -->
+<button class="chat-btn" id="chatBtn" type="button" hidden aria-label="Open chat" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <span class="badge" id="chatBadge" hidden>0</span>
+</button>
+<div class="chat-toast" id="chatToast" hidden role="status"></div>
+<section class="chat glass" id="chatPanel" hidden aria-label="Chat">
+  <div class="chat-head"><b>Chat</b><button type="button" class="chat-x" id="chatClose" aria-label="Close chat">&times;</button></div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <form class="chat-form" id="chatForm" autocomplete="off">
+    <input id="chatInput" maxlength="140" placeholder="Message…" aria-label="Chat message" enterkeyhint="send">
+    <button class="btn primary" type="submit">Send</button>
+  </form>
+</section>
 
 <a class="lockup" href="./" aria-label="Deep Cut by Bankasi Media, home"><span class="wordmark">BANKASI<sup>MEDIA</sup></span></a>
 <button class="howto" id="howBtn" type="button">How to play</button>
@@ -209,18 +225,19 @@
 <footer class="foot">A game by <a href="https://bankasimedia.com" target="_blank" rel="noopener">Bankasi Media</a></footer>
 
 <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
-<script src="categories.js?v=7"></script>
-<script src="bank/food.js?v=7"></script>
-<script src="bank/places.js?v=7"></script>
-<script src="bank/nature.js?v=7"></script>
-<script src="bank/things.js?v=7"></script>
-<script src="bank/life.js?v=7"></script>
-<script src="bank/letters.js?v=7"></script>
-<script src="bank/world.js?v=7"></script>
-<script src="bank/moments.js?v=7"></script>
-<script src="engine.js?v=7"></script>
-<script src="net.js?v=7"></script>
-<script src="world.js?v=7"></script>
-<script src="app.js?v=7"></script>
+<script src="categories.js?v=10"></script>
+<script src="bank/food.js?v=10"></script>
+<script src="bank/places.js?v=10"></script>
+<script src="bank/nature.js?v=10"></script>
+<script src="bank/things.js?v=10"></script>
+<script src="bank/life.js?v=10"></script>
+<script src="bank/letters.js?v=10"></script>
+<script src="bank/world.js?v=10"></script>
+<script src="bank/moments.js?v=10"></script>
+<script src="engine.js?v=10"></script>
+<script src="verify.js?v=10"></script>
+<script src="net.js?v=10"></script>
+<script src="world.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
