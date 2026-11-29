@@ -864,9 +864,9 @@
   // Invite: the phone's share sheet where there is one (iPhone, Android), otherwise copy the link
   if (navigator.share) $("copyLinkBtn").textContent = "Invite a friend";
   $("copyLinkBtn").addEventListener("click", function () {
-    var url = location.origin + location.pathname + "?join=" + S.code + (S.broker ? "&b=" + S.broker : "");
+    var url = location.origin + location.pathname.replace(/[^/]*$/, "") + "join/?c=" + S.code + (S.broker ? "&b=" + S.broker : "");
     if (navigator.share) {
-      navigator.share({ title: "Deep Cut 1v1", text: "Dig against me in Deep Cut. Party code " + S.code + ".", url: url })
+      navigator.share({ title: "Deep Cut 1v1", text: "Dig against me in Deep Cut. Party code " + S.code, url: url })
         .catch(function (e) { if (e && e.name !== "AbortError") copy(url, $("copyLinkBtn")); });
       return;
     }

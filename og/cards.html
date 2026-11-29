@@ -1,0 +1,99 @@
+<!doctype html>
+<!-- Source for the link-preview images (1200×630). Render with:
+     msedge --headless --hide-scrollbars --window-size=1200,630 --screenshot=og/invite.png "og/cards.html?invite"
+     (likewise ?game → og/deep-cut.png and ?hub → og/play.png) -->
+<html><head><meta charset="utf-8">
+<style>
+@font-face { font-family: "Geist"; src: url("../fonts/geist-v1.woff2") format("woff2"); font-weight: 100 900; }
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+body { font-family: "Geist", sans-serif; color: #f4f3ef; -webkit-font-smoothing: antialiased; letter-spacing: -.01em;
+  background: radial-gradient(900px 520px at 20% -10%, rgba(201,220,246,.13), transparent 60%), #151515; display: flex; }
+.left { flex: 1; padding: 64px 40px 60px 72px; display: flex; flex-direction: column; }
+.brand { display: flex; align-items: baseline; gap: 18px; }
+.wordmark { font-weight: 800; font-size: 22px; letter-spacing: .18em; text-transform: uppercase; }
+.wordmark sup { font-size: 9.5px; letter-spacing: .22em; margin-left: .1em; vertical-align: 1.3em; }
+.play { font-size: 22px; font-weight: 600; }
+.br { font-weight: 300; color: #9b978f; }
+.kicker { margin-top: auto; font-size: 18px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #c9d1d8; }
+h1 { margin-top: 14px; font-size: 92px; font-weight: 600; line-height: .98; letter-spacing: -.045em; }
+.glow { text-shadow: 0 0 8px rgba(255,255,255,.7), 0 0 28px rgba(227,237,255,.7), 0 0 60px rgba(201,220,246,.45); }
+.sub { margin-top: 22px; max-width: 560px; font-size: 25px; line-height: 1.45; color: #d6d6d2; }
+.cta { margin-top: 34px; align-self: flex-start; display: flex; align-items: center; gap: 14px; padding: 16px 18px 16px 26px; border-radius: 16px; background: #f4f3ef; color: #151515; font-size: 23px; font-weight: 600; }
+.cta i { width: 38px; height: 38px; border-radius: 50%; background: #151515; color: #f4f3ef; display: grid; place-items: center; font-style: normal; }
+.cta svg { width: 18px; height: 18px; }
+
+.scene { position: relative; width: 430px; height: 630px; overflow: hidden; border-left: 1px solid rgba(255,255,255,.14); }
+.sky { position: absolute; left: 0; right: 0; top: 0; height: 150px; background: linear-gradient(180deg, #fbfbf8, #efeee9); }
+.strata { position: absolute; left: 0; right: 0; top: 150px; bottom: 0; display: flex; flex-direction: column; border-top: 3px solid #151515; }
+.strata i { flex: 1; background-color: var(--c); background-image: radial-gradient(circle at 20% 30%, rgba(0,0,0,.18) 0 2.5px, transparent 3.5px), radial-gradient(circle at 70% 60%, rgba(255,255,255,.08) 0 2.5px, transparent 3.5px), radial-gradient(circle at 45% 80%, rgba(0,0,0,.14) 0 2px, transparent 3px); background-size: 58px 36px, 80px 50px, 46px 30px; border-bottom: 1px solid rgba(0,0,0,.2); }
+.strata i.magma { flex: 1.3; background-color: #c4461a; background-image: radial-gradient(ellipse at 50% 0, #f08a3a, transparent 70%); }
+.rig { position: absolute; left: 50%; top: 150px; width: 104px; transform: translate(-50%, -100%); margin-top: 2px; }
+.cable { position: absolute; top: 150px; width: 2px; margin-left: -1px; background: linear-gradient(#151515, rgba(255,255,255,.45)); }
+.drill { position: absolute; width: 34px; height: 82px; margin: -78px 0 0 -17px; filter: drop-shadow(0 3px 4px rgba(0,0,0,.6)); }
+.drill.opp { width: 27px; height: 66px; margin: -62px 0 0 -13.5px; color: #9fb4c9; }
+.halo { position: absolute; width: 70px; height: 40px; margin: -14px 0 0 -35px; border-radius: 50%; background: radial-gradient(rgba(225,238,255,.9), rgba(175,202,238,.25) 55%, transparent 70%); filter: blur(4px); }
+.tier { position: absolute; left: 50%; transform: translateX(-50%); font-size: 40px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #8fb3dc; white-space: nowrap; text-shadow: 0 0 22px rgba(143,179,220,.8), 0 3px 8px rgba(0,0,0,.7); }
+.tier em { font-style: normal; font-size: .55em; color: #f4f3ef; }
+.chip { position: absolute; padding: 8px 14px; border-radius: 12px; background: rgba(21,21,21,.88); font-size: 21px; font-weight: 600; white-space: nowrap; }
+.chip small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #a09c94; }
+.av { position: absolute; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; font-size: 26px; font-weight: 700; box-shadow: 0 0 0 3px #151515, 0 4px 14px rgba(0,0,0,.5); }
+.av.me { background: #f4f3ef; color: #151515; }
+.av.opp { background: #2a2c30; color: #f4f3ef; border: 2px dashed rgba(244,243,239,.6); }
+.vs { position: absolute; font-size: 15px; font-weight: 700; letter-spacing: .24em; color: #151515; }
+.prompt { position: absolute; left: 50%; top: 28px; transform: translateX(-50%); padding: 10px 20px 12px; border-radius: 14px; background: rgba(21,21,21,.9); text-align: center; white-space: nowrap; }
+.prompt small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #a09c94; }
+.prompt b { display: block; margin-top: 2px; font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+[hidden] { display: none !important; }
+</style></head>
+<body>
+<div class="left">
+  <div class="brand"><span class="wordmark">Bankasi<sup>Media</sup></span><span class="play"><span class="br">[</span>play<span class="br">]</span></span></div>
+  <p class="kicker" id="kicker"></p>
+  <h1 id="title"></h1>
+  <p class="sub" id="sub"></p>
+  <div class="cta"><span id="cta"></span><i><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></i></div>
+</div>
+<div class="scene">
+  <div class="sky"></div>
+  <div class="strata"><i style="--c:#6b4a2b"></i><i style="--c:#7c5634"></i><i style="--c:#a8822f"></i><i style="--c:#6b5541"></i><i style="--c:#3d3b38"></i><i style="--c:#2a2725"></i><i style="--c:#3b1c10"></i><i class="magma"></i></div>
+  <svg class="rig" viewBox="0 0 120 120"><path d="M60 8 L30 112 M60 8 L90 112 M40 78 H80 M46 56 H74 M52 34 H68 M36 96 L84 96" fill="none" stroke="#151515" stroke-width="4" stroke-linecap="round"/><rect x="52" y="2" width="16" height="8" rx="2" fill="#151515"/><path d="M4 112 H116" stroke="#151515" stroke-width="4" stroke-linecap="round"/></svg>
+  <div id="art"></div>
+</div>
+<template id="drillTpl">
+  <svg class="drill" viewBox="0 0 40 96"><defs><linearGradient id="st" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#e9e7e1"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#3d3b37"/></linearGradient><clipPath id="sh"><rect x="13" y="30" width="14" height="40"/><path d="M13 70 H27 L20 96 Z"/></clipPath></defs>
+    <rect x="9" y="0" width="22" height="20" rx="4" fill="currentColor"/><rect x="6" y="19" width="28" height="6" rx="2" fill="url(#st)"/>
+    <g clip-path="url(#sh)"><rect x="10" y="28" width="20" height="70" fill="url(#st)"/><path d="M10 18 L30 9 L30 14 L10 23 Z M10 28 L30 19 L30 24 L10 33 Z M10 38 L30 29 L30 34 L10 43 Z M10 48 L30 39 L30 44 L10 53 Z M10 58 L30 49 L30 54 L10 63 Z M10 68 L30 59 L30 64 L10 73 Z M10 78 L30 69 L30 74 L10 83 Z M10 88 L30 79 L30 84 L10 93 Z" fill="#1d1c1a" opacity=".55"/></g>
+    <path d="M17 88 L20 96 L23 88 Z" fill="#f2f2ef"/></svg>
+</template>
+<script>
+  var v = location.search.slice(1).split("&")[0] || "invite", art = document.getElementById("art");
+  var C = {
+    invite: { kicker: "Deep Cut · 1v1", title: 'You’ve been <span class="glow">challenged</span>.', sub: "Name the thing nobody else would. Rarer answers dig deeper. Whoever digs deeper wins.", cta: "Tap to join the dig" },
+    game:   { kicker: "The daily dig", title: 'Deep <span class="glow">Cut</span>', sub: "Name the thing nobody else would. One answer per prompt, and the rarer it is, the deeper you dig.", cta: "Play today’s dig" },
+    hub:    { kicker: "Games by Bankasi Media", title: 'Pick your <span class="glow">game</span>.', sub: "Short, sharp games to play alone or against a friend.", cta: "Play now" }
+  }[v];
+  document.getElementById("kicker").textContent = C.kicker;
+  document.getElementById("title").innerHTML = C.title;
+  document.getElementById("sub").textContent = C.sub;
+  document.getElementById("cta").textContent = C.cta;
+  function drill(x, y, opp) {
+    var cab = document.createElement("div"); cab.className = "cable"; cab.style.left = x + "px"; cab.style.height = (y - 150 - (opp ? 62 : 78)) + "px"; art.appendChild(cab);
+    if (!opp) { var h = document.createElement("div"); h.className = "halo"; h.style.left = x + "px"; h.style.top = y + "px"; art.appendChild(h); }
+    var d = document.getElementById("drillTpl").content.firstElementChild.cloneNode(true);
+    if (opp) d.classList.add("opp"); else d.style.color = "#1d1c1a";
+    d.style.left = x + "px"; d.style.top = y + "px"; art.appendChild(d);
+  }
+  function add(html, css) { var e = document.createElement("div"); e.innerHTML = html; e = e.firstElementChild; Object.assign(e.style, css || {}); art.appendChild(e); }
+  if (v === "invite") {
+    drill(190, 470, false); drill(250, 290, true);
+    add('<div class="av me">Y</div>', { left: "40px", top: "46px" });
+    add('<div class="av opp">?</div>', { right: "40px", top: "46px" });
+  } else {
+    drill(215, 455, false);
+    add('<div class="prompt"><small>Prompt 3 of 7</small><b>Name a fruit</b></div>');
+    add('<div class="tier">Deep Cut <em>+85</em></div>', { top: "300px" });
+    add('<div class="chip"><small>Depth</small>850 m</div>', { right: "18px", bottom: "22px" });
+  }
+</script>
+</body></html>
