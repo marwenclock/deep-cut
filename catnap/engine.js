@@ -3,17 +3,17 @@
    and every bed has exactly one, and no two cats touch, not even at the corners.
    Every generated board has exactly one solution, so it can always be solved by logic.
 
-   CatnapEngine.generate(n, seed) -> { n, regions: [n*n bed index], solution: [col per row], seed }
+   CatnapEngine.generate(n, seed) -> { n, regions: [n*n bed index], solution: [col per row], seed, starter: a solution square }
    CatnapEngine.count(n, regions, limit) -> number of solutions (stops at limit)
    CatnapEngine.LEVELS: the difficulty table */
 (function (root) {
   "use strict";
 
+  // Normal and Hard start with one cat already in place (locked); Ultra starts empty
   var LEVELS = {
-    easy:   { n: 6, name: "Easy" },
-    normal: { n: 7, name: "Normal" },
-    hard:   { n: 8, name: "Hard" },
-    ultra:  { n: 9, name: "Ultra" }
+    normal: { n: 6, name: "Normal", starter: true },
+    hard:   { n: 8, name: "Hard", starter: true },
+    ultra:  { n: 9, name: "Ultra", starter: false }
   };
 
   function rng(seed) {
@@ -101,7 +101,10 @@
     for (var tries = 0; tries < 20000; tries++) {
       var cols = placeCats(n, rnd);
       var reg = growBeds(n, cols, rnd);
-      if (count(n, reg, 2) === 1) return { n: n, regions: relabel(n, reg), solution: cols, seed: seed };
+      if (count(n, reg, 2) === 1) {
+        var row = Math.floor(rnd() * n);
+        return { n: n, regions: relabel(n, reg), solution: cols, seed: seed, starter: row * n + cols[row] };
+      }
     }
     return null;
   }

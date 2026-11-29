@@ -6,19 +6,19 @@
 (function () {
   "use strict";
   var E = window.CatnapEngine, NET = window.DeepCutNet;
-  var DIFFS = ["easy", "normal", "hard", "ultra"];
+  var DIFFS = ["normal", "hard", "ultra"];
   var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var EMPTY = 0, MARK = 1, CAT = 2;
   var $ = function (id) { return document.getElementById(id); };
 
   var S = {
     diff: store("catnap-diff") || "normal", mode: "solo", level: 1,
-    p: null, cells: [], hist: [], start: 0, solved: false, auto: !!store("catnap-auto"), hints: 0,
+    p: null, cells: [], hist: [], start: 0, solved: false, auto: false, hints: 0,
     // 1v1
     net: null, conn: null, code: "", broker: null, me: "", names: {}, icons: {}, prog: {}, score: {}, ready: {},
     rounds: 3, round: 0, decided: false, opp: ""
   };
-  if (DIFFS.indexOf(S.diff) < 0) S.diff = "normal";
+  if (DIFFS.indexOf(S.diff) < 0) S.diff = "normal";   // older saves may say "easy"
 
   /* ---------- helpers ---------- */
   function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
@@ -66,13 +66,10 @@
   function progress() { return store("catnap-progress") || {}; }
   function solvedOf(d) { return (progress()[d] || {}); }
   function nextLevel(d) { var s = solvedOf(d), l = 1; while (s[l]) l++; return l; }
-  function renderHome() {
-    diffTabs($("diffTabs"), S.diff, function (d) { S.diff = d; store("catnap-diff", d); renderHome(); });
-    var n = nextLevel(S.diff);
-    $("playBtn").textContent = "Play level " + n;
-  }
+  function pickDiff(d) { S.diff = d; store("catnap-diff", d); startLevel(nextLevel(d)); }
+  function renderGameDiff() { diffTabs($("gameDiff"), S.diff, function (d) { if (d !== S.diff) pickDiff(d); }); }
   function renderLevels() {
-    diffTabs($("diffTabs2"), S.diff, function (d) { S.diff = d; store("catnap-diff", d); renderLevels(); renderHome(); });
+    diffTabs($("diffTabs2"), S.diff, function (d) { S.diff = d; store("catnap-diff", d); renderLevels(); });
     $("levelsTitle").textContent = E.LEVELS[S.diff].name + " levels";
     var grid = $("levelGrid"), s = solvedOf(S.diff), next = nextLevel(S.diff), max = Math.max(60, Math.ceil((next + 10) / 10) * 10);
     grid.textContent = "";
@@ -89,6 +86,8 @@
   /* ---------- the board ---------- */
   function load(p) {
     S.p = p; S.cells = new Array(p.n * p.n).fill(EMPTY); S.hist = []; S.solved = false; S.hints = 0;
+    S.fixed = -1;
+    if (p.starter >= 0 && E.LEVELS[S.diff] && E.LEVELS[S.diff].starter) { S.fixed = p.starter; S.cells[p.starter] = CAT; }
     var board = $("board"), n = p.n;
     board.style.setProperty("--n", n);
     board.classList.remove("solved", "locked");
@@ -96,7 +95,8 @@
     for (var i = 0; i < n * n; i++) {
       var x = i % n, y = (i - x) / n, b = p.regions[i];
       var c = el("div", "cell"); c.dataset.i = i; c.setAttribute("role", "gridcell");
-      c.style.background = "var(--b" + (b % 9) + ")";
+      c.style.setProperty("--c", "var(--b" + (b % 9) + ")");
+      if (i === S.fixed) c.classList.add("fixed");
       if (y === 0 || p.regions[i - n] !== b) c.classList.add("t");
       if (x === n - 1 || p.regions[i + 1] !== b) c.classList.add("r");
       if (y === n - 1 || p.regions[i + n] !== b) c.classList.add("b");
@@ -104,8 +104,7 @@
       board.appendChild(c);
     }
     $("note").classList.remove("bad");
-    $("note").textContent = "Tap once to rule a square out, twice for a cat.";
-    $("autoBtn").setAttribute("aria-pressed", S.auto ? "true" : "false");
+    S.say = S.fixed >= 0 ? "Start from the locked cat." : "No starter cat this time.";
   }
   function paint() {
     var n = S.p.n, bad = conflicts(), cats = 0, k = 0;
@@ -123,8 +122,9 @@
     }
     var anyBad = Object.keys(bad).length > 0;
     var note = $("note");
-    if (anyBad) { note.textContent = "Two cats are sharing a row, column or bed, or touching."; note.classList.add("bad"); }
-    else if (!S.solved) { note.classList.remove("bad"); note.textContent = cats ? cats + " of " + n + " cats tucked in" : "Tap once to rule a square out, twice for a cat."; }
+    $("countNum").textContent = cats + "/" + n;
+    if (anyBad) { note.textContent = "The red cats break a rule: same row, column or colour, or touching."; note.classList.add("bad"); }
+    else if (!S.solved) { note.classList.remove("bad"); note.textContent = S.say || ""; }
     if (multi()) sendProgress(cats);
     if (!S.solved && cats === n && !anyBad) solved();
   }
@@ -146,10 +146,13 @@
       if (xj === x || yj === y || S.p.regions[j] === b || (Math.abs(xj - x) <= 1 && Math.abs(yj - y) <= 1)) S.cells[j] = MARK;
     }
   }
+  function where(i) { var n = S.p.n; return "row " + (Math.floor(i / n) + 1) + ", column " + (i % n + 1); }
   function cycle(i) {
+    if (i === S.fixed) { S.say = "That cat is locked. Work out the rest from it."; paint(); return; }
     snapshot();
     var v = S.cells[i];
     S.cells[i] = v === EMPTY ? MARK : v === MARK ? CAT : EMPTY;
+    S.say = (S.cells[i] === MARK ? "Marked ✕ at " : S.cells[i] === CAT ? "Placed a cat at " : "Cleared ") + where(i) + ".";
     if (S.cells[i] === CAT && S.auto) autoMark(i);
     paint();
   }
@@ -183,7 +186,7 @@
     var ms = Date.now() - S.start;
     $("board").classList.add("solved", "locked");
     $("note").classList.remove("bad");
-    $("note").textContent = "Every cat is tucked in.";
+    $("note").textContent = "Every cat has its spot.";
     if (multi()) { act({ t: "solved", ms: ms }); return; }
     var prog = progress(); prog[S.diff] = prog[S.diff] || {};
     var best = prog[S.diff][S.level];
@@ -201,11 +204,13 @@
   /* ---------- solo ---------- */
   function startLevel(l) {
     S.mode = "solo"; S.level = l; document.body.classList.remove("multi");
+    closeOverlay();
     var n = E.LEVELS[S.diff].n;
     load(E.generate(n, E.levelSeed(S.diff, l)));
     $("gameKicker").textContent = E.LEVELS[S.diff].name + " · " + n + "×" + n;
     $("gameTitle").textContent = "Level " + l;
-    $("versus").hidden = true; $("hintBtn").hidden = false;
+    $("versus").hidden = true; $("gameDiff").hidden = false;
+    renderGameDiff();
     S.start = Date.now();
     show("game"); paint();
   }
@@ -214,6 +219,7 @@
     var n = S.p.n, sol = S.p.solution, cells = $("board").children;
     // first point out a cat in the wrong place, then a square wrongly ruled out, then give a cat
     for (var i = 0; i < n * n; i++) {
+      if (i === S.fixed) continue;
       var x = i % n, y = (i - x) / n, right = sol[y] === x;
       if (S.cells[i] === CAT && !right) return flashHint(cells[i], "This cat doesn't belong here.");
       if (S.cells[i] === MARK && right) return flashHint(cells[i], "This square shouldn't be ruled out.");
@@ -223,7 +229,7 @@
     for (var r = 0; r < n; r++) { var j = r * n + sol[r]; if (S.cells[j] !== CAT && (best < 0 || sizes[S.p.regions[j]] < sizes[S.p.regions[best]])) best = j; }
     if (best < 0) return;
     snapshot(); S.cells[best] = CAT; if (S.auto) autoMark(best); S.hints++;
-    paint(); flashHint(cells[best], "Here's one. Smallest beds are a good place to start.");
+    paint(); flashHint(cells[best], "Here's one. The smallest colours are a good place to start.");
   }
   function flashHint(c, text) { c.classList.remove("hint"); void c.offsetWidth; c.classList.add("hint"); $("note").classList.remove("bad"); $("note").textContent = text; }
 
@@ -315,7 +321,7 @@
     lastSent = -1; S.prog = {};
     $("gameKicker").textContent = E.LEVELS[m.diff].name + " · " + n + "×" + n;
     $("gameTitle").textContent = "Round " + m.round + (m.of > 1 ? " of " + m.of : "");
-    $("versus").hidden = false; $("hintBtn").hidden = true;
+    $("versus").hidden = false; $("gameDiff").hidden = true;
     $("board").classList.add("locked");
     show("game"); paint(); renderVersus();
     $("timer").textContent = "0:00";
@@ -400,7 +406,7 @@
     });
   }
   function teardown() { if (S.net) { try { S.net.destroy(); } catch (e) {} } S.net = null; S.conn = null; }
-  function leaveParty() { closeOverlay(); teardown(); S.mode = "solo"; S.opp = ""; document.body.classList.remove("multi"); renderHome(); show("home"); }
+  function leaveParty() { closeOverlay(); teardown(); S.mode = "solo"; S.opp = ""; document.body.classList.remove("multi"); startLevel(nextLevel(S.diff)); }
   function needName() { var n = myName(); if (!n) { setMsg($("partyMsg"), "Pick a name first.", true); $("nameInput").focus(); return null; } store("deepcut-name", n); return n; }
 
   function createParty() {
@@ -435,10 +441,10 @@
   }
 
   /* ---------- wiring ---------- */
-  $("playBtn").addEventListener("click", function () { startLevel(nextLevel(S.diff)); });
   $("levelsBtn").addEventListener("click", function () { renderLevels(); show("levels"); });
   $("raceBtn").addEventListener("click", function () { setMsg($("partyMsg"), ""); show("party"); if (!$("nameInput").value) $("nameInput").focus(); });
-  document.querySelectorAll("[data-home]").forEach(function (b) { b.addEventListener("click", function () { renderHome(); show("home"); }); });
+  // closing Levels or the 1v1 screen goes back to the board you were on
+  document.querySelectorAll("[data-home]").forEach(function (b) { b.addEventListener("click", function () { if (S.mode !== "solo" || !S.p) { S.mode = "solo"; startLevel(nextLevel(S.diff)); } else show("game"); }); });
   $("createBtn").addEventListener("click", createParty);
   $("joinBtn").addEventListener("click", joinParty);
   $("codeInput").addEventListener("keydown", function (e) { if (e.key === "Enter") joinParty(); });
@@ -453,41 +459,27 @@
   });
   $("quitBtn").addEventListener("click", function () {
     if (multi()) { if (confirm("Leave the race?")) leaveParty(); return; }
-    renderHome(); show("home");
+    location.href = "../";
   });
   $("undoBtn").addEventListener("click", function () { if (S.solved || !S.hist.length) return; S.cells = S.hist.pop(); paint(); });
-  $("clearBtn").addEventListener("click", function () { if (S.solved) return; snapshot(); S.cells = S.cells.map(function () { return EMPTY; }); paint(); });
-  $("autoBtn").addEventListener("click", function () { S.auto = !S.auto; store("catnap-auto", S.auto); $("autoBtn").setAttribute("aria-pressed", S.auto ? "true" : "false"); });
+  $("clearBtn").addEventListener("click", function () { if (S.solved) return; snapshot(); S.cells = S.cells.map(function (v, i) { return i === S.fixed ? CAT : EMPTY; }); S.say = "Board cleared. " + (S.fixed >= 0 ? "Start from the locked cat." : ""); paint(); });
   $("hintBtn").addEventListener("click", hint);
   $("howBtn").addEventListener("click", function () { $("howDialog").showModal(); });
   document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && document.body.dataset.screen === "game") { e.preventDefault(); $("undoBtn").click(); } });
 
   setInterval(function () { if (document.body.dataset.screen === "game" && S.start && !S.solved) $("timer").textContent = fmt(Date.now() - S.start); }, 250);
 
-  // Home art: a small solved board of sleeping cats
-  (function art() {
-    var R = [0,0,1,1,1, 0,0,3,1,1, 2,2,3,3,1, 2,3,3,4,4, 2,2,3,4,4], cats = { 1: 1, 8: 1, 10: 1, 17: 1, 24: 1 };
-    var box = el("div", "board mini"); box.style.setProperty("--n", 5); box.style.width = "100%";
-    for (var i = 0; i < 25; i++) {
-      var x = i % 5, y = (i - x) / 5, b = R[i], c = el("div", "cell");
-      c.style.background = "var(--b" + [0, 3, 4, 1, 6][b] + ")";
-      if (y === 0 || R[i - 5] !== b) c.classList.add("t"); if (x === 4 || R[i + 1] !== b) c.classList.add("r");
-      if (y === 4 || R[i + 5] !== b) c.classList.add("b"); if (x === 0 || R[i - 1] !== b) c.classList.add("l");
-      if (cats[i]) c.innerHTML = catSVG(); else if ((i * 7) % 3 === 0) c.classList.add("mark");
-      box.appendChild(c);
-    }
-    $("homeArt").appendChild(box);
-  })();
+  $("countCat").innerHTML = catSVG("cat");
+;
 
   var saved = store("deepcut-name"); if (saved) $("nameInput").value = saved;
-  renderHome();
   var qs = new URLSearchParams(location.search);
   if (qs.get("join")) {
     $("codeInput").value = qs.get("join").toUpperCase().slice(0, 5);
     if (qs.get("b") !== null && !isNaN(+qs.get("b"))) S.broker = +qs.get("b");
-    show("party");
+    startLevel(nextLevel(S.diff)); show("party");
     setMsg($("partyMsg"), "You've been challenged. Enter your name and press Join.");
     $("joinBtn").classList.add("primary");
     if (!$("nameInput").value) $("nameInput").focus(); else $("joinBtn").focus();
-  }
+  } else startLevel(nextLevel(S.diff));
 })();

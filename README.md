@@ -57,14 +57,16 @@ Shared: `fonts/` (Geist, OFL).
 
 ## Catnap (`catnap/`)
 
-A logic puzzle in the one-per-row-column-and-region family. An N×N board is split into N
-coloured beds: put one cat in every row, column and bed, with no two cats touching (corners
-count). Tap a square to rule it out, again for a cat; drag to rule out several.
+A logic puzzle in the one-per-row-column-and-region family (rules and flow modelled on
+Meowdoku, in the Bankasi Media look with original art). An N×N board of rounded tiles is split
+into N colours: put one cat in every row, column and colour, with no cats in the eight squares
+around a cat. 1st tap marks ✕, 2nd places a cat, 3rd clears; drag to mark several. Red cats
+break a rule. The page opens straight onto your next level.
 
-- **Difficulties:** Easy 6×6, Normal 7×7, Hard 8×8, Ultra 9×9.
+- **Difficulties:** Normal 6×6 and Hard 8×8 (each starts with one locked cat), Ultra 9×9 (no starter).
 - **Levels:** numbered levels per difficulty, generated from a fixed seed so level 12 on Hard is
   the same board for everyone; each board has exactly one solution (checked by the solver in
-  `engine.js`). Progress and best times are saved on the device. Hints, undo, auto-✕.
+  `engine.js`). Progress and best times are saved on the device. Hint, undo, restart.
 - **1v1 race:** the host picks the difficulty and 1 board, best of 3 or best of 5. Both players
   get the same freshly generated board after a countdown, see each other's progress, and the
   host's browser decides who finished first. It uses the Deep Cut relay (`deep-cut/net.js`) on
