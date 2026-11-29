@@ -848,7 +848,7 @@
       $("dailyBtn").textContent = "See today's dig";
       $("dailyNote").textContent = "Daily dig #" + digNumber() + ": " + fmtM(m) + ", " + zoneFor(m) + ". New prompts tomorrow.";
     } else {
-      $("dailyBtn").textContent = "▼ Start today's dig ▼";
+      $("dailyBtn").textContent = "Start today's dig";
       $("dailyNote").textContent = "Daily dig #" + digNumber() + " · the same 7 prompts for everyone";
     }
   }

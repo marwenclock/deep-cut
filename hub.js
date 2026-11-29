@@ -1,0 +1,23 @@
+/* [play] hub: the Deep Cut preview's depth counter, and today's dig status. */
+(function () {
+  "use strict";
+  // Depth counter, in step with the 9 s preview loop in hub.css (descent 30% → 72%)
+  var out = document.getElementById("dcDepth"), card = document.querySelector(".dc-world"), start = 0;
+  if (card) card.addEventListener("animationiteration", function () { start = performance.now(); });
+  function ease(x) { return x < .5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; }
+  function frame(now) {
+    if (!start) start = now;
+    var t = ((now - start) % 9000) / 9000, d;
+    if (t < .30) d = 0; else if (t < .72) d = ease((t - .30) / .42) * 850; else d = 850;
+    out.textContent = Math.round(d / 10) * 10 + " m";
+    requestAnimationFrame(frame);
+  }
+  if (out) requestAnimationFrame(frame);
+
+  // Today's daily dig, from Deep Cut's saved result on this device
+  try {
+    var d = new Date(), key = "deepcut-daily-" + d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    var done = JSON.parse(localStorage.getItem(key) || "null"), st = document.getElementById("dcStatus");
+    if (done && st) { st.textContent = "Today's dig done · " + (done.score * 10).toLocaleString("en-US") + " m"; st.classList.add("done"); }
+  } catch (e) {}
+})();

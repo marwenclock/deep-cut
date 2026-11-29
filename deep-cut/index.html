@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Deep Cut · the daily dig · [play] by Bankasi Media</title>
+<meta name="description" content="Name one thing. The rarer your answer, the deeper you dig. A daily word game by Bankasi Media, with 1v1 party codes.">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23151515'/%3E%3Cpath d='M32 14v28' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M22 38l10 12 10-12' fill='none' stroke='%23f2f2ef' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=12">
+</head>
+<body class="at-home">
+
+<!-- The ground: a cross-section you dig down through -->
+<div class="world" id="world" aria-hidden="true">
+  <div class="column" id="column">
+    <div class="sky"></div>
+    <div class="ground" id="ground"></div>
+    <div class="rig" id="rig">
+      <svg viewBox="0 0 120 120" width="120" height="120">
+        <path d="M60 8 L30 112 M60 8 L90 112 M40 78 H80 M46 56 H74 M52 34 H68 M36 96 L84 96" fill="none" stroke="#151515" stroke-width="3" stroke-linecap="round"/>
+        <rect x="52" y="2" width="16" height="8" rx="2" fill="#151515"/>
+        <path d="M10 112 H110" stroke="#151515" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div class="cable" id="cable"></div>
+    <div class="labels" id="labels"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="bit opp" id="bitOpp" hidden><svg class="drill" viewBox="0 0 40 96" width="40" height="96" aria-hidden="true">
+        <defs>
+          <linearGradient id="steelO" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#e9e7e1"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#3d3b37"/></linearGradient>
+          <linearGradient id="bodyO" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".75"/><stop offset=".4" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".6"/></linearGradient>
+          <clipPath id="shankO"><rect x="13" y="30" width="14" height="40"/><path d="M13 70 H27 L20 96 Z"/></clipPath>
+        </defs>
+        <rect x="9" y="0" width="22" height="20" rx="4" fill="url(#bodyO)"/>
+        <rect x="11" y="4" width="18" height="2" rx="1" fill="#000" opacity=".35"/><rect x="11" y="9" width="18" height="2" rx="1" fill="#000" opacity=".35"/>
+        <rect x="6" y="19" width="28" height="6" rx="2" fill="url(#steelO)"/>
+        <rect x="11" y="25" width="18" height="5" rx="1" fill="#2a2926"/>
+        <g clip-path="url(#shankO)">
+          <rect x="10" y="28" width="20" height="70" fill="url(#steelO)"/>
+          <g class="flutes">
+            <path d="M10 18 L30 9 L30 14 L10 23 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 28 L30 19 L30 24 L10 33 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 38 L30 29 L30 34 L10 43 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 48 L30 39 L30 44 L10 53 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 58 L30 49 L30 54 L10 63 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 68 L30 59 L30 64 L10 73 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 78 L30 69 L30 74 L10 83 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 88 L30 79 L30 84 L10 93 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 98 L30 89 L30 94 L10 103 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 108 L30 99 L30 104 L10 113 Z" fill="#1d1c1a" opacity=".55"/>
+          </g>
+        </g>
+        <path d="M13 70 L9 74 L13 76 Z M27 70 L31 74 L27 76 Z" fill="#cfcac0"/>
+        <path d="M17 88 L20 96 L23 88 Z" fill="#f2f2ef"/>
+      </svg><span class="tag" id="bitOppTag"></span></div>
+    <div class="bit me" id="bitMe"><svg class="drill" viewBox="0 0 40 96" width="40" height="96" aria-hidden="true">
+        <defs>
+          <linearGradient id="steelM" x1="0" x2="1"><stop offset="0" stop-color="#5d5a54"/><stop offset=".35" stop-color="#e9e7e1"/><stop offset=".6" stop-color="#a9a59c"/><stop offset="1" stop-color="#3d3b37"/></linearGradient>
+          <linearGradient id="bodyM" x1="0" x2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".75"/><stop offset=".4" stop-color="currentColor"/><stop offset="1" stop-color="currentColor" stop-opacity=".6"/></linearGradient>
+          <clipPath id="shankM"><rect x="13" y="30" width="14" height="40"/><path d="M13 70 H27 L20 96 Z"/></clipPath>
+        </defs>
+        <rect x="9" y="0" width="22" height="20" rx="4" fill="url(#bodyM)"/>
+        <rect x="11" y="4" width="18" height="2" rx="1" fill="#000" opacity=".35"/><rect x="11" y="9" width="18" height="2" rx="1" fill="#000" opacity=".35"/>
+        <rect x="6" y="19" width="28" height="6" rx="2" fill="url(#steelM)"/>
+        <rect x="11" y="25" width="18" height="5" rx="1" fill="#2a2926"/>
+        <g clip-path="url(#shankM)">
+          <rect x="10" y="28" width="20" height="70" fill="url(#steelM)"/>
+          <g class="flutes">
+            <path d="M10 18 L30 9 L30 14 L10 23 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 28 L30 19 L30 24 L10 33 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 38 L30 29 L30 34 L10 43 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 48 L30 39 L30 44 L10 53 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 58 L30 49 L30 54 L10 63 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 68 L30 59 L30 64 L10 73 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 78 L30 69 L30 74 L10 83 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 88 L30 79 L30 84 L10 93 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 98 L30 89 L30 94 L10 103 Z" fill="#1d1c1a" opacity=".55"/><path d="M10 108 L30 99 L30 104 L10 113 Z" fill="#1d1c1a" opacity=".55"/>
+          </g>
+        </g>
+        <path d="M13 70 L9 74 L13 76 Z M27 70 L31 74 L27 76 Z" fill="#cfcac0"/>
+        <path d="M17 88 L20 96 L23 88 Z" fill="#f2f2ef"/>
+      </svg><span class="tag" id="bitMeTag"></span></div>
+  </div>
+</div>
+
+<!-- Heads-up display -->
+<header class="hud" id="hud">
+  <div class="hud-box"><small>Depth</small><b id="hudDepth">0 m</b></div>
+  <div class="pips" id="pips"></div>
+  <div class="hud-box right"><small>Score</small><b id="hudScore">0</b></div>
+</header>
+
+<!-- 1v1: you vs your opponent, with live status -->
+<div class="players" id="players" hidden aria-live="polite"></div>
+
+<!-- 1v1 chat -->
+<button class="chat-btn" id="chatBtn" type="button" hidden aria-label="Open chat" aria-expanded="false">
+  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4h0A2.5 2.5 0 0 1 4 13.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+  <span class="badge" id="chatBadge" hidden>0</span>
+</button>
+<div class="chat-toast" id="chatToast" hidden role="status"></div>
+<section class="chat glass" id="chatPanel" hidden aria-label="Chat">
+  <div class="chat-head"><b>Chat</b><button type="button" class="chat-x" id="chatClose" aria-label="Close chat">&times;</button></div>
+  <div class="chat-log" id="chatLog" aria-live="polite"></div>
+  <div class="chat-quick" id="chatQuick"></div>
+  <form class="chat-form" id="chatForm" autocomplete="off">
+    <input id="chatInput" maxlength="140" placeholder="Message…" aria-label="Chat message" enterkeyhint="send">
+    <button class="btn primary" type="submit">Send</button>
+  </form>
+</section>
+
+<a class="lockup" href="../" aria-label="All games in [play] by Bankasi Media"><span class="wordmark">Bankasi<sup>Media</sup></span><span class="play-mark"><span class="br">[</span>play<span class="br">]</span></span></a>
+<button class="howto" id="howBtn" type="button">How to play</button>
+
+<main id="app">
+
+  <!-- HOME: sky and surface -->
+  <section class="screen" id="screen-home" data-active>
+    <div class="home-top">
+      <h1 class="title">Deep Cut</h1>
+      <p class="subtitle">The daily dig</p>
+      <p class="tagline">7 prompts · 25 seconds each · rarer answers dig deeper</p>
+    </div>
+    <div class="home-below">
+      <button class="btn primary big" type="button" id="dailyBtn">Start today's dig</button>
+      <p class="daily-note" id="dailyNote"></p>
+      <div class="home-row">
+        <button class="btn ghost" type="button" id="endlessBtn">Endless dig ∞</button>
+        <button class="btn ghost" type="button" id="partyBtn">1v1 party</button>
+      </div>
+      <p class="msg" id="homeMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- PARTY: name, create or join -->
+  <section class="screen" id="screen-party">
+    <div class="glass panel">
+      <h2>1v1 party</h2>
+      <p class="sub">You both get the same prompts. Each of you locks in one answer per prompt. Whoever digs deeper wins.</p>
+      <label class="field"><span>Your name</span><input id="nameInput" maxlength="16" placeholder="Pick a name" autocomplete="off"></label>
+      <div class="field"><span>Your icon</span><div class="avatar-pick" id="avatarPick" role="group" aria-label="Choose your icon"></div></div>
+      <button class="btn primary wide" type="button" id="createBtn">Create a party</button>
+      <div class="join-row">
+        <label class="field grow"><span>Have a code?</span><input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+        <button class="btn" type="button" id="joinBtn">Join</button>
+      </div>
+      <p class="msg" id="partyMsg" role="status" aria-live="polite"></p>
+      <button class="btn quiet" type="button" id="partyBackBtn">Back</button>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="screen" id="screen-lobby">
+    <div class="glass panel">
+      <h2 id="lobbyTitle">Your party</h2>
+      <div class="code-box"><span>Party code</span><b id="partyCode">-----</b></div>
+      <div class="row">
+        <button class="btn" type="button" id="copyLinkBtn">Copy invite link</button>
+        <button class="btn" type="button" id="copyCodeBtn">Copy code</button>
+      </div>
+      <ul class="roster" id="roster"></ul>
+      <div class="settings" id="settings">
+        <label class="field"><span>Prompts</span><select id="roundsSel"><option>5</option><option selected>7</option><option>10</option></select></label>
+        <label class="field"><span>Seconds each</span><select id="secsSel"><option>15</option><option selected>25</option><option>40</option></select></label>
+      </div>
+      <div class="row">
+        <button class="btn primary" type="button" id="startBtn" disabled>Waiting for a player…</button>
+        <button class="btn" type="button" id="leaveLobbyBtn">Leave</button>
+      </div>
+      <p class="msg" id="lobbyMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- PROMPT -->
+  <section class="screen" id="screen-prompt">
+    <div class="glass prompt-card" id="promptCard">
+      <small id="promptCount">Prompt 1 of 7</small>
+      <h2 id="promptText">Name a fruit</h2>
+      <p class="hint">▼ rarer answers dig deeper ▼</p>
+      <p class="lock-status" id="lockStatus"></p>
+    </div>
+    <p class="not-found" id="notFound" role="status" aria-live="assertive"></p>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="screen-result">
+    <div class="glass result-card" id="resultCard">
+      <p class="result-head" id="resultHead"></p>
+      <div class="result-cols" id="resultCols"></div>
+      <p class="msg" id="resultMsg"></p>
+    </div>
+  </section>
+
+  <!-- FINAL -->
+  <section class="screen" id="screen-final">
+    <div class="glass panel final">
+      <small id="finalKicker">Dig complete</small>
+      <h2 id="finalTitle">2,450 m</h2>
+      <p class="sub" id="finalZone">The Caverns</p>
+      <div class="final-grid" id="finalGrid"></div>
+      <div class="row center">
+        <button class="btn primary" type="button" id="shareBtn">Copy result</button>
+        <button class="btn" type="button" id="againBtn">Rematch</button>
+        <button class="btn" type="button" id="homeBtn">Surface</button>
+        <a class="btn" href="../" id="allGamesBtn">All games</a>
+      </div>
+      <p class="msg" id="finalMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <!-- The answer bar stays put (and focused) for the whole dig, so the phone keyboard never drops -->
+  <form class="answer-bar" id="answerForm" autocomplete="off">
+    <div class="dial" id="dial" role="timer" aria-label="Time left">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <g class="dial-ticks" id="dialTicks"></g>
+        <circle class="dial-track" cx="26" cy="26" r="20"/>
+        <circle class="dial-arc" id="dialArc" cx="26" cy="26" r="20" pathLength="100"/>
+        <line class="dial-hand" id="dialHand" x1="26" y1="26" x2="26" y2="9"/>
+      </svg>
+      <b id="clock">25</b>
+    </div>
+    <input id="answerInput" placeholder="type one answer…" maxlength="60" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" enterkeyhint="go" aria-label="Your answer">
+    <button class="btn primary" type="submit" id="digBtn">Dig</button>
+    <button class="btn primary" type="button" id="nextBtn">Dig deeper ▼</button>
+  </form>
+</main>
+
+<dialog id="howDialog">
+  <h2>How to play</h2>
+  <ul class="rules">
+    <li>Each prompt asks you to name one thing. You get 25 seconds.</li>
+    <li>You only get one answer. Type it and press Dig to lock it in.</li>
+    <li>Obvious answers barely move you. Rare answers send you deep.</li>
+    <li>The answer that feels clever? Lots of other people thought of it too.</li>
+    <li>Every point digs you 10 metres. A perfect dig of 7 prompts reaches 7,000 m.</li>
+    <li>The daily dig is the same 7 prompts for everyone, once a day. Endless and 1v1 are unlimited.</li>
+  </ul>
+  <ol class="tier-list" id="tierList"></ol>
+  <form method="dialog"><button class="btn primary">Got it</button></form>
+</dialog>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="glass panel">
+    <h2 id="overlayTitle">Connection lost</h2>
+    <p class="sub" id="overlayText">Your opponent left the party.</p>
+    <button class="btn primary" type="button" id="overlayBtn">Back to the surface</button>
+  </div>
+</div>
+
+<footer class="foot">A game in <a href="../"><span class="br">[</span>play<span class="br">]</span></a> by <a href="https://bankasimedia.com" target="_blank" rel="noopener">Bankasi Media</a></footer>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="categories.js?v=12"></script>
+<script src="bank/food.js?v=12"></script>
+<script src="bank/places.js?v=12"></script>
+<script src="bank/nature.js?v=12"></script>
+<script src="bank/things.js?v=12"></script>
+<script src="bank/life.js?v=12"></script>
+<script src="bank/letters.js?v=12"></script>
+<script src="bank/world.js?v=12"></script>
+<script src="bank/moments.js?v=12"></script>
+<script src="engine.js?v=12"></script>
+<script src="verify.js?v=12"></script>
+<script src="net.js?v=12"></script>
+<script src="world.js?v=12"></script>
+<script src="app.js?v=12"></script>
+</body>
+</html>

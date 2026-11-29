@@ -1,6 +1,13 @@
-# Deep Cut · the daily dig
+# [play] · games by Bankasi Media
 
-A word game by Bankasi Media. Each prompt asks you to name one thing ("Name a fruit").
+The Bankasi Media games room. The front page (`index.html`, `hub.css`, `hub.js`) is the
+game picker: each game gets a card with a live preview. Every game lives in its own folder
+and shares `fonts/` (Geist). To add a game, make a folder and add a card to `index.html`.
+Old Deep Cut invite links at the root (`?join=CODE`) are forwarded to `deep-cut/`.
+
+## Deep Cut · the daily dig (`deep-cut/`)
+
+A word game. Each prompt asks you to name one thing ("Name a fruit").
 You get one answer and 25 seconds to lock it in. The rarer your answer, the deeper you dig:
 every point is 10 metres, and a perfect 7-prompt dig reaches 7,000 m.
 
@@ -19,7 +26,7 @@ Answers that aren't in the word bank score 0, as does running out of time.
 - **Daily dig:** the same 7 prompts for everyone, once a day, with a shareable result.
 - **Endless dig:** unlimited random digs.
 - **1v1 party:** one player creates a party and shares the 5-letter code or invite link
-  (`?join=CODE`). Both get the same prompts, each locks in one answer, and whoever digs
+  (`deep-cut/?join=CODE`). Both get the same prompts, each locks in one answer, and whoever digs
   deeper wins. The host's browser runs the game, and both players swap messages through
   a public MQTT broker over secure WebSockets (`net.js`, EMQX with Mosquitto as fallback).
   That works on any network, and the whole game stays static files on GitHub Pages.
@@ -44,5 +51,6 @@ red", "a reason you might be late") rely on the word bank alone. The typed answe
 **Chat:** in a 1v1, the chat button (top right) opens a chat with quick reactions; new messages
 pop up as a toast with an unread badge.
 
-Files: `index.html`, `style.css`, `app.js` (UI, dig animation, networking), `engine.js`
-(matching, scoring, match state), `categories.js` (word bank), `fonts/` (Geist, OFL).
+Files in `deep-cut/`: `index.html`, `style.css`, `app.js` (UI, dig animation, networking), `engine.js`
+(matching, scoring, match state), `verify.js`, `net.js`, `world.js`, `categories.js` and `bank/` (word bank).
+Shared: `fonts/` (Geist, OFL).

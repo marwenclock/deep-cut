@@ -3,7 +3,7 @@
    and no lift on hover. The page is a cross-section of the earth you dig through. */
 @font-face {
   font-family: "Geist";
-  src: url("fonts/geist-v1.woff2") format("woff2");
+  src: url("../fonts/geist-v1.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
 }
@@ -449,3 +449,43 @@ body.kb .res .tier { font-size: 20px; margin: 4px 0 0; }
 body.kb .res .line, body.kb .res .total { display: none; }
 body.kb .chat { top: calc(48px + var(--vt, 0px)); height: calc(var(--vh, 100vh) - 56px); }
 body.kb .chat-toast { top: calc(48px + var(--vt, 0px)); }
+
+/* ---------- Bankasi Media type and surfaces (matches bankasimedia.com and the [play] hub) ---------- */
+:root { --glass: rgba(24, 26, 29, .88); --glass-line: rgba(255, 255, 255, .2); --bracket: #9b978f; --label: #c9d1d8;
+  --glow: 0 0 6px rgba(255,255,255,.7), 0 0 22px rgba(227,237,255,.7), 0 0 48px rgba(201,220,246,.45); }
+.br { font-weight: 300; color: var(--bracket); }
+.lockup { display: flex; align-items: baseline; gap: 12px; }
+.wordmark { font-size: 15px; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; }
+.wordmark sup { font-size: 6.6px; font-weight: 800; letter-spacing: .22em; margin-left: .1em; vertical-align: 1.3em; }
+.play-mark { font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+body:not(.at-home) .lockup .br { color: rgba(242,242,239,.55); }
+.glass, .answer-bar, .pchip, .hud-box, .chat-btn, .chat-toast { backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
+.glass { box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.howto { font-weight: 700; font-size: 11.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); padding: 7px 14px; border: 1px solid rgba(21,21,21,.35); border-radius: 8px; }
+.howto:hover, .howto:focus-visible { border-color: var(--ink); border-bottom-color: var(--ink); }
+
+/* home */
+.title { font-weight: 600; letter-spacing: -.05em; line-height: .92; }
+.subtitle { font-size: 12px; font-weight: 700; letter-spacing: .32em; color: var(--ink); }
+.tagline { font-size: 15px; color: var(--graphite); }
+.daily-note { font-weight: 500; }
+
+/* buttons: sentence case, 600, like the bankasimedia.com hero cards */
+.btn { font-weight: 600; letter-spacing: -.005em; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.btn.big { font-size: 16px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; border-radius: 14px; }
+.btn.primary { background: #f4f3ef; border-color: #f4f3ef; }
+
+/* headings and labels */
+.panel h2, dialog h2 { font-weight: 600; letter-spacing: -.035em; }
+.prompt-card h2 { font-weight: 600; letter-spacing: -.04em; }
+.final h2 { font-weight: 600; letter-spacing: -.04em; text-shadow: var(--glow); }
+.prompt-card small, .hud-box small, .result-head, .final small, .field > span, .code-box span, .vs-mark, .hint, .lock-status { font-weight: 600; letter-spacing: .16em; text-transform: uppercase; }
+.field > span { font-size: 11px; color: var(--label); }
+.hud-box b, .res .ans, .vs b, .code-box b { font-weight: 600; }
+.res .tier { font-weight: 700; }
+.wordmark, .play-mark { white-space: nowrap; }
+.foot { font-size: 12px; }
+.foot a { text-decoration: none; font-weight: 600; color: rgba(242,242,239,.75); }
+.foot .br { color: rgba(242,242,239,.45); }
+body:not(.at-home) .lockup { color: #fff; opacity: 1; mix-blend-mode: difference; }
+body:not(.at-home) .lockup .br { color: rgba(255,255,255,.6); }
