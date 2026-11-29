@@ -1,0 +1,22 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Anagram Race</b><small id="kicker">10 words</small></div>
+        <div class="timer" id="total" title="Score so far">0</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="stage">
+        <div class="scramble">
+          <div class="letters no-touch" id="letters" aria-label="Scrambled letters"></div>
+          <p class="hint" id="hint"></p>
+        </div>
+      </div>
+      <form class="say" id="guessForm" autocomplete="off">
+        <input id="guessInput" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="12" placeholder="Unscramble it" aria-label="Your answer">
+        <button class="btn primary" type="submit" id="guessBtn">Start</button>
+      </form>
+      <p class="note" id="note" role="status" aria-live="polite">Tap the letters or type. Words get longer as you go.</p>
+      <div class="tools">
+        <button class="tool" type="button" id="shuffleBtn"><svg viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.8-3.4M14.2 9.4C15.2 7.6 16.4 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Shuffle</button>
+        <button class="tool" type="button" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M20 6H9l-5 6 5 6h11zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Clear</button>
+        {RACE}
+      </div>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Blindfold · [play] by Bankasi Media</title>
+<meta name="description" content="Nine treasures, 100 coins each, secret bids. Only the winning bid is ever shown. Richest collection wins. Solo or 1v1.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Blindfold · secret bids, 100 coins">
+<meta property="og:description" content="Nine treasures, 100 coins each, secret bids. Only the winning bid is ever shown. Richest collection wins. Solo or 1v1.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/blindfold.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/blindfold.png?v=1">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Ccircle cx='32' cy='32' r='16' fill='%23d6b65f'/%3E%3Cpath d='M10 30h44' stroke='%23151515' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../kit/kit.css?v=2">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><b id="title">Blindfold</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="coins" title="Your coins">100</div>
+      </div>
+      <div class="scores"><div class="sc me"><small>Your treasure</small><b id="myVal">0</b></div><div class="sc opp"><small id="oppLabel">Computer</small><b id="oppVal">0</b></div></div>
+      <div class="stage">
+        <div class="lot" id="lot">
+          <small id="lotNo">Treasure 1 of 9</small>
+          <div class="gem" id="gem"></div>
+          <b id="lotName">Gold watch</b>
+          <span class="worth">Worth <b id="lotWorth">20</b></span>
+          <div class="sold" id="sold" hidden></div>
+        </div>
+      </div>
+      <div class="bid card-k" id="bidBox">
+        <div class="bid-row"><button class="step" type="button" id="minus" aria-label="Bid less">−</button><div class="bid-amt"><small>Your secret bid</small><b id="bidAmt">0</b></div><button class="step" type="button" id="plus" aria-label="Bid more">+</button></div>
+        <input type="range" id="bidRange" min="0" max="100" value="0" aria-label="Bid">
+        <button class="big-btn" type="button" id="bidBtn">Place bid</button>
+      </div>
+      <div class="haul" id="haul" aria-label="Treasures so far"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Highest bid wins the treasure. Only the winning bid is shown.</p>
+      <div class="tools">
+        <button class="tool solo-only" type="button" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>New game</button>
+        <button class="tool solo-only" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1v1</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/blindfold/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="../kit/kit.js?v=2"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

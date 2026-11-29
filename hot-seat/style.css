@@ -1,0 +1,25 @@
+/* Hot Seat: four tall doors. The hider tucks a prize behind one; the seeker opens one. */
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.sc small { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sc b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc.opp b { color: var(--opp); }
+.role { text-align: center; display: flex; flex-direction: column; gap: 2px; }
+.role small { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.role b { font-size: 26px; font-weight: 600; letter-spacing: -.03em; text-shadow: var(--glow); }
+.role span { font-size: 14px; color: var(--soft); }
+.doors { width: min(100%, 440px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.door { position: relative; aspect-ratio: 1 / 2.1; max-height: calc(100dvh - 450px); border: 0; padding: 0; border-radius: 12px 12px 6px 6px; background: linear-gradient(180deg, #34363b, #26282c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.16), 0 14px 28px rgba(0,0,0,.4); cursor: pointer; color: var(--paper); font: inherit; overflow: hidden; transition: transform .15s, box-shadow .2s; }
+.door::before { content: ""; position: absolute; inset: 9% 14% 50%; border-radius: 6px; border: 1px solid rgba(255,255,255,.12); }
+.door::after { content: ""; position: absolute; right: 16%; top: 54%; width: 8px; height: 8px; border-radius: 50%; background: #d6b65f; box-shadow: 0 0 6px rgba(214,182,95,.6); }
+.door b { position: absolute; left: 0; right: 0; bottom: 10%; font-size: 15px; font-weight: 700; color: var(--muted); }
+.doors.live .door:hover { box-shadow: inset 0 0 0 1px rgba(255,255,255,.4), 0 0 22px rgba(201,220,246,.25); }
+.doors.live .door:active { transform: scale(.96); }
+.door.mine { box-shadow: inset 0 0 0 2px var(--paper), 0 0 24px rgba(201,220,246,.45); }
+.door.theirs { box-shadow: inset 0 0 0 2px var(--opp), 0 0 22px rgba(159,180,201,.4); }
+.door.open { background: linear-gradient(180deg, #f4f3ef, #dcdcd7); }
+.door.open::before, .door.open::after { display: none; }
+.door.open b { color: #6b675f; }
+.door .prize { position: absolute; left: 50%; top: 40%; width: 46%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff9, transparent 40%), #d6b65f; box-shadow: 0 0 24px rgba(214,182,95,.8); animation: prizeIn .4s cubic-bezier(.3,1.6,.5,1); }
+@keyframes prizeIn { from { transform: translate(-50%, -50%) scale(.3); } }
+.doors.locked { pointer-events: none; }

@@ -1,0 +1,30 @@
+/* Blindfold: one treasure at a time on a paper tag, a secret bid underneath. */
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.sc small { font-size: 10.5px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.sc b { font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc.opp b { color: var(--opp); }
+.lot { position: relative; width: min(100%, 300px); padding: 16px 18px; border-radius: 18px; background: var(--paper); color: var(--ink); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+.lot small { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a857c; }
+.gem { width: 54px; height: 54px; margin: 4px 0; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), var(--g, #d6b65f); box-shadow: 0 6px 16px rgba(0,0,0,.25); }
+.lot > b { font-size: 24px; font-weight: 600; letter-spacing: -.03em; }
+.worth { font-size: 14px; color: #5f5b54; }
+.worth b { font-size: 18px; color: var(--ink); }
+.lot.in { animation: lotIn .4s cubic-bezier(.3,1.4,.5,1); }
+@keyframes lotIn { from { transform: translateY(16px) scale(.95); opacity: 0; } }
+.sold { position: absolute; inset: 0; border-radius: inherit; display: grid; place-items: center; align-content: center; gap: 4px; background: rgba(21,21,21,.86); color: var(--paper); font-size: 22px; font-weight: 700; letter-spacing: -.02em; animation: lotIn .3s ease; }
+.sold small { color: var(--soft); font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 500; }
+.sold[hidden] { display: none; }
+.bid { display: flex; flex-direction: column; gap: 10px; padding: 12px 14px; }
+.bid-row { display: flex; align-items: center; gap: 12px; }
+.step { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--line-strong); background: rgba(255,255,255,.06); color: var(--paper); font-size: 24px; cursor: pointer; flex: none; }
+.bid-amt { flex: 1; text-align: center; }
+.bid-amt small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.bid-amt b { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+#bidRange { width: 100%; accent-color: #f4f3ef; height: 28px; }
+.bid.locked { opacity: .55; pointer-events: none; }
+.haul { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; min-height: 26px; }
+.haul span { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; background: var(--paper); color: var(--ink); }
+.haul span.opp { background: var(--opp); }
+.haul span.lost { background: none; border: 1px dashed var(--line-strong); color: var(--muted); }
+.stage { flex: 0 1 auto; padding: 4px 0; }

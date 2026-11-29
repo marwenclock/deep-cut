@@ -1,0 +1,16 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Hot Seat</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="turnPill" title="Turn">1/10</div>
+      </div>
+      <div class="scores"><div class="sc me"><small>You</small><b id="myPts">0</b></div><div class="sc opp"><small id="oppLabel">Computer</small><b id="oppPts">0</b></div></div>
+      <div class="role" id="role"><small id="roleKicker">Turn 1</small><b id="roleText">You're hiding</b><span id="roleSub">Pick a door for the prize.</span></div>
+      <div class="stage">
+        <div class="doors" id="doors" role="group" aria-label="Doors"></div>
+      </div>
+      <div class="pips" id="pips"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Seeker finds it: 3 points. Seeker misses: 1 point to the hider.</p>
+      <div class="tools">
+        <button class="tool solo-only" type="button" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>New game</button>
+        {RACE}
+      </div>

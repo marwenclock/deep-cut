@@ -1,0 +1,21 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Pour</b><small id="kicker">5 pours</small></div>
+        <div class="timer" id="total" title="Score so far">0</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="stage no-touch" id="stage">
+        <div class="glass" id="glass">
+          <div class="liquid" id="liquid"><i class="foam"></i></div>
+          <div class="line" id="line"><span id="lineLabel">The line</span></div>
+          <div class="stream" id="stream"></div>
+          <div class="rival" id="rival" hidden></div>
+        </div>
+        <div class="readout" id="readout"></div>
+      </div>
+      <div class="pips" id="pips"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Hold the glass to pour. Let go on the line.</p>
+      <div class="tools">
+        <button class="tool primary-tool" type="button" id="goBtn"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><span id="goLabel">Start</span></button>
+        {RACE}
+      </div>

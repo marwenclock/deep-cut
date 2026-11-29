@@ -1,0 +1,13 @@
+/* Odd One Out: four big word tiles; the odd one turns coral when found. */
+.quad { width: min(100%, 440px); display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.wtile { position: relative; aspect-ratio: 1.25; border: 1px solid var(--line-strong); border-radius: 20px; background: var(--card); color: var(--paper); font: inherit; font-size: clamp(19px, 5.4vw, 26px); font-weight: 600; letter-spacing: -.02em; cursor: pointer; padding: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.3); transition: transform .12s, background .2s, border-color .2s; }
+.quad.live .wtile:hover { border-color: rgba(255,255,255,.6); }
+.quad.live .wtile:active { transform: scale(.96); }
+.wtile.hidden { color: transparent; }
+.wtile.hidden::after { content: ""; position: absolute; left: 30%; right: 30%; top: 46%; height: 8%; border-radius: 6px; background: rgba(255,255,255,.12); }
+.wtile.odd { background: #e3987a; border-color: #e3987a; color: var(--ink); box-shadow: 0 0 30px rgba(227,152,122,.45); }
+.wtile.wrong { background: rgba(196,70,26,.2); border-color: rgba(231,163,155,.6); color: var(--bad); animation: kshake .3s; }
+.wtile.theirs::before { content: ""; position: absolute; top: 10px; right: 10px; width: 10px; height: 10px; border-radius: 50%; background: var(--opp); box-shadow: 0 0 8px var(--opp); }
+.quad.done .wtile:not(.odd):not(.wrong) { opacity: .5; }
+.clock-bar { height: 4px; border-radius: 4px; background: rgba(255,255,255,.08); overflow: hidden; }
+.clock-bar i { display: block; height: 100%; width: 100%; background: var(--paper); transform-origin: left; transform: scaleX(0); }

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>[play] · Games by Bankasi Media</title>
-<meta name="description" content="[play] is the Bankasi Media games room. Pick a game: Deep Cut, Catnap, Tap Duel, Snap Shot, Liar's Grid, Chain and Redacted. Play alone or 1v1 with a party code.">
+<meta name="description" content="[play] is the Bankasi Media games room. Pick a game: Deep Cut, Catnap, Tap Duel, Snap Shot, Liar's Grid, Chain, Redacted, Pour, Echo, Highball, Blindfold, Hot Seat, Odd One Out, Closer and Anagram Race. Play alone or 1v1 with a party code.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="[play] by Bankasi Media">
 <meta property="og:title" content="[play] · Games by Bankasi Media">
@@ -18,7 +18,7 @@
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Cpath d='M22 16h-6v32h6M42 16h6v32h-6' fill='none' stroke='%239b978f' stroke-width='3'/%3E%3Cpath d='M28 23l12 9-12 9z' fill='%23f4f3ef'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="hub.css?v=4">
+<link rel="stylesheet" href="hub.css?v=5">
 <script>
   // Old Deep Cut invite links pointed at the root: send them to the game
   (function () { var q = location.search; if (/[?&]join=/.test(q)) location.replace("deep-cut/" + q); })();
@@ -165,6 +165,115 @@
         <p>A blacked-out saying comes back one word at a time. Call it before your rival does. Fewer words showing, more points.</p>
         <ul class="tags"><li>5 sayings</li><li>Typos forgiven</li><li>1v1 race</li></ul>
         <p class="status" id="redCardStatus">Call it before it's clear</p>
+      </div>
+    </a>
+
+    <!-- Pour -->
+    <a class="game" href="pour/" id="pourCard">
+      <div class="preview pr" aria-hidden="true">
+        <div class="pr-glass"><i class="pr-liquid"></i><i class="pr-line"></i><i class="pr-stream"></i></div>
+        <div class="pr-score">94</div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Pour</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Hold to pour, let go on the line. A little more drips in after you let go, and over the rim scores nothing.</p>
+        <ul class="tags"><li>5 pours</li><li>Line hides later</li><li>1v1 pour-off</li></ul>
+        <p class="status">Steady hands win</p>
+      </div>
+    </a>
+
+    <!-- Echo -->
+    <a class="game" href="echo/" id="echoCard">
+      <div class="preview ec" aria-hidden="true">
+        <div class="ec-pad"><i style="--c:#8fb3dc;--k:1" class="on"></i><i style="--c:#d6b65f;--k:-1"></i><i style="--c:#9cc595;--k:3" class="on"></i><i style="--c:#e3987a;--k:-1"></i><i style="--c:#b39ad6;--k:0" class="on"></i><i style="--c:#68bdb0;--k:-1"></i><i style="--c:#e2a0bf;--k:-1"></i><i style="--c:#ece0bd;--k:-1"></i><i style="--c:#9fb4c9;--k:2" class="on"></i></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Echo</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Watch the tiles light up, then play them back. One more every level, a little faster each time.</p>
+        <ul class="tags"><li>Endless</li><li>Gets faster</li><li>1v1 elimination</li></ul>
+        <p class="status">How far can you go?</p>
+      </div>
+    </a>
+
+    <!-- Highball -->
+    <a class="game" href="highball/" id="highCard">
+      <div class="preview hb" aria-hidden="true">
+        <div class="hb-cards"><span class="hb-c opp">4</span><span class="hb-c me">9</span></div>
+        <div class="hb-verdict">More than 3 apart: <b>4 steals 9</b></div>
+        <div class="hb-hand"><span>1</span><span class="u">2</span><span>3</span><span>4</span><span class="u">5</span><span>6</span><span>7</span><span>8</span><span class="u">9</span><span>10</span></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Highball</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Both play a card from 1 to 10 in secret. Higher scores, unless the gap is more than 3: then the low card steals it.</p>
+        <ul class="tags"><li>vs computer</li><li>Mind game</li><li>1v1 duel</li></ul>
+        <p class="status">Go high, or go sneaky</p>
+      </div>
+    </a>
+
+    <!-- Blindfold -->
+    <a class="game" href="blindfold/" id="blindCard">
+      <div class="preview bf" aria-hidden="true">
+        <div class="bf-lot"><small>Treasure 4 of 9</small><i class="bf-gem"></i><b>Ruby ring</b><span>Worth <b>26</b></span><div class="bf-sold">Yours for 19</div></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Blindfold</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Nine treasures, 100 coins each, secret bids. Only the winning bid is ever shown. Richest collection wins.</p>
+        <ul class="tags"><li>vs computer</li><li>Secret bids</li><li>1v1 auction</li></ul>
+        <p class="status">Bid low, win big</p>
+      </div>
+    </a>
+
+    <!-- Hot Seat -->
+    <a class="game" href="hot-seat/" id="hotCard">
+      <div class="preview hs" aria-hidden="true">
+        <div class="hs-doors"><i></i><i class="hs-open"><b></b></i><i class="hs-pick"></i><i></i></div>
+        <div class="hs-role">You're seeking</div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Hot Seat</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Hide the prize behind one of four doors, then guess where they hid theirs. Swap roles every turn.</p>
+        <ul class="tags"><li>vs computer</li><li>Mind reading</li><li>1v1 duel</li></ul>
+        <p class="status">Can you read them?</p>
+      </div>
+    </a>
+
+    <!-- Odd One Out -->
+    <a class="game" href="odd-one-out/" id="oddCard">
+      <div class="preview oo" aria-hidden="true">
+        <div class="oo-quad"><span>Mozart</span><span>Bach</span><span class="oo-odd">Shakespeare</span><span>Beethoven</span></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Odd One Out</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Four words, one doesn't belong. Spot it fast for more points, and watch out: some sets are trickier than they look.</p>
+        <ul class="tags"><li>10 sets</li><li>Speed bonus</li><li>1v1 race</li></ul>
+        <p class="status">Which one doesn't belong?</p>
+      </div>
+    </a>
+
+    <!-- Closer -->
+    <a class="game" href="closer/" id="closerCard">
+      <div class="preview cl" aria-hidden="true">
+        <div class="cl-q"><small>Question 4</small><b>How tall is the Eiffel Tower?</b><div class="cl-line"><i class="cl-ans"><em>330 m</em></i><i class="cl-me"><em>You 300</em></i><i class="cl-opp"><em>Rival 410</em></i></div></div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Closer</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>How tall? How many? What year? Nobody expects you to know exactly: the closest guess takes it.</p>
+        <ul class="tags"><li>10 questions</li><li>Ballpark is fine</li><li>1v1 race</li></ul>
+        <p class="status">Closest guess wins</p>
+      </div>
+    </a>
+
+    <!-- Anagram Race -->
+    <a class="game" href="anagram-race/" id="anaCard">
+      <div class="preview ar" aria-hidden="true">
+        <div class="ar-tiles"><span style="--k:0">P</span><span style="--k:1">N</span><span style="--k:2">U</span><span style="--k:3">M</span><span style="--k:4">I</span><span style="--k:5">K</span><span style="--k:6">P</span></div>
+        <div class="ar-answer">PUMPKIN</div>
+      </div>
+      <div class="game-body">
+        <div class="game-head"><h2>Anagram Race</h2><span class="go" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <p>Same scrambled word for both of you. Tap the tiles or type, and the words get longer every round.</p>
+        <ul class="tags"><li>10 words</li><li>Hints if stuck</li><li>1v1 race</li></ul>
+        <p class="status">Unscramble it first</p>
       </div>
     </a>
 

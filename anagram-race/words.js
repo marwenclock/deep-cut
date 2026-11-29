@@ -1,0 +1,7 @@
+/* Anagram Race words, by length. Chosen to have no common anagram, so each puzzle has one answer. */
+window.ANAGRAM_WORDS = {
+  5: "apple beach chair flame happy juice knife magic novel piano queen river sugar tiger voice water youth zebra candy crown honey igloo jelly koala laugh olive pizza robot train uncle video wheat yacht plant sheep storm sweet tooth world bacon puppy chalk clock dwarf fairy globe hotel jumbo lucky radio shirt thumb trunk bench whale".split(" "),
+  6: "banana basket bottle bridge cheese circus cookie dragon guitar hammer island jacket jungle kitten ladder magnet market monkey orange pencil pepper pickle planet pocket rabbit rocket summer tomato turtle violin window winter yellow zipper anchor bubble button carrot cherry coffee donkey engine kettle letter mirror muffin napkin pillow puzzle bucket butter".split(" "),
+  7: "balloon blanket cabbage chicken cupcake diamond dolphin feather giraffe harvest kitchen lantern lettuce library mermaid monster morning mustard octopus pancake panther penguin picture popcorn pumpkin rainbow scooter seaweed spinach thunder tractor trumpet unicorn vampire volcano weather whistle holiday captain compass".split(" "),
+  8: "airplane alphabet birthday blizzard calendar campfire chestnut dinosaur doughnut elephant envelope football hedgehog hospital kangaroo keyboard lemonade magician mountain mushroom notebook painting sandwich scorpion skeleton squirrel sunshine treasure umbrella vacation".split(" ")
+};

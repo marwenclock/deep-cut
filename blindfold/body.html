@@ -1,0 +1,26 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Blindfold</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="coins" title="Your coins">100</div>
+      </div>
+      <div class="scores"><div class="sc me"><small>Your treasure</small><b id="myVal">0</b></div><div class="sc opp"><small id="oppLabel">Computer</small><b id="oppVal">0</b></div></div>
+      <div class="stage">
+        <div class="lot" id="lot">
+          <small id="lotNo">Treasure 1 of 9</small>
+          <div class="gem" id="gem"></div>
+          <b id="lotName">Gold watch</b>
+          <span class="worth">Worth <b id="lotWorth">20</b></span>
+          <div class="sold" id="sold" hidden></div>
+        </div>
+      </div>
+      <div class="bid card-k" id="bidBox">
+        <div class="bid-row"><button class="step" type="button" id="minus" aria-label="Bid less">−</button><div class="bid-amt"><small>Your secret bid</small><b id="bidAmt">0</b></div><button class="step" type="button" id="plus" aria-label="Bid more">+</button></div>
+        <input type="range" id="bidRange" min="0" max="100" value="0" aria-label="Bid">
+        <button class="big-btn" type="button" id="bidBtn">Place bid</button>
+      </div>
+      <div class="haul" id="haul" aria-label="Treasures so far"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Highest bid wins the treasure. Only the winning bid is shown.</p>
+      <div class="tools">
+        <button class="tool solo-only" type="button" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>New game</button>
+        {RACE}
+      </div>

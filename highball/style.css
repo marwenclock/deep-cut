@@ -1,0 +1,28 @@
+/* Highball: two cards face to face, your hand of 1–10 below. */
+.scores { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sc { display: flex; align-items: baseline; justify-content: space-between; padding: 10px 14px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); }
+.sc small { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sc b { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.sc.opp b { color: var(--opp); }
+.sc.flash { animation: scflash .8s ease; }
+@keyframes scflash { 30% { box-shadow: 0 0 0 2px var(--paper), 0 0 24px rgba(201,220,246,.5); } }
+.table { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+.card { --w: min(28vw, 118px, calc((100dvh - 470px) * .32)); width: var(--w); aspect-ratio: 5 / 7; border-radius: 14px; display: grid; place-items: center; background: var(--paper); color: var(--ink); box-shadow: 0 14px 30px rgba(0,0,0,.4); transition: transform .35s; }
+.card b { font-size: calc(var(--w) * .5); font-weight: 700; letter-spacing: -.04em; }
+.card.back { background: repeating-linear-gradient(45deg, #2a2c30 0 8px, #222428 8px 16px); border: 2px solid rgba(255,255,255,.18); }
+.card.back b { display: none; }
+.card.ready.back { border-color: var(--opp); box-shadow: 0 0 20px rgba(159,180,201,.4); }
+.card.empty { background: none; border: 2px dashed rgba(255,255,255,.2); box-shadow: none; }
+.card.empty b { display: none; }
+.card.oppc { background: var(--opp); }
+.card.flip { animation: flip .45s ease; }
+@keyframes flip { 0% { transform: rotateY(90deg); } 100% { transform: none; } }
+.card.win { box-shadow: 0 0 0 3px #9fd6a8, 0 0 30px rgba(159,214,168,.5); }
+.verdict { min-height: 24px; font-size: 15px; font-weight: 600; color: var(--soft); text-align: center; }
+.verdict b { color: var(--paper); }
+.hand { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+.hand button { height: 50px; border-radius: 12px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.06); color: var(--paper); font: inherit; font-size: 20px; font-weight: 700; cursor: pointer; transition: background .15s, transform .1s; }
+.hand button:hover:not(:disabled) { background: rgba(255,255,255,.14); }
+.hand button:active:not(:disabled) { transform: scale(.94); }
+.hand button.picked { background: var(--paper); color: var(--ink); }
+.hand button:disabled { opacity: .22; cursor: default; text-decoration: line-through; }

@@ -9,6 +9,14 @@ GAMES = {
   "liars-grid": dict(title="Liar's Grid", invite="You've been challenged to Liar's Grid", desc="Hide three cats, hunt for theirs. Warm or cold? Everyone gets one lie."),
   "chain": dict(title="Chain", invite="You've been challenged to Chain", desc="Name a word that starts with the last letter of theirs, before the clock runs out."),
   "redacted": dict(title="Redacted", invite="You've been challenged to Redacted", desc="A blacked-out saying comes back one word at a time. First to call it wins."),
+  "pour": dict(title="Pour", invite="You've been challenged to Pour", desc="Hold to pour, let go on the line. Closest pour wins. Spill and you score nothing."),
+  "echo": dict(title="Echo", invite="You've been challenged to Echo", desc="Watch the pattern, play it back. It grows every round. First to slip loses."),
+  "highball": dict(title="Highball", invite="You've been challenged to Highball", desc="Pick a card from 1 to 10 in secret. Higher scores, unless the gap is too big."),
+  "blindfold": dict(title="Blindfold", invite="You've been challenged to Blindfold", desc="100 coins, 9 treasures, secret bids. Only the winning bid is ever shown."),
+  "hot-seat": dict(title="Hot Seat", invite="You've been challenged to Hot Seat", desc="Hide the prize behind one of four doors. Can they read your mind?"),
+  "odd-one-out": dict(title="Odd One Out", invite="You've been challenged to Odd One Out", desc="Four words, one doesn't belong. First to spot it takes the point."),
+  "closer": dict(title="Closer", invite="You've been challenged to Closer", desc="How tall? How many? What year? Closest guess takes the round."),
+  "anagram-race": dict(title="Anagram Race", invite="You've been challenged to an Anagram Race", desc="Same scrambled word for both of you. First to unscramble it wins."),
 }
 JOIN = """<!doctype html>
 <html lang="en">

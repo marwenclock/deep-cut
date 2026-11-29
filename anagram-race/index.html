@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Anagram Race · [play] by Bankasi Media</title>
+<meta name="description" content="The same scrambled word for both of you. First to unscramble it wins. Words get longer every round. Solo or 1v1.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Anagram Race · unscramble it first">
+<meta property="og:description" content="The same scrambled word for both of you. First to unscramble it wins. Words get longer every round. Solo or 1v1.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/anagram-race.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/anagram-race.png?v=1">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Crect x='8' y='22' width='14' height='20' rx='3' fill='%23f4f3ef'/%3E%3Crect x='25' y='22' width='14' height='20' rx='3' fill='%23f4f3ef'/%3E%3Crect x='42' y='22' width='14' height='20' rx='3' fill='%239fb4c9'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../kit/kit.css?v=2">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><b id="title">Anagram Race</b><small id="kicker">10 words</small></div>
+        <div class="timer" id="total" title="Score so far">0</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="stage">
+        <div class="scramble">
+          <div class="letters no-touch" id="letters" aria-label="Scrambled letters"></div>
+          <p class="hint" id="hint"></p>
+        </div>
+      </div>
+      <form class="say" id="guessForm" autocomplete="off">
+        <input id="guessInput" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="send" maxlength="12" placeholder="Unscramble it" aria-label="Your answer">
+        <button class="btn primary" type="submit" id="guessBtn">Start</button>
+      </form>
+      <p class="note" id="note" role="status" aria-live="polite">Tap the letters or type. Words get longer as you go.</p>
+      <div class="tools">
+        <button class="tool" type="button" id="shuffleBtn"><svg viewBox="0 0 24 24"><path d="M4 7h3c4 0 6 10 10 10h3M4 17h3c1.6 0 2.8-1.6 3.8-3.4M14.2 9.4C15.2 7.6 16.4 7 17 7h3M18 4l3 3-3 3M18 14l3 3-3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Shuffle</button>
+        <button class="tool" type="button" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M20 6H9l-5 6 5 6h11zM12 9l6 6M18 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>Clear</button>
+        <button class="tool solo-only" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1v1</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/anagram/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="../kit/kit.js?v=2"></script>
+<script src="words.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

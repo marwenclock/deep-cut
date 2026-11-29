@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Hot Seat · [play] by Bankasi Media</title>
+<meta name="description" content="Hide the prize behind one of four doors, then guess where they hid theirs. A mind-reading game for two.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Hot Seat · four doors, one prize">
+<meta property="og:description" content="Hide the prize behind one of four doors, then guess where they hid theirs. A mind-reading game for two.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/hot-seat.png?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/hot-seat.png?v=1">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Crect x='10' y='16' width='10' height='34' rx='2' fill='%23555'/%3E%3Crect x='22' y='16' width='10' height='34' rx='2' fill='%23f4f3ef'/%3E%3Crect x='34' y='16' width='10' height='34' rx='2' fill='%23555'/%3E%3Crect x='46' y='16' width='10' height='34' rx='2' fill='%23555'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../kit/kit.css?v=2">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<main>
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><b id="title">Hot Seat</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="turnPill" title="Turn">1/10</div>
+      </div>
+      <div class="scores"><div class="sc me"><small>You</small><b id="myPts">0</b></div><div class="sc opp"><small id="oppLabel">Computer</small><b id="oppPts">0</b></div></div>
+      <div class="role" id="role"><small id="roleKicker">Turn 1</small><b id="roleText">You're hiding</b><span id="roleSub">Pick a door for the prize.</span></div>
+      <div class="stage">
+        <div class="doors" id="doors" role="group" aria-label="Doors"></div>
+      </div>
+      <div class="pips" id="pips"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Seeker finds it: 3 points. Seeker misses: 1 point to the hider.</p>
+      <div class="tools">
+        <button class="tool solo-only" type="button" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>New game</button>
+        <button class="tool solo-only" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1v1</button>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/hotseat/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="../kit/kit.js?v=2"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

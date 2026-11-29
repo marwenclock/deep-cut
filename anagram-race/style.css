@@ -1,0 +1,13 @@
+/* Anagram Race: paper letter tiles; tap them (or type) to spell the word. */
+.scramble { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.letters { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(6px, 1.8vw, 10px); max-width: 100%; }
+.lt { width: clamp(38px, 10.5vw, 58px); aspect-ratio: 1 / 1.15; border: 0; border-radius: 12px; background: var(--paper); color: var(--ink); font: inherit; font-size: clamp(22px, 6.4vw, 32px); font-weight: 700; text-transform: uppercase; box-shadow: inset 0 -4px 0 rgba(0,0,0,.14), 0 10px 22px rgba(0,0,0,.35); cursor: pointer; transition: transform .12s, opacity .15s; animation: ltIn .35s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay: calc(var(--i) * 40ms); }
+.lt:active { transform: scale(.92); }
+.lt.used { opacity: .22; transform: scale(.92); }
+.lt.blank { background: rgba(255,255,255,.08); box-shadow: none; color: transparent; }
+@keyframes ltIn { from { transform: translateY(14px) rotate(-8deg); opacity: 0; } }
+.letters.solved .lt { background: #9fd6a8; }
+.letters.lost .lt { background: var(--opp); }
+.hint { margin: 0; min-height: 1.4em; font-size: 14px; color: var(--muted); letter-spacing: .04em; }
+.hint b { color: var(--paper); letter-spacing: .2em; text-transform: uppercase; }
+.stage { align-items: center; }

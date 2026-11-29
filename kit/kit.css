@@ -175,3 +175,23 @@ body:not(.multi) .multi-only { display: none; }
 /* no double-tap zoom: buttons and play areas take quick repeated taps */
 html, body, button, a, .tool, .diff button { touch-action: manipulation; }
 .no-touch { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* shared bits for the newer games */
+.tool.primary-tool { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.tool:disabled { opacity: .4; cursor: default; }
+.say { display: flex; gap: 8px; }
+.say input { flex: 1; min-width: 0; height: 50px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.95); color: var(--ink); padding: 0 16px; font-size: 17px; font-weight: 500; }
+.say input:focus { outline: none; box-shadow: 0 0 0 4px rgba(175,202,238,.4); }
+.say input:disabled { opacity: .55; }
+.say input.shake { animation: kshake .3s; box-shadow: 0 0 0 3px rgba(231,163,155,.7); }
+@keyframes kshake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.say .btn { height: 50px; flex: none; }
+.big-btn { width: 100%; height: 56px; border-radius: 16px; border: 0; background: var(--paper); color: var(--ink); font: inherit; font-size: 16px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
+.big-btn:disabled { opacity: .4; cursor: default; }
+.card-k { padding: 16px 18px; border-radius: 18px; background: var(--card); border: 1px solid var(--line-strong); box-shadow: 0 10px 30px rgba(0,0,0,.28); }
+.kicker-s { font-size: 11px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.pips { display: flex; justify-content: center; gap: 6px; flex-wrap: wrap; min-height: 26px; }
+.pips span { min-width: 26px; height: 26px; padding: 0 9px; border-radius: 999px; display: grid; place-items: center; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; border: 1px solid var(--line); color: var(--muted); }
+.pips span.w { border-color: rgba(159,214,168,.5); color: var(--good); }
+.pips span.l { border-color: rgba(231,163,155,.4); color: var(--bad); }
+.pips span.on { border-color: var(--paper); color: var(--paper); }

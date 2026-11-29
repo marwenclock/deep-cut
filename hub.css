@@ -216,3 +216,85 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 .rd-doc p { margin: 10px 0 2px; display: flex; flex-wrap: wrap; gap: 4px 7px; font-size: 21px; font-weight: 600; letter-spacing: -.02em; }
 .rd-doc p span { border-radius: 3px; animation: rdWord var(--t) infinite backwards; animation-delay: calc(var(--k) * 1.1s); }
 @keyframes rdWord { 0% { color: transparent; background: #151515; transform: none; } 2% { color: #151515; background: transparent; transform: scale(1.25); } 5%, 70% { color: #151515; background: transparent; transform: none; } 74%, 100% { color: transparent; background: #151515; } }
+
+/* shared dark stage for the newer previews */
+.pr, .ec, .hb, .bf, .hs, .oo, .cl, .ar { background: radial-gradient(120% 90% at 50% 0%, rgba(201,220,246,.07), transparent 60%), #1b1c1e; display: grid; place-items: center; }
+
+/* ---------- Pour: the glass fills to the line and stops ---------- */
+.pr { --t: 5s; }
+.pr-glass { position: relative; width: 17%; aspect-ratio: 1 / 1.8; border: 2px solid rgba(244,243,239,.75); border-top-color: rgba(244,243,239,.3); border-radius: 4px 4px 14px 14px; background: rgba(255,255,255,.05); }
+.pr-liquid { position: absolute; left: 0; right: 0; bottom: 0; height: 0; border-radius: 0 0 11px 11px; background: linear-gradient(#a9c6e8, #6f97c8); animation: prFill var(--t) infinite; }
+@keyframes prFill { 0%, 8% { height: 0; } 50% { height: 61%; animation-timing-function: ease-out; } 54%, 88% { height: 63%; } 96%, 100% { height: 0; } }
+.pr-line { position: absolute; left: -10px; right: -10px; bottom: 62%; border-top: 2px dashed #f4f3ef; }
+.pr-stream { position: absolute; left: 50%; width: 5px; margin-left: -2.5px; top: -40px; bottom: 30%; border-radius: 3px; background: #8fb3dc; transform-origin: top; animation: prStream var(--t) infinite; }
+@keyframes prStream { 0%, 6% { transform: scaleY(0); } 10%, 48% { transform: scaleY(1); } 52%, 100% { transform: scaleY(0); } }
+.pr-score { position: absolute; left: 62%; top: 30%; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: #f4f3ef; color: #151515; font-weight: 700; font-size: 16px; opacity: 0; animation: ssScore var(--t) cubic-bezier(.3,1.6,.5,1) infinite; }
+
+/* ---------- Echo: tiles light up in turn ---------- */
+.ec { --t: 5s; }
+.ec-pad { width: 38%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px; border-radius: 16px; border: 1px solid rgba(255,255,255,.3); background: rgba(24,26,29,.72); }
+.ec-pad i { border-radius: 22%; background: var(--c); opacity: .3; }
+.ec-pad i.on { animation: ecLit var(--t) infinite; animation-delay: calc(var(--k) * .6s); }
+@keyframes ecLit { 0%, 100% { opacity: .3; transform: none; box-shadow: none; } 4%, 10% { opacity: 1; transform: scale(1.06); box-shadow: 0 0 20px var(--c); } 14% { opacity: .3; transform: none; box-shadow: none; } }
+
+/* ---------- Highball: two cards face to face ---------- */
+.hb { --t: 6s; grid-template-rows: auto auto auto; align-content: center; gap: 10px; }
+.hb-cards { display: flex; gap: 14px; }
+.hb-c { width: 52px; aspect-ratio: 5 / 7; border-radius: 9px; display: grid; place-items: center; font-size: 28px; font-weight: 700; color: #151515; background: #f4f3ef; box-shadow: 0 10px 22px rgba(0,0,0,.4); }
+.hb-c.opp { background: #9fb4c9; animation: hbFlip var(--t) infinite; box-shadow: 0 0 0 3px #9fd6a8, 0 10px 22px rgba(0,0,0,.4); }
+@keyframes hbFlip { 0%, 30% { transform: rotateY(90deg); } 40%, 100% { transform: none; } }
+.hb-verdict { font-size: 13px; color: #c9d1d8; opacity: 0; animation: tdTimes var(--t) infinite; }
+.hb-verdict b { color: #f4f3ef; }
+.hb-hand { display: flex; gap: 4px; }
+.hb-hand span { width: 20px; height: 24px; border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 700; border: 1px solid rgba(255,255,255,.3); color: #f4f3ef; }
+.hb-hand span.u { opacity: .25; text-decoration: line-through; }
+
+/* ---------- Blindfold: a treasure tag gets sold ---------- */
+.bf { --t: 6s; }
+.bf-lot { position: relative; width: 46%; padding: 12px; border-radius: 14px; background: #f4f3ef; color: #151515; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 14px 30px rgba(0,0,0,.45); overflow: hidden; }
+.bf-lot small { font-size: 8.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #8a857c; }
+.bf-gem { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff8, transparent 40%), #c4463a; }
+.bf-lot > b { font-size: 17px; font-weight: 600; }
+.bf-lot span { font-size: 11px; color: #5f5b54; }
+.bf-sold { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(21,21,21,.88); color: #f4f3ef; font-weight: 700; font-size: 16px; opacity: 0; animation: bfSold var(--t) infinite; }
+@keyframes bfSold { 0%, 45% { opacity: 0; } 50%, 90% { opacity: 1; } 95%, 100% { opacity: 0; } }
+
+/* ---------- Hot Seat: four doors, one opens ---------- */
+.hs { --t: 6s; grid-template-rows: auto auto; align-content: center; gap: 12px; }
+.hs-doors { display: flex; gap: 8px; }
+.hs-doors i { position: relative; width: 34px; height: 70px; border-radius: 7px 7px 4px 4px; background: linear-gradient(#34363b, #26282c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.hs-doors i::after { content: ""; position: absolute; right: 6px; top: 52%; width: 4px; height: 4px; border-radius: 50%; background: #d6b65f; }
+.hs-doors .hs-pick { animation: hsPick var(--t) infinite; }
+@keyframes hsPick { 0%, 25% { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); } 30%, 92% { box-shadow: inset 0 0 0 2px #f4f3ef, 0 0 16px rgba(201,220,246,.4); } }
+.hs-doors .hs-open { animation: hsOpen var(--t) infinite; }
+@keyframes hsOpen { 0%, 45% { background: linear-gradient(#34363b, #26282c); } 50%, 92% { background: linear-gradient(#f4f3ef, #dcdcd7); } 96%, 100% { background: linear-gradient(#34363b, #26282c); } }
+.hs-open b { position: absolute; left: 50%; top: 38%; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: #d6b65f; box-shadow: 0 0 12px rgba(214,182,95,.8); opacity: 0; animation: bfSold var(--t) infinite; }
+.hs-role { font-size: 15px; font-weight: 600; text-shadow: 0 0 6px rgba(255,255,255,.6), 0 0 18px rgba(227,237,255,.5); }
+
+/* ---------- Odd One Out: the odd tile turns coral ---------- */
+.oo { --t: 5s; }
+.oo-quad { width: 60%; display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.oo-quad span { padding: 14px 6px; border-radius: 12px; border: 1px solid rgba(255,255,255,.3); background: rgba(24,26,29,.72); text-align: center; font-size: 14px; font-weight: 600; }
+.oo-quad .oo-odd { animation: ooOdd var(--t) infinite; }
+@keyframes ooOdd { 0%, 40% { background: rgba(24,26,29,.72); color: #f4f3ef; } 46%, 92% { background: #e3987a; color: #151515; border-color: #e3987a; box-shadow: 0 0 20px rgba(227,152,122,.45); } 96%, 100% { background: rgba(24,26,29,.72); color: #f4f3ef; } }
+
+/* ---------- Closer: the answer lands between two guesses ---------- */
+.cl { --t: 6s; }
+.cl-q { width: 72%; padding: 14px 16px 30px; border-radius: 14px; border: 1px solid rgba(255,255,255,.3); background: rgba(24,26,29,.72); text-align: center; display: flex; flex-direction: column; gap: 6px; }
+.cl-q small { font-size: 9px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #a09c94; }
+.cl-q > b { font-size: 16px; font-weight: 600; letter-spacing: -.02em; }
+.cl-line { position: relative; height: 2px; margin: 18px 6px 0; background: rgba(255,255,255,.2); }
+.cl-line i { position: absolute; top: -5px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; }
+.cl-line em { position: absolute; top: 14px; left: 50%; transform: translateX(-50%); font-style: normal; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.cl-me { left: 40%; background: #f4f3ef; }
+.cl-opp { left: 88%; background: #9fb4c9; } .cl-opp em { color: #9fb4c9; }
+.cl-ans { left: 47%; background: #e3987a; box-shadow: 0 0 12px rgba(227,152,122,.8); opacity: 0; animation: clAns var(--t) infinite; }
+.cl-ans em { top: -20px !important; color: #e3987a; }
+@keyframes clAns { 0%, 40% { opacity: 0; transform: translateY(-10px); } 48%, 92% { opacity: 1; transform: none; } 96%, 100% { opacity: 0; } }
+
+/* ---------- Anagram Race: tiles shuffle, then spell it ---------- */
+.ar { --t: 6s; grid-template-rows: auto auto; align-content: center; gap: 14px; }
+.ar-tiles { display: flex; gap: 6px; }
+.ar-tiles span { width: 30px; height: 34px; border-radius: 7px; display: grid; place-items: center; background: #f4f3ef; color: #151515; font-size: 17px; font-weight: 700; box-shadow: inset 0 -3px 0 rgba(0,0,0,.14); animation: arUsed var(--t) infinite; animation-delay: calc(var(--k) * .25s); }
+@keyframes arUsed { 0%, 20% { opacity: 1; } 26%, 90% { opacity: .25; } 96%, 100% { opacity: 1; } }
+.ar-answer { font-size: 24px; font-weight: 700; letter-spacing: .3em; color: #9fd6a8; text-shadow: 0 0 16px rgba(159,214,168,.5); opacity: 0; animation: ssScore var(--t) infinite; }

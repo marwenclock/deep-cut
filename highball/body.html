@@ -1,0 +1,17 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Highball</b><small id="kicker">vs the computer</small></div>
+        <div class="timer" id="turnPill" title="Turn">1/10</div>
+      </div>
+      <div class="scores" id="scores"><div class="sc me"><small>You</small><b id="myPts">0</b></div><div class="sc opp"><small id="oppLabel">Computer</small><b id="oppPts">0</b></div></div>
+      <div class="table">
+        <div class="slot opp"><div class="card back" id="oppCard"><b></b></div></div>
+        <div class="verdict" id="verdict">Pick a card</div>
+        <div class="slot me"><div class="card empty" id="myCard"><b></b></div></div>
+      </div>
+      <div class="hand" id="hand" role="group" aria-label="Your cards"></div>
+      <p class="note" id="note" role="status" aria-live="polite">Higher card scores, unless the gap is more than 3.</p>
+      <div class="tools">
+        <button class="tool solo-only" type="button" id="newBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>New game</button>
+        {RACE}
+      </div>

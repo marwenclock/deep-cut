@@ -112,3 +112,47 @@ Cities, Around the house) are built from Deep Cut's bank by `node tools/chain-wo
 
 A blacked-out saying comes back one word at a time (little words first). Type it to call it;
 small typos are fine, wrong calls lock you out for 2 seconds. Sayings live in `redacted/sayings.js`.
+
+## Pour (`pour/`)
+
+Hold to pour, let go on the line. The pour speeds up the longer you hold and drips a little after
+you let go; every 1% off the line costs 8 points and spilling scores nothing. From pour 3 the line
+hides once you start. Timed on each player's own phone.
+
+## Echo (`echo/`)
+
+Repeat a growing pattern of lit tiles on a 3×3 pad. Solo: how long can you go. 1v1: same pattern
+for both; the first level where one slips and the other doesn't decides the round.
+
+## Highball (`highball/`)
+
+Cards 1–10, each played once, in secret. The higher card scores its value unless the cards are more
+than 3 apart, when the lower card steals it. Ten turns.
+
+## Blindfold (`blindfold/`)
+
+Nine treasures with their worth on the tag, 100 coins each, secret bids. The winner pays and only
+the winning bid is shown; equal bids mean nobody gets it. Most valuable collection wins.
+
+## Hot Seat (`hot-seat/`)
+
+Ten turns, roles swap each turn: the hider picks one of four doors, the seeker guesses. Found: 3 to
+the seeker; missed: 1 to the hider.
+
+## Odd One Out (`odd-one-out/`)
+
+Four words, one doesn't belong. Sets live in `odd-one-out/sets.js` (odd word first, then the three
+that belong, then the reason).
+
+## Closer (`closer/`)
+
+Number questions (`closer/questions.js`): heights, years, counts. Closest guess wins; solo scores by
+how far off you were.
+
+## Anagram Race (`anagram-race/`)
+
+Unscramble a word (tap tiles or type), 5 to 8 letters as rounds go on, with hints at 20 and 40
+seconds. Words in `anagram-race/words.js` are picked to have no common anagram.
+
+New kit games get their page shell from `python tools/newgame.py <slug>` (head, link preview and
+scripts) around the game's own `<slug>/body.html`.

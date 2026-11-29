@@ -1,0 +1,23 @@
+      <div class="bar">
+        {BACK}
+        <div class="bar-mid"><b id="title">Closer</b><small id="kicker">10 questions</small></div>
+        <div class="timer" id="total" title="Score so far">0</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="stage">
+        <div class="q card-k" id="qCard">
+          <small class="kicker-s" id="qNo">Question</small>
+          <p class="q-text" id="qText">How tall? How many? What year?</p>
+          <div class="answer-line" id="answerLine" hidden></div>
+        </div>
+      </div>
+      <div class="clock-bar"><i id="clockBar"></i></div>
+      <form class="say" id="guessForm" autocomplete="off">
+        <input id="guessInput" type="text" inputmode="decimal" enterkeyhint="send" maxlength="14" placeholder="Your guess" aria-label="Your guess">
+        <span class="unit" id="unit"></span>
+        <button class="btn primary" type="submit" id="guessBtn">Start</button>
+      </form>
+      <p class="note" id="note" role="status" aria-live="polite">Closest guess wins. Ballpark is fine.</p>
+      <div class="tools solo-only">
+        {RACE}
+      </div>
