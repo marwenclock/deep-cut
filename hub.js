@@ -21,3 +21,13 @@
     if (done && st) { st.textContent = "Today's dig done · " + (done.score * 10).toLocaleString("en-US") + " m"; st.classList.add("done"); }
   } catch (e) {}
 })();
+// Catnap: the next level to play on this device
+(function () {
+  try {
+    var prog = JSON.parse(localStorage.getItem("catnap-progress") || "null"), diff = JSON.parse(localStorage.getItem("catnap-diff") || '"normal"');
+    var st = document.getElementById("cnStatus"); if (!st || !prog) return;
+    var s = prog[diff] || {}, l = 1; while (s[l]) l++;
+    var names = { easy: "Easy", normal: "Normal", hard: "Hard", ultra: "Ultra" };
+    if (l > 1) { st.textContent = (l - 1) + " " + (names[diff] || "") + " level" + (l > 2 ? "s" : "") + " solved · level " + l + " next"; }
+  } catch (e) {}
+})();

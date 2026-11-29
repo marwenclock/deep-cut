@@ -54,3 +54,20 @@ pop up as a toast with an unread badge.
 Files in `deep-cut/`: `index.html`, `style.css`, `app.js` (UI, dig animation, networking), `engine.js`
 (matching, scoring, match state), `verify.js`, `net.js`, `world.js`, `categories.js` and `bank/` (word bank).
 Shared: `fonts/` (Geist, OFL).
+
+## Catnap (`catnap/`)
+
+A logic puzzle in the one-per-row-column-and-region family. An N×N board is split into N
+coloured beds: put one cat in every row, column and bed, with no two cats touching (corners
+count). Tap a square to rule it out, again for a cat; drag to rule out several.
+
+- **Difficulties:** Easy 6×6, Normal 7×7, Hard 8×8, Ultra 9×9.
+- **Levels:** numbered levels per difficulty, generated from a fixed seed so level 12 on Hard is
+  the same board for everyone; each board has exactly one solution (checked by the solver in
+  `engine.js`). Progress and best times are saved on the device. Hints, undo, auto-✕.
+- **1v1 race:** the host picks the difficulty and 1 board, best of 3 or best of 5. Both players
+  get the same freshly generated board after a countdown, see each other's progress, and the
+  host's browser decides who finished first. It uses the Deep Cut relay (`deep-cut/net.js`) on
+  its own channel; invite links go through `catnap/join/` for a preview card.
+
+Link-preview images live in `og/` and are drawn from `og/cards.html` (see the comment at its top).

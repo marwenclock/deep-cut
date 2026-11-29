@@ -71,6 +71,8 @@ h1 { margin-top: 14px; font-size: 92px; font-weight: 600; line-height: .98; lett
   var C = {
     invite: { kicker: "Deep Cut · 1v1", title: 'You’ve been <span class="glow">challenged</span>.', sub: "Name the thing nobody else would. Rarer answers dig deeper. Whoever digs deeper wins.", cta: "Tap to join the dig" },
     game:   { kicker: "The daily dig", title: 'Deep <span class="glow">Cut</span>', sub: "Name the thing nobody else would. One answer per prompt, and the rarer it is, the deeper you dig.", cta: "Play today’s dig" },
+    catnap: { kicker: "Logic puzzle · solo or 1v1", title: 'Cat<span class="glow">nap</span>', sub: "One cat per row, column and bed. No two cats touch. Four difficulties and endless levels.", cta: "Play Catnap" },
+    "catnap-invite": { kicker: "Catnap · 1v1 race", title: 'You’ve been <span class="glow">challenged</span>.', sub: "Same board, two players. First to tuck every cat in wins.", cta: "Tap to join the race" },
     hub:    { kicker: "Games by Bankasi Media", title: 'Pick your <span class="glow">game</span>.', sub: "Short, sharp games to play alone or against a friend.", cta: "Play now" }
   }[v];
   document.getElementById("kicker").textContent = C.kicker;
@@ -85,7 +87,29 @@ h1 { margin-top: 14px; font-size: 92px; font-weight: 600; line-height: .98; lett
     d.style.left = x + "px"; d.style.top = y + "px"; art.appendChild(d);
   }
   function add(html, css) { var e = document.createElement("div"); e.innerHTML = html; e = e.firstElementChild; Object.assign(e.style, css || {}); art.appendChild(e); }
-  if (v === "invite") {
+  if (v.indexOf("catnap") === 0) {
+    var R = [0,0,1,1,2,2,1,1,1,2,2,2,3,4,4,2,2,2,3,4,4,4,4,2,3,3,4,5,5,5,3,3,3,5,5,5], cats = { 1: 1, 9: 1, 12: 1, 20: 1, 29: 1, 35: 0 }, pal = ["#e8d5b5","#bccddc","#e7c0a3","#c5d3bd","#c6c1dc","#e0b5b0"];
+    var CAT = '<svg viewBox="0 0 40 40" style="width:80%;height:80%"><g fill="#151515"><rect x="5" y="19" width="27" height="14" rx="7"/><circle cx="28" cy="19" r="7.2"/><path d="M21.6 16.2 L22.4 8.6 L26.6 12.6 Z M29.4 12.6 L33.6 8.6 L34.4 16.2 Z"/></g><path d="M7 31 C1.5 31 2 24.5 6.5 24" fill="none" stroke="#151515" stroke-width="3" stroke-linecap="round"/><path d="M24.3 19.6 q1.6 1.3 3.2 0 M29.6 19.6 q1.6 1.3 3.2 0" fill="none" stroke="#f4f3ef" stroke-width="1.3" stroke-linecap="round"/></svg>';
+    var sc = document.querySelector(".scene"); sc.innerHTML = ""; sc.style.background = "#1b1c1e"; sc.style.display = "grid"; sc.style.placeItems = "center";
+    var b = document.createElement("div"); b.style.cssText = "width:330px;height:330px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr);border:3px solid #151515;border-radius:14px;overflow:hidden;background:#151515;box-shadow:0 0 0 1px rgba(255,255,255,.3),0 24px 50px rgba(0,0,0,.5)";
+    var catAt = { 1: 1, 9: 1, 12: 1, 22: 1, 29: 1 };   // a placement that fits the rules
+    catAt = { 1: 1, 11: 1, 12: 1, 22: 1, 27: 1 };
+    var sol = [0, 2, 5, 3, 1, 4].map(function (c, r) { return r * 6 + c; }).filter(function (i, k) { return k < (v === "catnap" ? 6 : 4); });
+    for (var i = 0; i < 36; i++) {
+      var x = i % 6, y = (i - x) / 6, r = R[i], c = document.createElement("div");
+      c.style.cssText = "display:grid;place-items:center;background:" + pal[r] + ";border:1px solid rgba(21,21,21,.16)";
+      if (y === 0 || R[i - 6] !== r) c.style.borderTop = "3px solid #151515"; if (x === 5 || R[i + 1] !== r) c.style.borderRight = "3px solid #151515";
+      if (y === 5 || R[i + 6] !== r) c.style.borderBottom = "3px solid #151515"; if (x === 0 || R[i - 1] !== r) c.style.borderLeft = "3px solid #151515";
+      if (sol.indexOf(i) >= 0) c.innerHTML = CAT;
+      b.appendChild(c);
+    }
+    sc.appendChild(b);
+    if (v === "catnap-invite") {
+      var race = document.createElement("div"); race.style.cssText = "position:absolute;left:40px;right:40px;bottom:36px;display:grid;grid-template-columns:1fr 1fr;gap:18px;font:600 13px Geist;letter-spacing:.14em;text-transform:uppercase;color:#a09c94";
+      race.innerHTML = '<div>You<i style="display:block;height:7px;margin-top:8px;border-radius:7px;background:linear-gradient(90deg,#f4f3ef 66%,rgba(255,255,255,.12) 66%)"></i></div><div style="text-align:right">Rival<i style="display:block;height:7px;margin-top:8px;border-radius:7px;background:linear-gradient(270deg,#9fb4c9 0%,rgba(255,255,255,.12) 0%)"></i></div>';
+      sc.style.position = "relative"; sc.appendChild(race);
+    }
+  } else if (v === "invite") {
     drill(190, 470, false); drill(250, 290, true);
     add('<div class="av me">Y</div>', { left: "40px", top: "46px" });
     add('<div class="av opp">?</div>', { right: "40px", top: "46px" });

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Catnap · [play] by Bankasi Media</title>
+<meta name="description" content="Catnap: one cat per row, column and bed, and no two cats touch. Four difficulties, endless levels, and 1v1 races where the first to finish their board wins.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="[play] by Bankasi Media">
+<meta property="og:title" content="Catnap · race to tuck every cat in">
+<meta property="og:description" content="One cat per row, column and bed. No two cats touch. Play alone or race a friend.">
+<meta property="og:image" content="https://marwenclock.github.io/deep-cut/og/catnap.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://marwenclock.github.io/deep-cut/og/catnap.png">
+<meta name="theme-color" content="#151515">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E%3Cpath d='M16 44c0-12 8-20 18-20 3 0 5-6 8-8 1 4 1 6 0 8 4 3 6 8 6 14 0 4-2 6-6 6H22c-4 0-6-2-6-6z' fill='%23f4f3ef'/%3E%3C/svg%3E">
+<link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body data-screen="home">
+
+<header class="top">
+  <a class="brand" href="../" aria-label="All games in [play] by Bankasi Media"><span class="wordmark">Bankasi<sup>Media</sup></span><span class="play-mark"><span class="br">[</span>play<span class="br">]</span></span></a>
+  <button class="pill-btn" id="howBtn" type="button">How to play</button>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section class="screen" id="screen-home" data-active>
+    <div class="home">
+      <div class="home-art" aria-hidden="true" id="homeArt"></div>
+      <h1>Cat<span class="glow">nap</span></h1>
+      <p class="lede">Tuck one cat into every row, every column and every bed. Cats hate company: no two can touch, not even at the corners.</p>
+      <div class="diff" role="radiogroup" aria-label="Difficulty" id="diffTabs"></div>
+      <button class="btn primary big" type="button" id="playBtn">Play level 1</button>
+      <div class="row">
+        <button class="btn" type="button" id="levelsBtn">All levels</button>
+        <button class="btn" type="button" id="raceBtn">1v1 race</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section class="screen" id="screen-levels">
+    <div class="panel wide">
+      <div class="panel-head"><h2 id="levelsTitle">Normal levels</h2><button class="x" type="button" data-home aria-label="Back">×</button></div>
+      <div class="diff small" role="radiogroup" aria-label="Difficulty" id="diffTabs2"></div>
+      <div class="level-grid" id="levelGrid"></div>
+    </div>
+  </section>
+
+  <!-- PARTY -->
+  <section class="screen" id="screen-party">
+    <div class="panel">
+      <div class="panel-head"><h2>1v1 race</h2><button class="x" type="button" data-home aria-label="Back">×</button></div>
+      <p class="sub">You both get the same board. First to tuck in every cat wins the round.</p>
+      <label class="field"><span>Your name</span><input id="nameInput" maxlength="16" placeholder="Pick a name" autocomplete="off" autocapitalize="words"></label>
+      <button class="btn primary wide" type="button" id="createBtn">Create a party</button>
+      <div class="join-row">
+        <label class="field grow"><span>Have a code?</span><input id="codeInput" maxlength="5" placeholder="ABCDE" autocapitalize="characters" spellcheck="false" autocomplete="off"></label>
+        <button class="btn" type="button" id="joinBtn">Join</button>
+      </div>
+      <p class="msg" id="partyMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="screen" id="screen-lobby">
+    <div class="panel">
+      <div class="panel-head"><h2>Your party</h2><button class="x" type="button" id="leaveBtn" aria-label="Leave">×</button></div>
+      <div class="code-box"><span>Party code</span><b id="partyCode">-----</b></div>
+      <div class="row"><button class="btn" type="button" id="inviteBtn">Copy invite link</button><button class="btn" type="button" id="copyCodeBtn">Copy code</button></div>
+      <ul class="roster" id="roster"></ul>
+      <div class="settings">
+        <div class="field"><span>Difficulty</span><div class="diff small" id="lobbyDiff" role="radiogroup" aria-label="Difficulty"></div></div>
+        <div class="field"><span>Rounds</span><div class="diff small" id="lobbyRounds" role="radiogroup" aria-label="Rounds"></div></div>
+      </div>
+      <button class="btn primary wide" type="button" id="startBtn" disabled>Waiting for a player…</button>
+      <p class="msg" id="lobbyMsg" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section class="screen" id="screen-game">
+    <div class="game">
+      <div class="bar">
+        <button class="icon-btn" type="button" id="quitBtn" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="bar-mid"><small id="gameKicker">Normal</small><b id="gameTitle">Level 1</b></div>
+        <div class="timer" id="timer">0:00</div>
+      </div>
+      <div class="versus" id="versus" hidden></div>
+      <div class="board-wrap"><div class="board" id="board" role="grid" aria-label="Catnap board"></div></div>
+      <p class="note" id="note" role="status" aria-live="polite">Tap once to rule a square out, twice for a cat.</p>
+      <div class="tools">
+        <button class="tool" type="button" id="undoBtn"><svg viewBox="0 0 24 24"><path d="M9 7H5V3M5 7a8 8 0 1 1-1 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Undo</button>
+        <button class="tool" type="button" id="autoBtn" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>Auto ✕</button>
+        <button class="tool" type="button" id="hintBtn"><svg viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hint</button>
+        <button class="tool" type="button" id="clearBtn"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Restart</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- round / level result -->
+<div class="overlay" id="overlay" hidden>
+  <div class="panel result">
+    <div class="result-art" id="resultArt" aria-hidden="true"></div>
+    <small id="resultKicker">Level 4 · Normal</small>
+    <h2 id="resultTitle">Purr-fect.</h2>
+    <p class="sub" id="resultText">Solved in 1:12.</p>
+    <div class="score" id="resultScore" hidden></div>
+    <div class="row center" id="resultActions"></div>
+    <p class="msg" id="resultMsg" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
+<div class="countdown" id="countdown" hidden><b id="countNum">3</b></div>
+
+<dialog id="howDialog">
+  <h2>How to play</h2>
+  <ul class="rules">
+    <li>Every row, every column and every coloured bed gets exactly one cat.</li>
+    <li>Cats can't touch: not side by side and not at the corners.</li>
+    <li>Tap a square once to rule it out (✕), twice for a cat, again to clear it. Drag to rule out several squares at once.</li>
+    <li>Each board has exactly one answer, so you never need to guess.</li>
+    <li>In a 1v1 you both get the same board. First to finish wins the round.</li>
+  </ul>
+  <form method="dialog"><button class="btn primary">Got it</button></form>
+</dialog>
+
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script>window.BANKASI_NET_BASE = "bankasi/catnap/v1/";</script>
+<script src="../deep-cut/net.js?v=16"></script>
+<script src="engine.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>

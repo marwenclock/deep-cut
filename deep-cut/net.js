@@ -11,7 +11,7 @@
   "use strict";
 
   var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
-  var BASE = "bankasi/deepcut/v3/";
+  var BASE = root.BANKASI_NET_BASE || "bankasi/deepcut/v3/";   // each game sets its own channel
   var PING_MS = 4000;     // heartbeat
   var LOST_MS = 30000;    // silence before we call the other player gone (covers a phone app-switch)
   var HELLO_MS = 6000;    // how long a joiner waits for the host on each server
