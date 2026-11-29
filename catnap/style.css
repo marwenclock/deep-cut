@@ -239,3 +239,7 @@ body.multi .board { width: min(100%, 560px, calc(100dvh - 370px)); }
   .tool { font-size: 10px; letter-spacing: .06em; }
   .top { padding: 14px 16px 6px; }
 }
+
+/* no double-tap zoom anywhere: buttons and tiles take quick repeated taps */
+html, body, button, a, .tool, .cell, .diff button { touch-action: manipulation; }
+.board, .board .cell { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }

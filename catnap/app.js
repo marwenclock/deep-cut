@@ -178,6 +178,11 @@
     });
     function up() { if (down === null) return; var i = down; down = null; if (dragged) paint(); else cycle(i); }
     window.addEventListener("pointerup", up);
+    // iPhone Safari zooms on a quick second tap and ignores the viewport tag for it:
+    // cancelling the touch on the board stops that (taps still come through as pointer events)
+    board.addEventListener("touchstart", function (e) { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
+    board.addEventListener("touchend", function (e) { e.preventDefault(); }, { passive: false });
+    board.addEventListener("dblclick", function (e) { e.preventDefault(); });
     window.addEventListener("pointercancel", function () { down = null; });
   })();
 
