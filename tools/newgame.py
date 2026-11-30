@@ -46,9 +46,8 @@ HEAD = """<!doctype html>
     </div>
   </section>
 </main>
-<script src="../deep-cut/mqtt.min.js"></script>
 <script>window.BANKASI_NET_BASE = "{chan}";</script>
-<script src="../deep-cut/net.js?v=17"></script>
+<script src="../deep-cut/net.js?v=18"></script>
 <script src="../kit/kit.js?v=2"></script>
 {extra}<script src="app.js?v=1"></script>
 </body>

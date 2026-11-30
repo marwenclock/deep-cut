@@ -5,6 +5,22 @@ game picker: each game gets a card with a live preview. Every game lives in its 
 and shares `fonts/` (Geist). To add a game, make a folder and add a card to `index.html`.
 Old Deep Cut invite links at the root (`?join=CODE`) are forwarded to `deep-cut/`.
 
+## Hosting and the 1v1 relay
+
+Live at https://play.bankasimedia.com as one Cloudflare Worker (`wrangler.jsonc`): it serves
+the static files and runs the 1v1 relay at `/relay` (`relay/worker.js`). Cloudflare's Git
+integration deploys it on every push to `main`; there is no build step. `.assetsignore`
+keeps the Worker code, tools and repo files from being served.
+
+Every party is one Durable Object, named after the game's channel and the party code. It
+passes messages between the players in order and keeps the last few hundred so a phone that
+drops out briefly catches up. Players reach it over a WebSocket on the site's own address
+(port 443), and fall back to ordinary web requests (long-polling) on networks that block
+WebSockets, such as school Wi-Fi. `deep-cut/net.js` is the client every game uses.
+
+To run it locally: `npx wrangler dev` (no Cloudflare login needed). On a long Windows path,
+add `--persist-to` with a short folder, or local storage fails to open.
+
 ## Deep Cut · the daily dig (`deep-cut/`)
 
 A word game. Each prompt asks you to name one thing ("Name a fruit").
@@ -28,9 +44,7 @@ Answers that aren't in the word bank score 0, as does running out of time.
 - **1v1 party:** one player creates a party and shares the 5-letter code or invite link
   (`deep-cut/?join=CODE`). Both get the same prompts, each locks in one answer, and whoever digs
   deeper wins. The host's browser runs the game, and both players swap messages through
-  a public MQTT broker over secure WebSockets (`net.js`, EMQX with Mosquitto as fallback).
-  That works on any network, and the whole game stays static files on GitHub Pages.
-  Party messages (names and answers) pass through that public broker.
+  the site's own relay (`net.js`, see "Hosting and the 1v1 relay" below).
 
 **Word bank:** 325 everyday categories with about 16,600 answers ranked by how common they
 are (`categories.js` plus the packs in `bank/`), with no fandoms, brands or celebrities.

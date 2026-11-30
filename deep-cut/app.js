@@ -691,7 +691,7 @@
   var NO_NET = "Couldn't load the multiplayer code. Check your connection and reload.";
   function createParty() {
     var n = myName(); if (!n) return;
-    if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
+    if (!window.DeepCutNet) { setMsg($("partyMsg"), NO_NET, true); return; }
     teardown();
     S.mode = "host"; S.me = "host"; S.names = { host: n }; S.avatars = { host: myIcon() };
     setMsg($("partyMsg"), "Creating your party…");
@@ -750,7 +750,7 @@
     var n = myName(); if (!n) return;
     var code = $("codeInput").value.toUpperCase().replace(/[^A-Z0-9]/g, "");
     if (code.length !== 5) { setMsg($("partyMsg"), "Party codes are 5 characters.", true); $("codeInput").focus(); return; }
-    if (!window.DeepCutNet || !window.mqtt) { setMsg($("partyMsg"), NO_NET, true); return; }
+    if (!window.DeepCutNet) { setMsg($("partyMsg"), NO_NET, true); return; }
     var hint = code === inviteCode ? inviteBroker : null;
     teardown();
     S.mode = "guest"; S.me = "guest"; S.names = { guest: n }; S.avatars = { guest: myIcon() };
