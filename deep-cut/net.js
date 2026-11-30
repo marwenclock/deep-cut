@@ -1,5 +1,5 @@
 /* DEEP CUT 1v1 transport.
-   Both players connect out to a public MQTT broker over secure WebSockets and swap
+   Both players connect out to public MQTT brokers over secure WebSockets and swap
    messages through it. Nothing has to connect *in* to a phone or a home router, so it
    works on mobile data, school or office Wi-Fi and behind any NAT (plain WebRTC
    needs a relay server for those, which is why the old peer-to-peer link failed).
@@ -10,7 +10,15 @@
 (function (root) {
   "use strict";
 
-  var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+  // Tried all at once; the first that answers wins. Order only matters for invite links, which
+  // carry the host's server index (b=), so new servers go on the end. Two run on port 443, which
+  // networks that block unusual ports (many phones, schools and offices) still let through.
+  var BROKERS = [
+    { url: "wss://broker.emqx.io:8084/mqtt" },
+    { url: "wss://test.mosquitto.org:8081/mqtt" },
+    { url: "wss://public.cloud.shiftr.io", username: "public", password: "public" },
+    { url: "wss://broker.hivemq.com:8884/mqtt" }
+  ];
   var BASE = root.BANKASI_NET_BASE || "bankasi/deepcut/v3/";   // each game sets its own channel
   var PING_MS = 4000;     // heartbeat
   var LOST_MS = 30000;    // silence before we call the other player gone (covers a phone app-switch)
@@ -23,10 +31,11 @@
   function connect(index, clientId, cb) {
     if (!root.mqtt) { cb(new Error("no library")); return; }
     var done = false;
-    var c = root.mqtt.connect(BROKERS[index], {
-      clientId: clientId, clean: false, keepalive: 30, connectTimeout: 7000, reconnectPeriod: 2000, resubscribe: true
-    });
-    var t = setTimeout(function () { if (done) return; done = true; try { c.end(true); } catch (e) {} cb(new Error("timeout")); }, 8000);
+    var B = BROKERS[index], opts = { clientId: clientId, clean: false, keepalive: 30, connectTimeout: 7000, reconnectPeriod: 2000, resubscribe: true };
+    if (B.username) { opts.username = B.username; opts.password = B.password; }
+    var c;
+    try { c = root.mqtt.connect(B.url, opts); } catch (e) { cb(e); return; }
+    var t = setTimeout(function () { if (done) return; done = true; try { c.end(true); } catch (e) {} cb(new Error("timeout")); }, 9000);
     c.once("connect", function () { if (done) return; done = true; clearTimeout(t); cb(null, c); });
   }
 
@@ -73,12 +82,12 @@
   function endLater(client) { if (client) setTimeout(function () { try { client.end(true); } catch (e) {} }, 400); }
 
   function host(code, h) {
-    var id = "host-" + rid(), base = BASE + code, alive = true, client = null, conn = null;
-    (function attempt(i) {
-      if (i >= BROKERS.length) { h.onError("Couldn't reach the game server. Check your connection."); return; }
+    var id = "host-" + rid(), base = BASE + code, alive = true, client = null, conn = null, failed = 0;
+    if (!root.mqtt) { setTimeout(function () { h.onError("Couldn't load the game's connection code. Reload the page."); }, 0); return { destroy: function () {} }; }
+    BROKERS.forEach(function (_, i) {
       connect(i, "dc-" + id, function (err, c) {
-        if (!alive) { endLater(c); return; }
-        if (err) { attempt(i + 1); return; }
+        if (!alive || client) { endLater(c); return; }       // another server already won
+        if (err) { if (++failed === BROKERS.length) h.onError("Couldn't reach the game server. Check your connection."); return; }
         client = c;
         c.on("message", function (topic, buf) {
           var p = parse(buf);
@@ -99,34 +108,34 @@
           h.onReady(i);
         });
       });
-    })(0);
+    });
     return { destroy: function () { alive = false; if (conn) conn.close(); endLater(client); } };
   }
 
+  // The joiner says hello on every server at once; only the host's server answers.
   function join(code, hint, h) {
-    var id = "guest-" + rid(), base = BASE + code, alive = true, client = null, conn = null;
-    var order = [];
-    if (hint !== null && hint !== undefined && BROKERS[hint]) order.push(+hint);
-    for (var b = 0; b < BROKERS.length; b++) if (order.indexOf(b) < 0) order.push(b);
-    var reached = 0;
-    (function attempt(k) {
-      if (!alive) return;
-      if (k >= order.length) { if (reached) h.onNotFound(); else h.onError("Couldn't reach the game server. Check your connection."); return; }
-      connect(order[k], "dc-" + id, function (err, c) {
-        if (!alive) { endLater(c); return; }
-        if (err) { attempt(k + 1); return; }
-        reached++;
-        client = c;
-        var timer = setTimeout(function () { if (conn) return; client = null; endLater(c); attempt(k + 1); }, HELLO_MS);
+    var id = "guest-" + rid(), base = BASE + code, alive = true, conn = null, clients = [], settled = 0, reached = 0;
+    if (!root.mqtt) { setTimeout(function () { h.onError("Couldn't load the game's connection code. Reload the page."); }, 0); return { destroy: function () {} }; }
+    function finishOne() { if (++settled === BROKERS.length && alive && !conn) { alive = false; if (reached) h.onNotFound(); else h.onError("Couldn't reach the game server. Check your connection."); } }
+    function dropOthers(keep) { clients.forEach(function (c) { if (c !== keep) endLater(c); }); clients = keep ? [keep] : []; }
+    BROKERS.forEach(function (_, i) {
+      connect(i, "dc-" + id, function (err, c) {
+        if (!alive || conn) { endLater(c); return; }
+        if (err) { finishOne(); return; }
+        reached++; clients.push(c);
+        // the server the invite named gets a little longer, in case the host is slow to answer
+        var timer = setTimeout(function () { if (conn) return; endLater(c); finishOne(); }, HELLO_MS + (i === hint ? 3000 : 0));
         c.on("message", function (topic, buf) {
           var p = parse(buf);
           if (!p || p.to !== id || p.from !== "host") return;
-          if (conn) { conn._in(p); return; }
-          if (p.full) { clearTimeout(timer); alive = false; endLater(c); h.onFull(); return; }
+          if (conn) { if (conn.client === c) conn._in(p); return; }
+          if (!alive) return;
+          if (p.full) { clearTimeout(timer); alive = false; dropOthers(null); endLater(c); h.onFull(); return; }
           if (p.welcome) {
             clearTimeout(timer);
             conn = new Conn(c, base + "/h", id, "host");
             conn.lastIn = p.s;
+            dropOthers(c);
             h.onOpen(conn);
           }
         });
@@ -134,8 +143,8 @@
           c.publish(base + "/h", JSON.stringify({ from: id, to: "host", hello: 1 }), { qos: 1 });
         });
       });
-    })(0);
-    return { destroy: function () { alive = false; if (conn) conn.close(); endLater(client); } };
+    });
+    return { destroy: function () { alive = false; if (conn) conn.close(); dropOthers(null); } };
   }
 
   root.DeepCutNet = { host: host, join: join, BROKERS: BROKERS };
