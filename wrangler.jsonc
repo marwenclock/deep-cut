@@ -1,7 +1,7 @@
 // [play]: static site + 1v1 relay on Cloudflare Workers. Deployed by Cloudflare's Git
 // integration (Workers Builds) on every push to main; no build step.
 {
-  "name": "play",
+  "name": "bankasi-play",
   "main": "relay/worker.js",
   "compatibility_date": "2025-10-01",
   "assets": {
