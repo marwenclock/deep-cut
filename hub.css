@@ -114,6 +114,9 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 .foot { padding: 26px clamp(18px, 4vw, 48px) calc(26px + env(safe-area-inset-bottom)); font-size: 13px; color: var(--muted); border-top: 1px solid rgba(255,255,255,.08); }
 .foot a { color: var(--paper); text-decoration: none; font-weight: 600; }
 .foot a:hover { text-decoration: underline; }
+.foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.foot .for { color: var(--paper); font-weight: 600; }
+.foot .for::before { content: "\2665"; margin-right: 7px; color: #ff6b8b; }
 
 @media (max-width: 560px) {
   .nav { padding: 18px; }
