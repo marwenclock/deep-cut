@@ -3,7 +3,7 @@
    the game's own markup from <slug>/body.html."""
 import os, sys, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://marwenclock.github.io/deep-cut/"
+BASE = "https://play.bankasimedia.com/"
 BACK = '<button class="icon-btn" type="button" id="quitBtn" aria-label="All games"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>'
 RACE = '<button class="tool solo-only" type="button" id="raceBtn"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="16" cy="9" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 19c.6-3 2.6-5 5-5s4.4 2 5 5M11 19c.6-3 2.6-5 5-5s4.4 2 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>1v1</button>'
 GAMES = {

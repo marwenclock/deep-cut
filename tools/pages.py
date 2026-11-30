@@ -2,7 +2,7 @@
    python tools/pages.py"""
 import os, html
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE = "https://marwenclock.github.io/deep-cut/"
+BASE = "https://play.bankasimedia.com/"
 GAMES = {
   "tap-duel": dict(title="Tap Duel", invite="You've been challenged to a Tap Duel", desc="Wait for the word. Tap first. Flinch and you lose the round."),
   "snap-shot": dict(title="Snap Shot", invite="You've been challenged to Snap Shot", desc="A shape flashes up, then it's gone. Redraw it from memory: closest wins."),
