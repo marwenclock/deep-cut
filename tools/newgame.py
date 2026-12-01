@@ -27,15 +27,15 @@ HEAD = """<!doctype html>
 <meta property="og:site_name" content="[play] by Bankasi Media">
 <meta property="og:title" content="{ogt}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{base}og/{slug}.png?v=1">
+<meta property="og:image" content="{base}og/v2/{slug}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{base}og/{slug}.png?v=1">
+<meta name="twitter:image" content="{base}og/v2/{slug}.png">
 <meta name="theme-color" content="#151515">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23151515'/%3E{icon}%3C/svg%3E">
 <link rel="preload" href="../fonts/geist-v1.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../kit/kit.css?v=2">
+<link rel="stylesheet" href="../kit/kit.css?v=3">
 <link rel="stylesheet" href="style.css?v=1">
 </head>
 <body>
@@ -48,7 +48,7 @@ HEAD = """<!doctype html>
 </main>
 <script>window.BANKASI_NET_BASE = "{chan}";</script>
 <script src="../deep-cut/net.js?v=18"></script>
-<script src="../kit/kit.js?v=2"></script>
+<script src="../kit/kit.js?v=3"></script>
 {extra}<script src="app.js?v=1"></script>
 </body>
 </html>

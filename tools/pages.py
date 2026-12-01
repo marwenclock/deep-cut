@@ -30,13 +30,13 @@ JOIN = """<!doctype html>
 <meta property="og:site_name" content="[play] by Bankasi Media">
 <meta property="og:title" content="{invite}">
 <meta property="og:description" content="{desc}">
-<meta property="og:image" content="{base}og/{slug}-invite.png?v=1">
+<meta property="og:image" content="{base}og/v2/{slug}-invite.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="You've been challenged. A {title} 1v1 invite from [play] by Bankasi Media.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{invite}">
-<meta name="twitter:image" content="{base}og/{slug}-invite.png?v=1">
+<meta name="twitter:image" content="{base}og/v2/{slug}-invite.png">
 <meta name="theme-color" content="#151515">
 <script>
   (function () {{

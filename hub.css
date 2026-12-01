@@ -31,9 +31,10 @@ a { color: inherit; }
 
 /* nav */
 .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px clamp(18px, 4vw, 48px); }
-.brand { display: flex; align-items: baseline; gap: 16px; text-decoration: none; }
-.wordmark { font-weight: 800; font-size: 16.8px; letter-spacing: .18em; text-transform: uppercase; }
-.wordmark sup { font-size: 7.4px; letter-spacing: .22em; margin-left: .1em; vertical-align: 1.3em; }
+.brand { display: flex; align-items: center; gap: 16px; text-decoration: none; }
+.wordmark { display: block; flex: none; width: 4.638em; height: 1.5493em; font-size: 28px; font-weight: 800; letter-spacing: 0; text-indent: 200%; overflow: hidden; white-space: nowrap;
+  background: linear-gradient(180deg, currentColor 0, currentColor 56.8%, color-mix(in srgb, currentColor 70%, transparent) 56.8%, color-mix(in srgb, currentColor 95%, transparent) 69.77%, currentColor 73.22%, color-mix(in srgb, currentColor 97.5%, transparent) 80.57%, color-mix(in srgb, currentColor 65%, transparent) 100%);
+  -webkit-mask: url(brand/mask-lockup-drum-v1.svg) 0 0/100% 100% no-repeat; mask: url(brand/mask-lockup-drum-v1.svg) 0 0/100% 100% no-repeat; }   /* Bankasi Media drum lockup, painted in the text colour */
 .play-mark { font-size: 17px; font-weight: 600; letter-spacing: .01em; }
 .nav-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border: 1px solid #a0a0a0; border-radius: 8px; background: rgba(255,255,255,.07); font-size: 11.4px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; transition: border-color .2s, box-shadow .2s; }
 .nav-btn svg { width: 14px; height: 14px; }
@@ -115,13 +116,17 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 .foot a { color: var(--paper); text-decoration: none; font-weight: 600; }
 .foot a:hover { text-decoration: underline; }
 .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px 16px; flex-wrap: wrap; }
+.foot .by { display: inline-flex; align-items: center; gap: 8px; }
+.foot .credit { display: inline-flex; color: var(--paper); }
+.foot .credit .wordmark { font-size: 15px; }
+.foot .credit:hover .wordmark, .foot .credit:focus-visible .wordmark { filter: drop-shadow(0 0 6px rgba(201,220,246,.6)); }
 .foot .for { color: var(--paper); font-weight: 600; }
 .foot .for::before { content: "\2665"; margin-right: 7px; color: #ff6b8b; }
 
 @media (max-width: 560px) {
   .nav { padding: 18px; }
   .brand { gap: 12px; }
-  .wordmark { font-size: 15px; }
+  .wordmark { font-size: 24px; }
   .nav-btn { font-size: 0; gap: 0; padding: 8px; }
   .nav-btn svg { width: 16px; height: 16px; }
   .lede { font-size: 15.5px; }

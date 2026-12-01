@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- Source for the link-preview images (1200×630). Render with:
-     msedge --headless --hide-scrollbars --window-size=1200,630 --screenshot=og/invite.png "og/cards.html?invite"
-     (likewise ?game → og/deep-cut.png and ?hub → og/play.png) -->
+     msedge --headless --hide-scrollbars --window-size=1200,630 --screenshot=og/v2/invite.png "og/cards.html?invite"
+     (likewise ?game → og/v2/deep-cut.png and ?hub → og/v2/play.png; versioned folders, so cached previews refresh) -->
 <html><head><meta charset="utf-8">
 <style>
 @font-face { font-family: "Geist"; src: url("../fonts/geist-v1.woff2") format("woff2"); font-weight: 100 900; }
@@ -10,10 +10,9 @@ html, body { width: 1200px; height: 630px; overflow: hidden; }
 body { font-family: "Geist", sans-serif; color: #f4f3ef; -webkit-font-smoothing: antialiased; letter-spacing: -.01em;
   background: radial-gradient(900px 520px at 20% -10%, rgba(201,220,246,.13), transparent 60%), #151515; display: flex; }
 .left { flex: 1; padding: 64px 40px 60px 72px; display: flex; flex-direction: column; }
-.brand { display: flex; align-items: baseline; gap: 18px; }
-.wordmark { font-weight: 800; font-size: 22px; letter-spacing: .18em; text-transform: uppercase; }
-.wordmark sup { font-size: 9.5px; letter-spacing: .22em; margin-left: .1em; vertical-align: 1.3em; }
-.play { font-size: 22px; font-weight: 600; }
+.brand { display: flex; align-items: center; gap: 20px; }
+.wordmark { display: block; width: 4.638em; height: 1.5493em; font-size: 34px; }
+.play { font-size: 24px; font-weight: 600; }
 .br { font-weight: 300; color: #9b978f; }
 .kicker { margin-top: auto; font-size: 18px; font-weight: 600; letter-spacing: .2em; text-transform: uppercase; color: #c9d1d8; }
 h1 { margin-top: 14px; font-size: 92px; font-weight: 600; line-height: .98; letter-spacing: -.045em; }
@@ -48,7 +47,7 @@ h1 { margin-top: 14px; font-size: 92px; font-weight: 600; line-height: .98; lett
 </style></head>
 <body>
 <div class="left">
-  <div class="brand"><span class="wordmark">Bankasi<sup>Media</sup></span><span class="play"><span class="br">[</span>play<span class="br">]</span></span></div>
+  <div class="brand"><img class="wordmark" src="../brand/bankasi-media-drum-v1.svg" alt="Bankasi Media"><span class="play"><span class="br">[</span>play<span class="br">]</span></span></div>
   <p class="kicker" id="kicker"></p>
   <h1 id="title"></h1>
   <p class="sub" id="sub"></p>

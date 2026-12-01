@@ -30,7 +30,7 @@
   }
 
   var SHELL_TOP =
-    '<a class="brand" href="../" aria-label="All games in [play] by Bankasi Media"><span class="wordmark">Bankasi<sup>Media</sup></span><span class="play-mark"><span class="br">[</span>play<span class="br">]</span></span></a>' +
+    '<a class="brand" href="../" aria-label="All games in [play] by Bankasi Media"><span class="wordmark">Bankasi Media</span><span class="play-mark"><span class="br">[</span>play<span class="br">]</span></span></a>' +
     '<button class="pill-btn" id="howBtn" type="button">How to play</button>';
   var SHELL_SCREENS =
     '<section class="screen" id="screen-party"><div class="panel">' +
