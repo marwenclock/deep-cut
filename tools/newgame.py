@@ -49,7 +49,7 @@ HEAD = """<!doctype html>
 <script>window.BANKASI_NET_BASE = "{chan}";</script>
 <script src="../deep-cut/net.js?v=18"></script>
 <script src="../kit/chat.js?v=5"></script>
-<script src="../kit/kit.js?v=5"></script>
+<script src="../kit/kit.js?v=6"></script>
 {extra}<script src="app.js?v=1"></script>
 </body>
 </html>

@@ -15,6 +15,8 @@
    K.send(m), K.broadcast(m) (host), K.endRound(winnerId|null, { text }) (host)
    K.openParty(), K.multi(), K.me, K.opp, K.names, K.isHost(), K.overlay({...}), K.closeOverlay(),
    K.versus(node, { me: text, opp: text, meBar: 0..1, oppBar: 0..1 }), K.store(k, v) */
+// Remember this game as recently played, for the hub's "Recently played" row
+(function () { try { var p = location.pathname.split("/").filter(function (s) { return s && s !== "index.html"; }), g = p[p.length - 1]; if (!g) return; var l = JSON.parse(localStorage.getItem("play-recent") || "[]").filter(function (s) { return s !== g; }); l.unshift(g); localStorage.setItem("play-recent", JSON.stringify(l.slice(0, 20))); } catch (e) {} })();
 (function (root) {
   "use strict";
   var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";

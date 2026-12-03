@@ -31,3 +31,15 @@
     if (l > 1) { st.textContent = (l - 1) + " " + (names[diff] || "") + " level" + (l > 2 ? "s" : "") + " solved · level " + l + " next"; }
   } catch (e) {}
 })();
+// Recently played: the games opened on this device (saved by each game) move to the top
+(function () {
+  var grid = document.querySelector(".games"); if (!grid) return;
+  var recent = []; try { recent = JSON.parse(localStorage.getItem("play-recent") || "[]"); } catch (e) {}
+  var cards = {}; grid.querySelectorAll("a.game").forEach(function (a) { cards[a.getAttribute("href").replace(/\/$/, "")] = a; });
+  var picked = recent.filter(function (g) { return cards[g]; }).slice(0, 4);
+  if (!picked.length) return;
+  function label(text) { var h = document.createElement("h2"); h.className = "row-label"; h.textContent = text; return h; }
+  var all = grid.insertBefore(label("All games"), grid.firstElementChild);
+  grid.insertBefore(label("Recently played"), all);
+  picked.forEach(function (g) { cards[g].classList.add("recent"); grid.insertBefore(cards[g], all); });
+})();

@@ -68,6 +68,8 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
 .text-link { margin-top: auto; align-self: flex-start; font-size: 13px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; text-decoration: none; border-bottom: 1px solid var(--line-strong); padding-bottom: 3px; }
 .text-link:hover, .text-link:focus-visible { outline: none; border-color: #fff; }
 .game.soon { background: rgba(24,26,29,.32); border-color: var(--line); }
+.row-label { grid-column: 1 / -1; margin: 0 0 -8px; font-size: 12px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--label); }
+.row-label ~ .row-label { margin-top: 14px; }
 
 /* previews */
 .preview { position: relative; aspect-ratio: 16 / 10; overflow: hidden; border-bottom: 1px solid var(--line); }
@@ -130,8 +132,17 @@ a.game:hover .go { box-shadow: 0 0 22px 1px rgba(175,202,238,.55), 0 0 8px 1px r
   .nav-btn { font-size: 0; gap: 0; padding: 8px; }
   .nav-btn svg { width: 16px; height: 16px; }
   .lede { font-size: 15.5px; }
-  .game-body { padding: 18px 18px 20px; }
-  .game h2 { font-size: 26px; }
+  /* two columns of smaller cards; each preview is the desktop one drawn at half size */
+  .games { grid-template-columns: 1fr 1fr; gap: 12px; }
+  .game { border-radius: 14px; }
+  .preview { zoom: .48; }
+  .game-body { gap: 6px; padding: 11px 12px 13px; }
+  .game h2 { font-size: 17px; letter-spacing: -.02em; }
+  .game p:not(.status), .game .tags, .game .go { display: none; }
+  .status { font-size: 11.5px !important; line-height: 1.35 !important; padding-top: 2px; }
+  .status::before { width: 6px; height: 6px; margin-right: 6px; }
+  .game.soon .text-link { font-size: 11px; }
+  .row-label { font-size: 11px; margin-bottom: -4px; }
 }
 
 /* Catnap preview: cats get tucked in one by one while a rival's bar races yours */

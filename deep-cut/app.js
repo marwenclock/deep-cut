@@ -2,6 +2,8 @@
    Solo modes run the Match (engine.js) locally. In a 1v1 the host's browser runs it
    and both players swap messages through a public relay (net.js) keyed by the party
    code, so the whole game is static files and runs on GitHub Pages with no server of ours. */
+// Remember this game as recently played, for the hub's "Recently played" row
+(function () { try { var p = location.pathname.split("/").filter(function (s) { return s && s !== "index.html"; }), g = p[p.length - 1]; if (!g) return; var l = JSON.parse(localStorage.getItem("play-recent") || "[]").filter(function (s) { return s !== g; }); l.unshift(g); localStorage.setItem("play-recent", JSON.stringify(l.slice(0, 20))); } catch (e) {} })();
 (function () {
   "use strict";
 

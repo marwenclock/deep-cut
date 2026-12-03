@@ -3,6 +3,8 @@
    1v1: the host picks the difficulty and the number of rounds, both players get the same freshly
    generated board, and the host's browser decides who finished first. Messages go through the
    same public relay as Deep Cut (../deep-cut/net.js) on Catnap's own channel. */
+// Remember this game as recently played, for the hub's "Recently played" row
+(function () { try { var p = location.pathname.split("/").filter(function (s) { return s && s !== "index.html"; }), g = p[p.length - 1]; if (!g) return; var l = JSON.parse(localStorage.getItem("play-recent") || "[]").filter(function (s) { return s !== g; }); l.unshift(g); localStorage.setItem("play-recent", JSON.stringify(l.slice(0, 20))); } catch (e) {} })();
 (function () {
   "use strict";
   var E = window.CatnapEngine, NET = window.DeepCutNet;
