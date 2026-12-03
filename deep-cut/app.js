@@ -110,9 +110,12 @@
   function chatOn() { return multi() && !!opp(); }
   function updateChat() {
     var on = chatOn();
-    $("chatBtn").hidden = !on;
+    $("chatBtn").hidden = false;                       // always there; solo it explains how to get a 1v1
     document.body.classList.toggle("has-chat", on);
-    if (!on) { $("chatPanel").hidden = true; $("chatToast").hidden = true; }
+    $("chatPanel").classList.toggle("solo", !on);
+    if (!on) $("chatToast").hidden = true;
+    if (!$("chatPanel").hidden) renderChat();
+    placeChatBtn();
     var b = $("chatBadge");
     b.hidden = !S.unread;
     b.textContent = S.unread > 9 ? "9+" : String(S.unread);
@@ -126,9 +129,22 @@
     row.appendChild(bub);
     return row;
   }
+  function placeChatBtn() {   // solo, How to play sits top-right: put the chat button just left of it
+    var h = $("howBtn"), b = $("chatBtn"), r = h && h.getClientRects().length ? h.getBoundingClientRect() : null;
+    b.style.right = r && !chatOn() ? (document.documentElement.clientWidth - r.left + 10) + "px" : "";
+    b.style.top = r && !chatOn() ? Math.round(r.top + r.height / 2 - b.offsetHeight / 2) + "px" : "";
+  }
+  window.addEventListener("resize", placeChatBtn);
   function renderChat() {
     var log = $("chatLog");
     log.textContent = "";
+    if (!chatOn()) {
+      var box = el("div", "csolo");
+      box.appendChild(el("p", null, "Chat is for 1v1. Start a party, send the code to a friend, and you can talk here while you play."));
+      var go = el("button", "btn primary", "Play 1v1"); go.type = "button";
+      go.addEventListener("click", function () { openChat(false); setMsg($("partyMsg"), ""); show("party"); $("nameInput").focus(); });
+      box.appendChild(go); log.appendChild(box); return;
+    }
     if (!S.chat.length) log.appendChild(el("p", "cempty", "Say hi, or talk some trash."));
     S.chat.forEach(function (m) { log.appendChild(chatLine(m)); });
     log.scrollTop = log.scrollHeight;
@@ -139,7 +155,7 @@
     if (open) {
       S.unread = 0; updateChat(); renderChat(); $("chatToast").hidden = true;
       // don't steal focus from the answer box mid-prompt on phones
-      if (!(S.playing && !S.locked)) $("chatInput").focus();
+      if (chatOn() && !(S.playing && !S.locked)) $("chatInput").focus();
     }
   }
   function onChat(m) {
@@ -194,6 +210,7 @@
     var dig = ["prompt", "result", "final", "sink"].indexOf(name) >= 0 || (name === null);
     document.body.classList.toggle("in-dig", dig);
     document.body.setAttribute("data-screen", name || "sink");
+    if ($("chatBtn")) placeChatBtn();
     if (!dig || name === "final") { if (document.activeElement === $("answerInput")) $("answerInput").blur(); }
   }
 
@@ -904,6 +921,7 @@
   });
   $("nameInput").addEventListener("input", renderIconPicker);
   $("chatBtn").addEventListener("click", function () { openChat($("chatPanel").hidden); });
+  updateChat();   // show the chat button from the start
   $("chatClose").addEventListener("click", function () { openChat(false); if (inDig()) armKeyboard(); });
   $("chatToast").addEventListener("click", function () { openChat(true); });
   $("chatForm").addEventListener("submit", function (e) {

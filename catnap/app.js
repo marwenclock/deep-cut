@@ -476,7 +476,8 @@
   if (window.BankasiChat) chat = window.BankasiChat({
     mount: document.querySelector(".top"), before: $("howBtn"),
     send: function (text) { if (S.conn && S.conn.open) S.conn.send({ t: "chat", text: text }); },
-    oppName: function () { return S.names[S.opp] || "Opponent"; }
+    oppName: function () { return S.names[S.opp] || "Opponent"; },
+    onSolo: function () { if (!multi()) $("raceBtn").click(); }
   });
   document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && document.body.dataset.screen === "game") { e.preventDefault(); $("undoBtn").click(); } });
 

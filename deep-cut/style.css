@@ -364,6 +364,10 @@ body.has-chat .howto { display: none; }
 .chat-x:hover, .chat-x:focus-visible { color: var(--paper); outline: none; }
 .chat-log { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
 .cempty { margin: auto; color: var(--muted); font-size: 13px; }
+.csolo { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 10px 8px; }
+.csolo p { margin: 0; color: var(--soft, #d6d6d2); font-size: 14px; line-height: 1.45; }
+.chat.solo { height: auto; }
+.chat.solo .chat-quick, .chat.solo .chat-form { display: none; }
 .cmsg { display: flex; align-items: flex-end; gap: 6px; max-width: 88%; }
 .cmsg.me { align-self: flex-end; flex-direction: row-reverse; }
 .cmsg .av.sm { margin: 0; }

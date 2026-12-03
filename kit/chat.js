@@ -35,6 +35,8 @@
     ".bc-x:hover,.bc-x:focus-visible{color:#f4f3ef;outline:none}" +
     ".bc-log{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:7px}" +
     ".bc-empty{margin:auto;color:#a09c94;font-size:13px}" +
+    ".bc-solo{margin:auto;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 8px}.bc-solo p{margin:0;color:#c9c6bf;font-size:14px;line-height:1.45}" +
+    ".bc-panel.solo{height:auto}.bc-panel.solo .bc-log{padding:22px 16px}.bc-panel.solo .bc-quick,.bc-panel.solo .bc-form{display:none}" +
     ".bc-m{max-width:84%;align-self:flex-start;padding:7px 11px;border-radius:4px 14px 14px 14px;background:rgba(255,255,255,.09);font-size:14px;line-height:1.35;word-break:break-word}" +
     ".bc-m.me{align-self:flex-end;border-radius:14px 4px 14px 14px;background:#f4f3ef;color:#151515}" +
     ".bc-quick{display:flex;gap:6px;padding:0 12px 8px;overflow-x:auto;scrollbar-width:none}.bc-quick::-webkit-scrollbar{display:none}" +
@@ -56,7 +58,7 @@
     if (!document.getElementById("bc-css")) { var st = el("style"); st.id = "bc-css"; st.textContent = CSS; document.head.appendChild(st); }
     var on = false, log = [], unread = 0;
 
-    var wrap = el("span", "bc-wrap"); wrap.hidden = true;
+    var wrap = el("span", "bc-wrap");
     var btn = el("button", "bc-btn"); btn.type = "button"; wrap.appendChild(btn);
     btn.setAttribute("aria-label", "Chat"); btn.setAttribute("aria-expanded", "false");
     btn.innerHTML = ICON;
@@ -83,16 +85,22 @@
     function setBadge() { badge.hidden = !unread; badge.textContent = unread > 9 ? "9+" : String(unread); }
     function render() {
       logEl.textContent = "";
+      panel.classList.toggle("solo", !on);
+      if (!on) {   // not in a party: say how to get one
+        var box = el("div", "bc-solo");
+        box.appendChild(el("p", null, "Chat is for 1v1. Start a party, send the code to a friend, and you can talk here while you play."));
+        if (o.onSolo) { var go = el("button", "bc-send", "Play 1v1"); go.type = "button"; go.addEventListener("click", function () { open(false); o.onSolo(); }); box.appendChild(go); }
+        logEl.appendChild(box); return;
+      }
       if (!log.length) logEl.appendChild(el("p", "bc-empty", "Say hi, or talk some trash."));
       log.forEach(function (m) { logEl.appendChild(el("div", "bc-m" + (m.me ? " me" : ""), m.text)); });
       logEl.scrollTop = logEl.scrollHeight;
     }
     function open(yes) {
-      if (yes && !on) return;
       panel.hidden = !yes; btn.setAttribute("aria-expanded", yes ? "true" : "false");
       if (yes) {
         place(); unread = 0; setBadge(); render(); bubbles.textContent = "";
-        if (!window.matchMedia || !matchMedia("(pointer: coarse)").matches) input.focus();   // phones: don't pop the keyboard
+        if (on && !window.matchMedia || !matchMedia("(pointer: coarse)").matches) input.focus();   // phones: don't pop the keyboard
       }
     }
     function bubble(text) {
@@ -118,8 +126,9 @@
 
     return {
       enable: function (yes) {
-        on = !!yes; wrap.hidden = !on;
-        if (!on) { open(false); bubbles.textContent = ""; }
+        on = !!yes;
+        if (!on) bubbles.textContent = "";
+        if (!panel.hidden) render();
       },
       receive: function (text) {
         text = clean(text);

@@ -77,7 +77,8 @@
     var chat = root.BankasiChat ? root.BankasiChat({
       mount: top, before: $("howBtn"),
       send: function (text) { if (S.conn && S.conn.open) S.conn.send({ t: "chat", text: text }); },
-      oppName: function () { return S.names[S.opp] || "Opponent"; }
+      oppName: function () { return S.names[S.opp] || "Opponent"; },
+      onSolo: function () { if (multi()) return; setMsg($("partyMsg"), ""); show("party"); if (!$("nameInput").value) $("nameInput").focus(); }
     }) : null;
     function syncChat() { if (chat) chat.enable(multi() && !!S.opp && !!S.conn); }
 
