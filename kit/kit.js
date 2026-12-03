@@ -73,6 +73,14 @@
     $("howBtn").addEventListener("click", function () { $("howDialog").showModal(); });
     $("partySub").textContent = cfg.partyText || "Make a party and send the code, or join a friend's.";
 
+    // 1v1 chat: on whenever you're in a party with someone
+    var chat = root.BankasiChat ? root.BankasiChat({
+      mount: top, before: $("howBtn"),
+      send: function (text) { if (S.conn && S.conn.open) S.conn.send({ t: "chat", text: text }); },
+      oppName: function () { return S.names[S.opp] || "Opponent"; }
+    }) : null;
+    function syncChat() { if (chat) chat.enable(multi() && !!S.opp && !!S.conn); }
+
     function show(name) {
       document.querySelectorAll(".screen").forEach(function (s) { if (s.id === "screen-" + name) s.setAttribute("data-active", ""); else s.removeAttribute("data-active"); });
       document.body.dataset.screen = name;
@@ -151,7 +159,7 @@
       if (m.t === "bc") { if (cfg.onGame) cfg.onGame(m.m); return; }
       if (m.t === "round") {
         S.round = m.round; S.settings = m.settings; S.score = m.score || {}; S.decided = false;
-        closeOverlay(); document.body.classList.add("multi"); show("game");
+        closeOverlay(); document.body.classList.add("multi"); show("game"); syncChat();
         if (cfg.onPrepare) cfg.onPrepare(roundInfo(m));
         countdown(function () { cfg.onRound(roundInfo(m)); });
         return;
@@ -187,7 +195,7 @@
 
     /* ---------- lobby ---------- */
     function renderLobby() {
-      show("lobby");
+      show("lobby"); syncChat();
       $("partyCode").textContent = S.code;
       var ul = $("roster"); ul.textContent = "";
       var isHost = S.mode === "host";
@@ -219,14 +227,14 @@
 
     function wire(conn) {
       S.conn = conn;
-      conn.on("data", function (m) { if (!m || typeof m !== "object") return; if (S.mode === "host") hostHandle(S.opp || "guest", m); else onMsg(m); });
+      conn.on("data", function (m) { if (!m || typeof m !== "object") return; if (m.t === "chat") { if (chat) chat.receive(m.text); return; } if (S.mode === "host") hostHandle(S.opp || "guest", m); else onMsg(m); });
       conn.on("close", function () {
         if (!multi()) return;
         overlay({ kicker: "1v1", title: "Connection lost", text: (S.names[S.opp] || "Your opponent") + " left the party.", actions: [["OK", true, function () { closeOverlay(); leaveParty(); }]] });
         teardown();
       });
     }
-    function teardown() { if (S.net) { try { S.net.destroy(); } catch (e) {} } S.net = null; S.conn = null; }
+    function teardown() { if (S.net) { try { S.net.destroy(); } catch (e) {} } S.net = null; S.conn = null; if (chat) { chat.enable(false); chat.reset(); } }
     function leaveParty() {
       closeOverlay(); teardown(); S.mode = "solo"; S.opp = ""; S.round = 0;
       document.body.classList.remove("multi");

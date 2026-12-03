@@ -10,6 +10,8 @@
   var CODE_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   var EMPTY = 0, MARK = 1, CAT = 2;
   var $ = function (id) { return document.getElementById(id); };
+  var chat = null;   // 1v1 chat, set up once the page is ready (see the bottom)
+  function syncChat() { if (chat) chat.enable(multi() && !!S.opp && !!S.conn); }
 
   var S = {
     diff: store("catnap-diff") || "normal", mode: "solo", level: 1,
@@ -312,7 +314,7 @@
       renderLobby(); return;
     }
     if (m.t === "prog") { S.prog[m.id] = m.n; renderVersus(); return; }
-    if (m.t === "round") { S.round = m.round; S.rounds = m.of; S.diff = m.diff; S.score = m.score || {}; S.decided = false; beginRound(m); return; }
+    if (m.t === "round") { syncChat(); S.round = m.round; S.rounds = m.of; S.diff = m.diff; S.score = m.score || {}; S.decided = false; beginRound(m); return; }
     if (m.t === "roundEnd") { S.score = m.score; roundEnd(m); return; }
     if (m.t === "ready" || m.t === "rematchVote") {
       if (m.id !== S.me) setMsg($("resultMsg"), (S.names[m.id] || "Your opponent") + (m.t === "ready" ? " is ready." : " wants a rematch."));
@@ -375,6 +377,7 @@
   }
 
   function renderLobby() {
+    syncChat();
     show("lobby");
     $("partyCode").textContent = S.code;
     var ul = $("roster"); ul.textContent = "";
@@ -403,14 +406,14 @@
 
   function wire(conn) {
     S.conn = conn;
-    conn.on("data", function (m) { if (!m || typeof m !== "object") return; if (S.mode === "host") hostHandle(S.opp || "guest", m); else onMsg(m); });
+    conn.on("data", function (m) { if (!m || typeof m !== "object") return; if (m.t === "chat") { if (chat) chat.receive(m.text); return; } if (S.mode === "host") hostHandle(S.opp || "guest", m); else onMsg(m); });
     conn.on("close", function () {
       if (!multi()) return;
       overlay({ kicker: "1v1", title: "Connection lost", text: (S.names[S.opp] || "Your opponent") + " left the party.", actions: [["Back home", true, function () { closeOverlay(); leaveParty(); }]] });
       teardown();
     });
   }
-  function teardown() { if (S.net) { try { S.net.destroy(); } catch (e) {} } S.net = null; S.conn = null; }
+  function teardown() { if (S.net) { try { S.net.destroy(); } catch (e) {} } S.net = null; S.conn = null; if (chat) { chat.enable(false); chat.reset(); } }
   function leaveParty() { closeOverlay(); teardown(); S.mode = "solo"; S.opp = ""; document.body.classList.remove("multi"); startLevel(nextLevel(S.diff)); }
   function needName() { var n = myName(); if (!n) { setMsg($("partyMsg"), "Pick a name first.", true); $("nameInput").focus(); return null; } store("deepcut-name", n); return n; }
 
@@ -470,6 +473,11 @@
   $("clearBtn").addEventListener("click", function () { if (S.solved) return; snapshot(); S.cells = S.cells.map(function (v, i) { return i === S.fixed ? CAT : EMPTY; }); S.say = "Board cleared. " + (S.fixed >= 0 ? "Start from the locked cat." : ""); paint(); });
   $("hintBtn").addEventListener("click", hint);
   $("howBtn").addEventListener("click", function () { $("howDialog").showModal(); });
+  if (window.BankasiChat) chat = window.BankasiChat({
+    mount: document.querySelector(".top"), before: $("howBtn"),
+    send: function (text) { if (S.conn && S.conn.open) S.conn.send({ t: "chat", text: text }); },
+    oppName: function () { return S.names[S.opp] || "Opponent"; }
+  });
   document.addEventListener("keydown", function (e) { if ((e.ctrlKey || e.metaKey) && e.key === "z" && document.body.dataset.screen === "game") { e.preventDefault(); $("undoBtn").click(); } });
 
   setInterval(function () { if (document.body.dataset.screen === "game" && S.start && !S.solved) $("timer").textContent = fmt(Date.now() - S.start); }, 250);
