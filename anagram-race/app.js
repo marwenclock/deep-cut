@@ -18,7 +18,7 @@
       "Solo: 10 words, and faster answers score more. 1v1: first correct answer takes the round."
     ],
     settings: [{ key: "rounds", label: "Match", options: [[5, "Best of 5"], [7, "Best of 7"], [9, "Best of 9"]], value: 7 }],
-    onPrepare: function (r) { stop(); A.kind = "multi"; A.round = r.round; load(r.seed, lenFor(r.round)); A.phase = "wait"; render(); note("Get ready…"); },
+    onPrepare: function (r) { stop(); A.kind = "multi"; A.round = r.round; load(r.seed, lenFor(r.round)); A.phase = "wait"; drawTiles(true); $("guessInput").disabled = true; render(); note("Get ready…"); },   // letters stay face-down until the countdown ends
     onRound: function () {
       go();
       if (K.isHost()) { var round = K.round; clearTimeout(A.refTimer); A.refTimer = setTimeout(function () { if (!K.decided && K.round === round) K.endRound(null, { drawTitle: "Nobody got it.", text: "It was " + A.word.toUpperCase() + ".", delay: 300 }); }, LIMIT + 2000); }
@@ -50,7 +50,7 @@
   function drawTiles(blank) {
     var box = $("letters"); box.textContent = ""; box.className = "letters no-touch";
     A.tiles.forEach(function (ch, i) {
-      var b = document.createElement("button"); b.type = "button"; b.className = "lt" + (blank ? " blank" : ""); b.textContent = ch; b.style.setProperty("--i", i);
+      var b = document.createElement("button"); b.type = "button"; b.className = "lt" + (blank ? " blank" : ""); b.textContent = blank ? "" : ch; b.style.setProperty("--i", i);
       b.addEventListener("pointerdown", function (e) { e.preventDefault(); tapTile(i); });
       box.appendChild(b);
     });
@@ -69,8 +69,10 @@
     if (inp.value.length === A.word.length) guess();
   }
   function go() {
-    A.phase = "play"; A.t0 = Date.now(); A.wrong = 0; render(); note("Unscramble it!");
-    var inp = $("guessInput"); inp.disabled = false; try { inp.focus({ preventScroll: true }); } catch (e) {}
+    A.phase = "play"; A.t0 = Date.now(); A.wrong = 0;
+    var inp = $("guessInput"); inp.value = ""; drawTiles(false);   // reveal the letters only now
+    render(); note("Unscramble it!");
+    inp.disabled = false; try { inp.focus({ preventScroll: true }); } catch (e) {}
     A.timers.push(setTimeout(function () { hint(1); }, 20000), setTimeout(function () { hint(2); }, 40000));
     if (A.kind === "solo") A.timers.push(setTimeout(function () { if (A.phase === "play") soloEnd(false); }, LIMIT));
   }
@@ -126,14 +128,14 @@
     if (multi) K.versus($("versus"), { me: "", opp: "" });
   }
 
-  $("guessInput").addEventListener("input", function () { this.value = this.value.replace(/[^a-zA-Z]/g, ""); markUsed(); });
+  $("guessInput").addEventListener("input", function () { this.value = A.phase === "wait" ? "" : this.value.replace(/[^a-zA-Z]/g, ""); markUsed(); });
   $("guessForm").addEventListener("submit", function (e) {
     e.preventDefault();
     if (A.phase === "play") guess();
     else if (!K.multi() && (A.phase === "idle" || A.phase === "done")) soloNext();
   });
   $("shuffleBtn").addEventListener("click", function () { if (A.phase !== "play") return; A.tiles = scramble(A.tiles.join(""), Math.random); drawTiles(false); });
-  $("clearBtn").addEventListener("click", function () { $("guessInput").value = ""; markUsed(); });
+  $("clearBtn").addEventListener("click", function () { if (A.phase !== "play") return; $("guessInput").value = ""; markUsed(); });
   document.addEventListener("mousedown", function (e) { if (A.phase === "play" && document.activeElement === $("guessInput") && !e.target.closest("input, .top, .bar, dialog, .overlay")) e.preventDefault(); });
   $("raceBtn").addEventListener("click", function () { soloIdle(); K.openParty(); });
   $("quitBtn").addEventListener("click", function () { if (K.multi()) K.leave(); else location.href = "../"; });
